@@ -1,0 +1,279 @@
+{
+  "metadata": {
+    "model_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "workload_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "topologies": [
+      "tree",
+      "fattree",
+      "abilene",
+      "nsfnet",
+      "spineleaf"
+    ],
+    "total_evaluations": 125,
+    "training": "1000 episodes, sequential closed-loop MDP, best-validation checkpoint (workload seed 7)",
+    "selection": {
+      "seed_101": {
+        "best_validation_cost": 0.9500549880653286,
+        "best_episode": 900,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "seed_102": {
+        "best_validation_cost": 0.9495410127473922,
+        "best_episode": 875,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "seed_103": {
+        "best_validation_cost": 0.9504715723676018,
+        "best_episode": 425,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "seed_104": {
+        "best_validation_cost": 0.9307026473857831,
+        "best_episode": 900,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "seed_105": {
+        "best_validation_cost": 0.9631116059871558,
+        "best_episode": 625,
+        "episodes": 1000,
+        "meshes_only": false
+      }
+    }
+  },
+  "model_summaries": {
+    "seed_101": {
+      "routing_cost": {
+        "mean": 26.0542,
+        "std": 35.1799
+      },
+      "bottleneck_util": {
+        "mean": 115.6544,
+        "std": 39.6379
+      },
+      "mean_latency_ms": {
+        "mean": 303.5186,
+        "std": 434.3983
+      },
+      "p95_latency_ms": {
+        "mean": 889.1645,
+        "std": 963.3642
+      },
+      "jains_fairness": {
+        "mean": 0.817,
+        "std": 0.0498
+      },
+      "packet_loss_pct": {
+        "mean": 5.7572,
+        "std": 11.0804
+      }
+    },
+    "seed_102": {
+      "routing_cost": {
+        "mean": 24.7818,
+        "std": 31.5388
+      },
+      "bottleneck_util": {
+        "mean": 113.7064,
+        "std": 34.534
+      },
+      "mean_latency_ms": {
+        "mean": 292.7245,
+        "std": 394.0189
+      },
+      "p95_latency_ms": {
+        "mean": 889.4004,
+        "std": 952.1031
+      },
+      "jains_fairness": {
+        "mean": 0.8192,
+        "std": 0.0458
+      },
+      "packet_loss_pct": {
+        "mean": 5.326,
+        "std": 10.0505
+      }
+    },
+    "seed_103": {
+      "routing_cost": {
+        "mean": 26.4069,
+        "std": 34.0727
+      },
+      "bottleneck_util": {
+        "mean": 122.04,
+        "std": 48.906
+      },
+      "mean_latency_ms": {
+        "mean": 301.3881,
+        "std": 402.3499
+      },
+      "p95_latency_ms": {
+        "mean": 942.1905,
+        "std": 997.5602
+      },
+      "jains_fairness": {
+        "mean": 0.81,
+        "std": 0.0429
+      },
+      "packet_loss_pct": {
+        "mean": 6.017,
+        "std": 11.2214
+      }
+    },
+    "seed_104": {
+      "routing_cost": {
+        "mean": 25.6816,
+        "std": 33.958
+      },
+      "bottleneck_util": {
+        "mean": 111.3512,
+        "std": 30.9001
+      },
+      "mean_latency_ms": {
+        "mean": 304.344,
+        "std": 422.1564
+      },
+      "p95_latency_ms": {
+        "mean": 852.7466,
+        "std": 962.3436
+      },
+      "jains_fairness": {
+        "mean": 0.8172,
+        "std": 0.0475
+      },
+      "packet_loss_pct": {
+        "mean": 5.809,
+        "std": 11.0663
+      }
+    },
+    "seed_105": {
+      "routing_cost": {
+        "mean": 27.2738,
+        "std": 36.1676
+      },
+      "bottleneck_util": {
+        "mean": 126.3388,
+        "std": 56.8955
+      },
+      "mean_latency_ms": {
+        "mean": 296.9046,
+        "std": 401.3432
+      },
+      "p95_latency_ms": {
+        "mean": 1005.7836,
+        "std": 1030.3646
+      },
+      "jains_fairness": {
+        "mean": 0.8059,
+        "std": 0.0385
+      },
+      "packet_loss_pct": {
+        "mean": 6.8198,
+        "std": 13.0103
+      }
+    }
+  },
+  "hierarchical_variance_decomposition": {
+    "routing_cost": {
+      "model_seed_pct": 0.06,
+      "workload_seed_pct": 0.13,
+      "topology_pct": 99.05,
+      "residual_pct": 0.76,
+      "grand_mean": 26.0397,
+      "grand_std": 34.2283
+    },
+    "bottleneck_util": {
+      "model_seed_pct": 1.62,
+      "workload_seed_pct": 1.35,
+      "topology_pct": 85.65,
+      "residual_pct": 11.38,
+      "grand_mean": 117.8182,
+      "grand_std": 43.592
+    },
+    "mean_latency_ms": {
+      "model_seed_pct": 0.01,
+      "workload_seed_pct": 0.26,
+      "topology_pct": 98.76,
+      "residual_pct": 0.97,
+      "grand_mean": 299.776,
+      "grand_std": 411.1511
+    },
+    "p95_latency_ms": {
+      "model_seed_pct": 0.29,
+      "workload_seed_pct": 0.48,
+      "topology_pct": 96.24,
+      "residual_pct": 2.98,
+      "grand_mean": 915.8571,
+      "grand_std": 983.0188
+    },
+    "jains_fairness": {
+      "model_seed_pct": 1.25,
+      "workload_seed_pct": 1.0,
+      "topology_pct": 79.62,
+      "residual_pct": 18.13,
+      "grand_mean": 0.8139,
+      "grand_std": 0.0453
+    },
+    "packet_loss_pct": {
+      "model_seed_pct": 0.19,
+      "workload_seed_pct": 0.06,
+      "topology_pct": 98.57,
+      "residual_pct": 1.18,
+      "grand_mean": 5.9458,
+      "grand_std": 11.3371
+    }
+  },
+  "overall_stability": {
+    "routing_cost": {
+      "grand_mean": 26.0397,
+      "model_seed_std": 0.8208,
+      "workload_seed_std": 1.2552,
+      "topology_std": 34.0645
+    },
+    "bottleneck_util": {
+      "grand_mean": 117.8182,
+      "model_seed_std": 5.5468,
+      "workload_seed_std": 5.0706,
+      "topology_std": 40.3435
+    },
+    "mean_latency_ms": {
+      "grand_mean": 299.776,
+      "model_seed_std": 4.369,
+      "workload_seed_std": 20.9839,
+      "topology_std": 408.6
+    },
+    "p95_latency_ms": {
+      "grand_mean": 915.8571,
+      "model_seed_std": 53.2459,
+      "workload_seed_std": 68.3847,
+      "topology_std": 964.3858
+    },
+    "jains_fairness": {
+      "grand_mean": 0.8139,
+      "model_seed_std": 0.0051,
+      "workload_seed_std": 0.0045,
+      "topology_std": 0.0405
+    },
+    "packet_loss_pct": {
+      "grand_mean": 5.9458,
+      "model_seed_std": 0.4914,
+      "workload_seed_std": 0.2816,
+      "topology_std": 11.2556
+    }
+  }
+}

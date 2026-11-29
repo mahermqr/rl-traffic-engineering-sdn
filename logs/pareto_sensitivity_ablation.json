@@ -1,0 +1,146 @@
+{
+  "proposed_balanced": {
+    "config": {
+      "id": "proposed_balanced",
+      "name": "Proposed (deployed defaults)",
+      "weights": {
+        "w_hops": 0.35,
+        "w_delay": 0.06,
+        "w_congestion": 1.0,
+        "w_jitter": 0.25,
+        "w_loss": 0.5,
+        "congestion_barrier_pct": 70.0
+      },
+      "description": "The weights used for training and evaluation."
+    },
+    "metrics": {
+      "mean_bottleneck_pct": 78.27,
+      "mean_latency_ms": 178.21,
+      "mean_loss_pct": 2.183,
+      "mean_jitter_ms": 9.06,
+      "default_routing_cost": 16.289,
+      "samples": 60,
+      "method": "greedy one-step placement under each weight profile; outcome scored with the default cost"
+    }
+  },
+  "loss_averse": {
+    "config": {
+      "id": "loss_averse",
+      "name": "Loss-Averse",
+      "weights": {
+        "w_hops": 0.35,
+        "w_delay": 0.06,
+        "w_congestion": 1.0,
+        "w_jitter": 0.25,
+        "w_loss": 2.0,
+        "congestion_barrier_pct": 65.0
+      },
+      "description": "Four times the loss weight and an earlier barrier (65 %)."
+    },
+    "metrics": {
+      "mean_bottleneck_pct": 78.18,
+      "mean_latency_ms": 182.33,
+      "mean_loss_pct": 1.963,
+      "mean_jitter_ms": 9.06,
+      "default_routing_cost": 16.407,
+      "samples": 60,
+      "method": "greedy one-step placement under each weight profile; outcome scored with the default cost"
+    }
+  },
+  "latency_prioritized": {
+    "config": {
+      "id": "latency_prioritized",
+      "name": "Latency-Prioritized",
+      "weights": {
+        "w_hops": 0.35,
+        "w_delay": 0.24,
+        "w_congestion": 1.0,
+        "w_jitter": 1.0,
+        "w_loss": 0.5,
+        "congestion_barrier_pct": 80.0
+      },
+      "description": "Four times the delay and jitter weights, barrier at 80 %."
+    },
+    "metrics": {
+      "mean_bottleneck_pct": 78.73,
+      "mean_latency_ms": 177.05,
+      "mean_loss_pct": 2.37,
+      "mean_jitter_ms": 9.05,
+      "default_routing_cost": 16.346,
+      "samples": 60,
+      "method": "greedy one-step placement under each weight profile; outcome scored with the default cost"
+    }
+  },
+  "utilization_only": {
+    "config": {
+      "id": "utilization_only",
+      "name": "Utilization-Biased",
+      "weights": {
+        "w_hops": 0.0,
+        "w_delay": 0.0,
+        "w_congestion": 1.0,
+        "w_jitter": 0.0,
+        "w_loss": 0.0,
+        "congestion_barrier_pct": 70.0
+      },
+      "description": "Congestion term only."
+    },
+    "metrics": {
+      "mean_bottleneck_pct": 77.41,
+      "mean_latency_ms": 209.15,
+      "mean_loss_pct": 1.986,
+      "mean_jitter_ms": 9.22,
+      "default_routing_cost": 17.999,
+      "samples": 60,
+      "method": "greedy one-step placement under each weight profile; outcome scored with the default cost"
+    }
+  },
+  "no_barrier_ablation": {
+    "config": {
+      "id": "no_barrier_ablation",
+      "name": "Ablation: No Barrier",
+      "weights": {
+        "w_hops": 0.35,
+        "w_delay": 0.06,
+        "w_congestion": 1.0,
+        "w_jitter": 0.25,
+        "w_loss": 0.5,
+        "congestion_barrier_pct": 1000000000.0
+      },
+      "description": "Default weights with the quadratic barrier removed (u^2 term only)."
+    },
+    "metrics": {
+      "mean_bottleneck_pct": 78.47,
+      "mean_latency_ms": 178.03,
+      "mean_loss_pct": 2.183,
+      "mean_jitter_ms": 9.07,
+      "default_routing_cost": 16.298,
+      "samples": 60,
+      "method": "greedy one-step placement under each weight profile; outcome scored with the default cost"
+    }
+  },
+  "equal_weights": {
+    "config": {
+      "id": "equal_weights",
+      "name": "Equal Unit Weights",
+      "weights": {
+        "w_hops": 1.0,
+        "w_delay": 1.0,
+        "w_congestion": 1.0,
+        "w_jitter": 1.0,
+        "w_loss": 1.0,
+        "congestion_barrier_pct": 70.0
+      },
+      "description": "Uncalibrated unit weights."
+    },
+    "metrics": {
+      "mean_bottleneck_pct": 78.73,
+      "mean_latency_ms": 177.05,
+      "mean_loss_pct": 2.37,
+      "mean_jitter_ms": 9.05,
+      "default_routing_cost": 16.346,
+      "samples": 60,
+      "method": "greedy one-step placement under each weight profile; outcome scored with the default cost"
+    }
+  }
+}

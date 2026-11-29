@@ -1,0 +1,198 @@
+{
+  "protocol": {
+    "question": "how much a policy with perfect knowledge of future flows could gain over Greedy",
+    "fabrics": [
+      "tree",
+      "fattree",
+      "abilene",
+      "nsfnet",
+      "spineleaf"
+    ],
+    "workload_seeds": [
+      42
+    ],
+    "flows_per_instance": 150,
+    "workloads_mbps": {
+      "standard": [
+        3.0,
+        7.0
+      ],
+      "heavy": [
+        15.0,
+        60.0
+      ]
+    },
+    "objective": "mean per-flow post-placement routing cost (controller/reward.py), as in the tournament",
+    "rollout": "one-step clairvoyant rollout, base policy Greedy, same <=4 candidates; ties keep Greedy",
+    "bootstrap": "percentile bootstrap over instances, 10,000 resamples, seed 2026",
+    "model_path": "models/dqn_router.pth",
+    "fixed_before_running": true
+  },
+  "summary": {
+    "standard": {
+      "instances": 5,
+      "mean_cost": {
+        "greedy_cost": 24.136,
+        "d3qn_cost": 25.2513,
+        "rollout_cost": 22.9213
+      },
+      "rollout_gain_over_greedy_pct": {
+        "mean": 4.503,
+        "ci95_low": 1.584,
+        "ci95_high": 7.421,
+        "max": 8.624
+      },
+      "d3qn_minus_greedy_pct": {
+        "mean": 3.269,
+        "ci95_low": 0.816,
+        "ci95_high": 5.721
+      },
+      "instances_d3qn_cheaper_than_greedy": 1,
+      "mean_rollout_deviation_pct": 9.33
+    },
+    "heavy": {
+      "instances": 5,
+      "mean_cost": {
+        "greedy_cost": 326.1548,
+        "d3qn_cost": 617.857,
+        "rollout_cost": 296.3333
+      },
+      "rollout_gain_over_greedy_pct": {
+        "mean": 6.518,
+        "ci95_low": 4.442,
+        "ci95_high": 9.358,
+        "max": 11.942
+      },
+      "d3qn_minus_greedy_pct": {
+        "mean": 31.507,
+        "ci95_low": 0.74,
+        "ci95_high": 89.017
+      },
+      "instances_d3qn_cheaper_than_greedy": 1,
+      "mean_rollout_deviation_pct": 13.33
+    }
+  },
+  "instances": [
+    {
+      "workload": "standard",
+      "topology": "tree",
+      "seed": 42,
+      "flows": 150,
+      "greedy_cost": 89.61804,
+      "d3qn_cost": 93.83707,
+      "rollout_cost": 85.85264,
+      "rollout_deviations": 18,
+      "rollout_gain_pct": 4.2016,
+      "d3qn_vs_greedy_pct": 4.7078
+    },
+    {
+      "workload": "standard",
+      "topology": "fattree",
+      "seed": 42,
+      "flows": 150,
+      "greedy_cost": 2.69621,
+      "d3qn_cost": 2.68927,
+      "rollout_cost": 2.65853,
+      "rollout_deviations": 13,
+      "rollout_gain_pct": 1.3975,
+      "d3qn_vs_greedy_pct": -0.2573
+    },
+    {
+      "workload": "standard",
+      "topology": "abilene",
+      "seed": 42,
+      "flows": 150,
+      "greedy_cost": 17.07338,
+      "d3qn_cost": 18.36388,
+      "rollout_cost": 15.60093,
+      "rollout_deviations": 6,
+      "rollout_gain_pct": 8.6242,
+      "d3qn_vs_greedy_pct": 7.5585
+    },
+    {
+      "workload": "standard",
+      "topology": "nsfnet",
+      "seed": 42,
+      "flows": 150,
+      "greedy_cost": 10.12438,
+      "d3qn_cost": 10.15103,
+      "rollout_cost": 9.33177,
+      "rollout_deviations": 18,
+      "rollout_gain_pct": 7.8287,
+      "d3qn_vs_greedy_pct": 0.2632
+    },
+    {
+      "workload": "standard",
+      "topology": "spineleaf",
+      "seed": 42,
+      "flows": 150,
+      "greedy_cost": 1.16779,
+      "d3qn_cost": 1.21532,
+      "rollout_cost": 1.1624,
+      "rollout_deviations": 15,
+      "rollout_gain_pct": 0.4616,
+      "d3qn_vs_greedy_pct": 4.0706
+    },
+    {
+      "workload": "heavy",
+      "topology": "tree",
+      "seed": 42,
+      "flows": 150,
+      "greedy_cost": 980.92825,
+      "d3qn_cost": 2416.13926,
+      "rollout_cost": 863.78211,
+      "rollout_deviations": 16,
+      "rollout_gain_pct": 11.9424,
+      "d3qn_vs_greedy_pct": 146.3115
+    },
+    {
+      "workload": "heavy",
+      "topology": "fattree",
+      "seed": 42,
+      "flows": 150,
+      "greedy_cost": 123.54213,
+      "d3qn_cost": 127.34245,
+      "rollout_cost": 118.00572,
+      "rollout_deviations": 33,
+      "rollout_gain_pct": 4.4814,
+      "d3qn_vs_greedy_pct": 3.0761
+    },
+    {
+      "workload": "heavy",
+      "topology": "abilene",
+      "seed": 42,
+      "flows": 150,
+      "greedy_cost": 277.70236,
+      "d3qn_cost": 299.46597,
+      "rollout_cost": 262.48219,
+      "rollout_deviations": 17,
+      "rollout_gain_pct": 5.4807,
+      "d3qn_vs_greedy_pct": 7.837
+    },
+    {
+      "workload": "heavy",
+      "topology": "nsfnet",
+      "seed": 42,
+      "flows": 150,
+      "greedy_cost": 195.50623,
+      "d3qn_cost": 192.17121,
+      "rollout_cost": 187.91447,
+      "rollout_deviations": 14,
+      "rollout_gain_pct": 3.8831,
+      "d3qn_vs_greedy_pct": -1.7058
+    },
+    {
+      "workload": "heavy",
+      "topology": "spineleaf",
+      "seed": 42,
+      "flows": 150,
+      "greedy_cost": 53.09491,
+      "d3qn_cost": 54.16604,
+      "rollout_cost": 49.48223,
+      "rollout_deviations": 20,
+      "rollout_gain_pct": 6.8042,
+      "d3qn_vs_greedy_pct": 2.0174
+    }
+  ],
+  "runtime_s": 119.5
+}

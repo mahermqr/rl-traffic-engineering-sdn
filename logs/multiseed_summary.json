@@ -1,0 +1,280 @@
+{
+  "protocol": {
+    "training": "benchmark_evaluation.run_full_training (sequential closed-loop MDP)",
+    "episodes_per_run": 1000,
+    "model_selection": "lowest validation score: mean cost ratio to the best load-aware heuristic on the 5 reference fabrics + 5 validation meshes under the standard and heavy-flow workloads (workload seed 7, mesh seeds 1001-1005); test data (workload seed 42, mesh seeds 1-10) never used for selection",
+    "selection_history": "an earlier study selected on the 5 fabrics only; it deployed a model that generalised worse to unseen meshes, so validation meshes were added. That study is archived in archive/study_fabric_only_validation/. A second study trained only on 1.5-20 Mbps flows and validated only on the light workload; packet-level tests carry much larger flows, so heavy flows were added to training and validation. Its models and results are archived in archive/v1_light_demand_results/. A third study (v2) had no post-placement cost feature in the state; a greedy minimum-cost baseline, added afterwards, matched or beat it on validation data, so the feature was added and every model retrained (v3). Its models and results are archived in archive/v2_no_cost_feature/. Because the test data above had been looked at during these revisions, a fresh test set (workload seed 2031, mesh seeds 11-20) was fixed before v3 training (EC499tests/evaluate_fresh_test.py)",
+    "test_workload_seed": 42
+  },
+  "runs": [
+    {
+      "gamma": 0.0,
+      "seed": 1,
+      "run_dir": "logs/training_runs/gamma0_seed1",
+      "best_validation_cost": 0.8635,
+      "best_episode": 550,
+      "test": {
+        "routing_cost": 24.1411,
+        "bottleneck_util": 68.456,
+        "latency_ms": 282.294,
+        "jitter_ms": 7.4336,
+        "packet_loss_pct": 5.4004,
+        "jains_fairness": 0.9055,
+        "unseen_routing_cost": 2.4936
+      }
+    },
+    {
+      "gamma": 0.0,
+      "seed": 2,
+      "run_dir": "logs/training_runs/gamma0_seed2",
+      "best_validation_cost": 0.8574,
+      "best_episode": 575,
+      "test": {
+        "routing_cost": 25.2513,
+        "bottleneck_util": 70.238,
+        "latency_ms": 289.474,
+        "jitter_ms": 7.39,
+        "packet_loss_pct": 5.9068,
+        "jains_fairness": 0.895,
+        "unseen_routing_cost": 2.467
+      }
+    },
+    {
+      "gamma": 0.0,
+      "seed": 3,
+      "run_dir": "logs/training_runs/gamma0_seed3",
+      "best_validation_cost": 0.8676,
+      "best_episode": 925,
+      "test": {
+        "routing_cost": 24.9017,
+        "bottleneck_util": 69.248,
+        "latency_ms": 288.852,
+        "jitter_ms": 7.4262,
+        "packet_loss_pct": 5.7286,
+        "jains_fairness": 0.9005,
+        "unseen_routing_cost": 2.4257
+      }
+    },
+    {
+      "gamma": 0.0,
+      "seed": 4,
+      "run_dir": "logs/training_runs/gamma0_seed4",
+      "best_validation_cost": 0.8638,
+      "best_episode": 875,
+      "test": {
+        "routing_cost": 26.0032,
+        "bottleneck_util": 71.084,
+        "latency_ms": 297.198,
+        "jitter_ms": 7.425,
+        "packet_loss_pct": 6.0604,
+        "jains_fairness": 0.8952,
+        "unseen_routing_cost": 2.4466
+      }
+    },
+    {
+      "gamma": 0.0,
+      "seed": 5,
+      "run_dir": "logs/training_runs/gamma0_seed5",
+      "best_validation_cost": 0.8714,
+      "best_episode": 600,
+      "test": {
+        "routing_cost": 24.5458,
+        "bottleneck_util": 69.446,
+        "latency_ms": 285.344,
+        "jitter_ms": 7.4846,
+        "packet_loss_pct": 5.5258,
+        "jains_fairness": 0.8987,
+        "unseen_routing_cost": 2.4588
+      }
+    },
+    {
+      "gamma": 0.9,
+      "seed": 1,
+      "run_dir": "logs/training_runs/gamma0.9_seed1",
+      "best_validation_cost": 0.9268,
+      "best_episode": 775,
+      "test": {
+        "routing_cost": 30.36,
+        "bottleneck_util": 75.02,
+        "latency_ms": 336.936,
+        "jitter_ms": 7.5732,
+        "packet_loss_pct": 7.4954,
+        "jains_fairness": 0.8873,
+        "unseen_routing_cost": 2.644
+      }
+    },
+    {
+      "gamma": 0.9,
+      "seed": 2,
+      "run_dir": "logs/training_runs/gamma0.9_seed2",
+      "best_validation_cost": 0.9312,
+      "best_episode": 775,
+      "test": {
+        "routing_cost": 24.0511,
+        "bottleneck_util": 69.814,
+        "latency_ms": 280.456,
+        "jitter_ms": 7.4846,
+        "packet_loss_pct": 5.3184,
+        "jains_fairness": 0.9047,
+        "unseen_routing_cost": 2.6282
+      }
+    },
+    {
+      "gamma": 0.9,
+      "seed": 3,
+      "run_dir": "logs/training_runs/gamma0.9_seed3",
+      "best_validation_cost": 0.9236,
+      "best_episode": 500,
+      "test": {
+        "routing_cost": 24.0481,
+        "bottleneck_util": 71.934,
+        "latency_ms": 280.22,
+        "jitter_ms": 7.8104,
+        "packet_loss_pct": 5.2584,
+        "jains_fairness": 0.9041,
+        "unseen_routing_cost": 2.5818
+      }
+    },
+    {
+      "gamma": 0.9,
+      "seed": 4,
+      "run_dir": "logs/training_runs/gamma0.9_seed4",
+      "best_validation_cost": 0.9495,
+      "best_episode": 250,
+      "test": {
+        "routing_cost": 26.195,
+        "bottleneck_util": 70.372,
+        "latency_ms": 309.678,
+        "jitter_ms": 7.5156,
+        "packet_loss_pct": 5.9464,
+        "jains_fairness": 0.8896,
+        "unseen_routing_cost": 2.8552
+      }
+    },
+    {
+      "gamma": 0.9,
+      "seed": 5,
+      "run_dir": "logs/training_runs/gamma0.9_seed5",
+      "best_validation_cost": 0.9477,
+      "best_episode": 450,
+      "test": {
+        "routing_cost": 27.9741,
+        "bottleneck_util": 77.244,
+        "latency_ms": 311.99,
+        "jitter_ms": 8.7576,
+        "packet_loss_pct": 6.5076,
+        "jains_fairness": 0.8904,
+        "unseen_routing_cost": 2.5456
+      }
+    }
+  ],
+  "summary": {
+    "gamma=0": {
+      "n": 5,
+      "routing_cost_mean": 24.9686,
+      "routing_cost_std": 0.7103,
+      "validation_cost_mean": 0.8647,
+      "bottleneck_util_mean": 69.6944,
+      "bottleneck_util_std": 1.0026,
+      "latency_ms_mean": 288.6324,
+      "latency_ms_std": 5.5927,
+      "jitter_ms_mean": 7.4319,
+      "jitter_ms_std": 0.034,
+      "packet_loss_pct_mean": 5.7244,
+      "packet_loss_pct_std": 0.2695,
+      "jains_fairness_mean": 0.899,
+      "jains_fairness_std": 0.0043,
+      "unseen_routing_cost_mean": 2.4583,
+      "unseen_routing_cost_std": 0.0251
+    },
+    "gamma=0.9": {
+      "n": 5,
+      "routing_cost_mean": 26.5257,
+      "routing_cost_std": 2.7005,
+      "validation_cost_mean": 0.9358,
+      "bottleneck_util_mean": 72.8768,
+      "bottleneck_util_std": 3.1705,
+      "latency_ms_mean": 303.856,
+      "latency_ms_std": 23.9821,
+      "jitter_ms_mean": 7.8283,
+      "jitter_ms_std": 0.535,
+      "packet_loss_pct_mean": 6.1052,
+      "packet_loss_pct_std": 0.9295,
+      "jains_fairness_mean": 0.8952,
+      "jains_fairness_std": 0.0085,
+      "unseen_routing_cost_mean": 2.651,
+      "unseen_routing_cost_std": 0.1206
+    }
+  },
+  "baselines_test": {
+    "OSPF (RFC 2328)": {
+      "routing_cost": 55.2158,
+      "bottleneck_util": 104.596,
+      "latency_ms": 587.75,
+      "jitter_ms": 12.1898,
+      "packet_loss_pct": 22.2518,
+      "jains_fairness": 0.8835,
+      "unseen_routing_cost": 14.508
+    },
+    "Dijkstra SPF": {
+      "routing_cost": 59.4214,
+      "bottleneck_util": 111.756,
+      "latency_ms": 611.602,
+      "jitter_ms": 12.276,
+      "packet_loss_pct": 23.4708,
+      "jains_fairness": 0.8677,
+      "unseen_routing_cost": 16.9089
+    },
+    "ECMP": {
+      "routing_cost": 39.6991,
+      "bottleneck_util": 84.372,
+      "latency_ms": 456.068,
+      "jitter_ms": 9.4658,
+      "packet_loss_pct": 10.3668,
+      "jains_fairness": 0.8059,
+      "unseen_routing_cost": 11.2716
+    },
+    "WSP (Widest Path)": {
+      "routing_cost": 32.406,
+      "bottleneck_util": 71.09,
+      "latency_ms": 386.642,
+      "jitter_ms": 7.4714,
+      "packet_loss_pct": 8.295,
+      "jains_fairness": 0.9055,
+      "unseen_routing_cost": 2.6682
+    },
+    "LLR (Least Loaded)": {
+      "routing_cost": 36.9845,
+      "bottleneck_util": 72.486,
+      "latency_ms": 444.902,
+      "jitter_ms": 7.6328,
+      "packet_loss_pct": 9.6686,
+      "jains_fairness": 0.9082,
+      "unseen_routing_cost": 2.8317
+    },
+    "Greedy (Min Cost)": {
+      "routing_cost": 24.136,
+      "bottleneck_util": 68.926,
+      "latency_ms": 279.076,
+      "jitter_ms": 7.3676,
+      "packet_loss_pct": 5.506,
+      "jains_fairness": 0.903,
+      "unseen_routing_cost": 2.3889
+    }
+  },
+  "deployed": {
+    "gamma": 0.0,
+    "seed": 2,
+    "run_dir": "logs/training_runs/gamma0_seed2",
+    "best_validation_cost": 0.8574,
+    "test": {
+      "routing_cost": 25.2513,
+      "bottleneck_util": 70.238,
+      "latency_ms": 289.474,
+      "jitter_ms": 7.39,
+      "packet_loss_pct": 5.9068,
+      "jains_fairness": 0.895,
+      "unseen_routing_cost": 2.467
+    }
+  }
+}

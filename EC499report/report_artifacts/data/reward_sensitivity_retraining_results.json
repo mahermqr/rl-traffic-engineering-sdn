@@ -1,0 +1,164 @@
+{
+  "theta_0.6_wcong_0.5": {
+    "theta_congestion": 0.6,
+    "w_congestion": 0.5,
+    "selection": {
+      "best_validation_cost": 0.9501172346160521,
+      "best_episode": 775,
+      "episodes": 1000,
+      "meshes_only": false
+    },
+    "metrics": {
+      "routing_cost_mean": 23.8211,
+      "bottleneck_util_mean": 112.53,
+      "latency_mean_ms": 277.14,
+      "p95_latency_ms": 867.36,
+      "packet_loss_pct": 5.0432,
+      "jains_fairness": 0.8102
+    }
+  },
+  "theta_0.6_wcong_1.0": {
+    "theta_congestion": 0.6,
+    "w_congestion": 1.0,
+    "selection": {
+      "best_validation_cost": 0.9781607104186986,
+      "best_episode": 450,
+      "episodes": 1000,
+      "meshes_only": false
+    },
+    "metrics": {
+      "routing_cost_mean": 25.147,
+      "bottleneck_util_mean": 110.89,
+      "latency_mean_ms": 295.38,
+      "p95_latency_ms": 888.67,
+      "packet_loss_pct": 5.5665,
+      "jains_fairness": 0.8229
+    }
+  },
+  "theta_0.6_wcong_2.0": {
+    "theta_congestion": 0.6,
+    "w_congestion": 2.0,
+    "selection": {
+      "best_validation_cost": 0.9581026279014397,
+      "best_episode": 250,
+      "episodes": 1000,
+      "meshes_only": false
+    },
+    "metrics": {
+      "routing_cost_mean": 27.4441,
+      "bottleneck_util_mean": 112.58,
+      "latency_mean_ms": 323.63,
+      "p95_latency_ms": 896.18,
+      "packet_loss_pct": 6.0801,
+      "jains_fairness": 0.8167
+    }
+  },
+  "theta_0.7_wcong_0.5": {
+    "theta_congestion": 0.7,
+    "w_congestion": 0.5,
+    "selection": {
+      "best_validation_cost": 0.9406890807337357,
+      "best_episode": 625,
+      "episodes": 1000,
+      "meshes_only": false
+    },
+    "metrics": {
+      "routing_cost_mean": 25.1512,
+      "bottleneck_util_mean": 111.76,
+      "latency_mean_ms": 300.13,
+      "p95_latency_ms": 965.81,
+      "packet_loss_pct": 5.2524,
+      "jains_fairness": 0.8049
+    }
+  },
+  "theta_0.7_wcong_1.0": {
+    "theta_congestion": 0.7,
+    "w_congestion": 1.0,
+    "selection": {
+      "best_validation_cost": 0.9516661457874337,
+      "best_episode": 625,
+      "episodes": 1000,
+      "meshes_only": false
+    },
+    "metrics": {
+      "routing_cost_mean": 24.8263,
+      "bottleneck_util_mean": 112.38,
+      "latency_mean_ms": 295.98,
+      "p95_latency_ms": 929.33,
+      "packet_loss_pct": 5.2833,
+      "jains_fairness": 0.8126
+    }
+  },
+  "theta_0.7_wcong_2.0": {
+    "theta_congestion": 0.7,
+    "w_congestion": 2.0,
+    "selection": {
+      "best_validation_cost": 0.9789964968596949,
+      "best_episode": 800,
+      "episodes": 1000,
+      "meshes_only": false
+    },
+    "metrics": {
+      "routing_cost_mean": 29.2455,
+      "bottleneck_util_mean": 114.93,
+      "latency_mean_ms": 349.35,
+      "p95_latency_ms": 1023.41,
+      "packet_loss_pct": 6.3581,
+      "jains_fairness": 0.8276
+    }
+  },
+  "theta_0.8_wcong_0.5": {
+    "theta_congestion": 0.8,
+    "w_congestion": 0.5,
+    "selection": {
+      "best_validation_cost": 0.9537418370910811,
+      "best_episode": 925,
+      "episodes": 1000,
+      "meshes_only": false
+    },
+    "metrics": {
+      "routing_cost_mean": 24.9757,
+      "bottleneck_util_mean": 117.16,
+      "latency_mean_ms": 292.81,
+      "p95_latency_ms": 858.95,
+      "packet_loss_pct": 5.5829,
+      "jains_fairness": 0.813
+    }
+  },
+  "theta_0.8_wcong_1.0": {
+    "theta_congestion": 0.8,
+    "w_congestion": 1.0,
+    "selection": {
+      "best_validation_cost": 0.9776979543630657,
+      "best_episode": 175,
+      "episodes": 1000,
+      "meshes_only": false
+    },
+    "metrics": {
+      "routing_cost_mean": 28.1674,
+      "bottleneck_util_mean": 122.78,
+      "latency_mean_ms": 311.79,
+      "p95_latency_ms": 898.37,
+      "packet_loss_pct": 6.9822,
+      "jains_fairness": 0.8047
+    }
+  },
+  "theta_0.8_wcong_2.0": {
+    "theta_congestion": 0.8,
+    "w_congestion": 2.0,
+    "selection": {
+      "best_validation_cost": 0.9591325718723336,
+      "best_episode": 400,
+      "episodes": 1000,
+      "meshes_only": false
+    },
+    "metrics": {
+      "routing_cost_mean": 24.6755,
+      "bottleneck_util_mean": 110.25,
+      "latency_mean_ms": 290.79,
+      "p95_latency_ms": 904.83,
+      "packet_loss_pct": 5.4564,
+      "jains_fairness": 0.8141
+    }
+  }
+}

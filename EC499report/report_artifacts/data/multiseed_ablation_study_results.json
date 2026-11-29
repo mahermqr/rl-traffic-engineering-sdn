@@ -1,0 +1,612 @@
+{
+  "metadata": {
+    "training_seeds": [
+      42,
+      101,
+      102,
+      103,
+      104
+    ],
+    "workload_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "topologies": [
+      "tree",
+      "fattree",
+      "abilene",
+      "nsfnet",
+      "spineleaf"
+    ],
+    "total_evaluations_per_variant": 125,
+    "episodes_per_training": 1000,
+    "training": "sequential closed-loop MDP, best-validation checkpoint (workload seed 7)",
+    "selection": {
+      "plain_dqn|42": {
+        "best_validation_cost": 0.9392817808527368,
+        "best_episode": 800,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "plain_dqn|101": {
+        "best_validation_cost": 0.9301141618403641,
+        "best_episode": 975,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "plain_dqn|102": {
+        "best_validation_cost": 0.9839727373850395,
+        "best_episode": 1000,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "plain_dqn|103": {
+        "best_validation_cost": 0.9934512520288769,
+        "best_episode": 875,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "plain_dqn|104": {
+        "best_validation_cost": 0.977294611927914,
+        "best_episode": 950,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "double_dqn|42": {
+        "best_validation_cost": 0.9302937375238407,
+        "best_episode": 975,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "double_dqn|101": {
+        "best_validation_cost": 0.9683002319374598,
+        "best_episode": 800,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "double_dqn|102": {
+        "best_validation_cost": 0.9663840984684198,
+        "best_episode": 750,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "double_dqn|103": {
+        "best_validation_cost": 0.9659738619178508,
+        "best_episode": 525,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "double_dqn|104": {
+        "best_validation_cost": 0.9633587150629092,
+        "best_episode": 925,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "dueling_ddqn|42": {
+        "best_validation_cost": 0.9536615958612362,
+        "best_episode": 625,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "dueling_ddqn|101": {
+        "best_validation_cost": 0.9544989943295448,
+        "best_episode": 875,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "dueling_ddqn|102": {
+        "best_validation_cost": 0.9443969978747013,
+        "best_episode": 725,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "dueling_ddqn|103": {
+        "best_validation_cost": 0.920018201560163,
+        "best_episode": 800,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "dueling_ddqn|104": {
+        "best_validation_cost": 0.9514680245340263,
+        "best_episode": 500,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "full_d3qn|42": {
+        "best_validation_cost": 0.9516661457874337,
+        "best_episode": 625,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "full_d3qn|101": {
+        "best_validation_cost": 0.9500549880653286,
+        "best_episode": 900,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "full_d3qn|102": {
+        "best_validation_cost": 0.9495410127473922,
+        "best_episode": 875,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "full_d3qn|103": {
+        "best_validation_cost": 0.9504715723676018,
+        "best_episode": 425,
+        "episodes": 1000,
+        "meshes_only": false
+      },
+      "full_d3qn|104": {
+        "best_validation_cost": 0.9307026473857831,
+        "best_episode": 900,
+        "episodes": 1000,
+        "meshes_only": false
+      }
+    },
+    "bootstrap_method": "3-way hierarchical cluster bootstrap resampling (training_seed, workload_seed, topology)",
+    "iterations": 10000
+  },
+  "variant_summaries": {
+    "plain_dqn": {
+      "routing_cost": {
+        "grand_mean": 27.94,
+        "grand_std": 37.67,
+        "inter_seed_mean": 27.94,
+        "inter_seed_std": 2.95,
+        "p95": 107.21,
+        "p99": 125.12
+      },
+      "bottleneck_util": {
+        "grand_mean": 115.65,
+        "grand_std": 39.67,
+        "inter_seed_mean": 115.65,
+        "inter_seed_std": 4.7,
+        "p95": 197.7,
+        "p99": 246.1
+      },
+      "mean_latency_ms": {
+        "grand_mean": 323.83,
+        "grand_std": 455.34,
+        "inter_seed_mean": 323.83,
+        "inter_seed_std": 30.16,
+        "p95": 1219.62,
+        "p99": 1477.97
+      },
+      "p95_latency_ms": {
+        "grand_mean": 910.03,
+        "grand_std": 984.88,
+        "inter_seed_mean": 910.03,
+        "inter_seed_std": 22.19,
+        "p95": 2534.93,
+        "p99": 2549.34
+      },
+      "p99_latency_ms": {
+        "grand_mean": 1143.12,
+        "grand_std": 1060.06,
+        "inter_seed_mean": 1143.12,
+        "inter_seed_std": 37.55,
+        "p95": 2578.59,
+        "p99": 2780.36
+      },
+      "mean_jitter_ms": {
+        "grand_mean": 8.04,
+        "grand_std": 4.69,
+        "inter_seed_mean": 8.04,
+        "inter_seed_std": 0.41,
+        "p95": 14.59,
+        "p99": 15.0
+      },
+      "packet_loss_pct": {
+        "grand_mean": 6.64,
+        "grand_std": 12.95,
+        "inter_seed_mean": 6.64,
+        "inter_seed_std": 1.36,
+        "p95": 35.97,
+        "p99": 44.0
+      },
+      "worst_link_loss_pct": {
+        "grand_mean": 10.7,
+        "grand_std": 18.43,
+        "inter_seed_mean": 10.7,
+        "inter_seed_std": 1.28,
+        "p95": 49.42,
+        "p99": 59.36
+      },
+      "jains_fairness": {
+        "grand_mean": 0.81,
+        "grand_std": 0.05,
+        "inter_seed_mean": 0.81,
+        "inter_seed_std": 0.0,
+        "p95": 0.92,
+        "p99": 0.93
+      },
+      "decision_time_ms": {
+        "grand_mean": 0.37,
+        "grand_std": 0.04,
+        "inter_seed_mean": 0.37,
+        "inter_seed_std": 0.01,
+        "p95": 0.41,
+        "p99": 0.47
+      }
+    },
+    "double_dqn": {
+      "routing_cost": {
+        "grand_mean": 26.73,
+        "grand_std": 35.52,
+        "inter_seed_mean": 26.73,
+        "inter_seed_std": 1.86,
+        "p95": 103.12,
+        "p99": 110.43
+      },
+      "bottleneck_util": {
+        "grand_mean": 115.22,
+        "grand_std": 37.02,
+        "inter_seed_mean": 115.22,
+        "inter_seed_std": 4.0,
+        "p95": 189.89,
+        "p99": 216.74
+      },
+      "mean_latency_ms": {
+        "grand_mean": 311.72,
+        "grand_std": 432.02,
+        "inter_seed_mean": 311.72,
+        "inter_seed_std": 20.68,
+        "p95": 1245.84,
+        "p99": 1331.84
+      },
+      "p95_latency_ms": {
+        "grand_mean": 928.71,
+        "grand_std": 979.8,
+        "inter_seed_mean": 928.71,
+        "inter_seed_std": 35.53,
+        "p95": 2535.18,
+        "p99": 2542.72
+      },
+      "p99_latency_ms": {
+        "grand_mean": 1208.4,
+        "grand_std": 1085.29,
+        "inter_seed_mean": 1208.4,
+        "inter_seed_std": 65.11,
+        "p95": 2546.05,
+        "p99": 2959.06
+      },
+      "mean_jitter_ms": {
+        "grand_mean": 7.65,
+        "grand_std": 4.82,
+        "inter_seed_mean": 7.65,
+        "inter_seed_std": 0.16,
+        "p95": 14.59,
+        "p99": 14.98
+      },
+      "packet_loss_pct": {
+        "grand_mean": 6.22,
+        "grand_std": 11.9,
+        "inter_seed_mean": 6.22,
+        "inter_seed_std": 0.79,
+        "p95": 32.96,
+        "p99": 36.96
+      },
+      "worst_link_loss_pct": {
+        "grand_mean": 10.95,
+        "grand_std": 17.72,
+        "inter_seed_mean": 10.95,
+        "inter_seed_std": 1.24,
+        "p95": 47.34,
+        "p99": 53.84
+      },
+      "jains_fairness": {
+        "grand_mean": 0.81,
+        "grand_std": 0.05,
+        "inter_seed_mean": 0.81,
+        "inter_seed_std": 0.01,
+        "p95": 0.91,
+        "p99": 0.93
+      },
+      "decision_time_ms": {
+        "grand_mean": 0.37,
+        "grand_std": 0.03,
+        "inter_seed_mean": 0.37,
+        "inter_seed_std": 0.0,
+        "p95": 0.42,
+        "p99": 0.42
+      }
+    },
+    "dueling_ddqn": {
+      "routing_cost": {
+        "grand_mean": 26.19,
+        "grand_std": 34.58,
+        "inter_seed_mean": 26.19,
+        "inter_seed_std": 1.28,
+        "p95": 97.43,
+        "p99": 104.08
+      },
+      "bottleneck_util": {
+        "grand_mean": 116.72,
+        "grand_std": 41.48,
+        "inter_seed_mean": 116.72,
+        "inter_seed_std": 5.83,
+        "p95": 218.96,
+        "p99": 253.65
+      },
+      "mean_latency_ms": {
+        "grand_mean": 303.19,
+        "grand_std": 417.96,
+        "inter_seed_mean": 303.19,
+        "inter_seed_std": 10.31,
+        "p95": 1171.46,
+        "p99": 1193.77
+      },
+      "p95_latency_ms": {
+        "grand_mean": 908.02,
+        "grand_std": 971.7,
+        "inter_seed_mean": 908.02,
+        "inter_seed_std": 17.26,
+        "p95": 2532.21,
+        "p99": 2534.74
+      },
+      "p99_latency_ms": {
+        "grand_mean": 1168.33,
+        "grand_std": 1060.84,
+        "inter_seed_mean": 1168.33,
+        "inter_seed_std": 58.78,
+        "p95": 2542.93,
+        "p99": 2876.75
+      },
+      "mean_jitter_ms": {
+        "grand_mean": 7.69,
+        "grand_std": 4.92,
+        "inter_seed_mean": 7.69,
+        "inter_seed_std": 0.22,
+        "p95": 14.41,
+        "p99": 14.76
+      },
+      "packet_loss_pct": {
+        "grand_mean": 5.94,
+        "grand_std": 11.36,
+        "inter_seed_mean": 5.94,
+        "inter_seed_std": 0.54,
+        "p95": 29.45,
+        "p99": 33.82
+      },
+      "worst_link_loss_pct": {
+        "grand_mean": 10.89,
+        "grand_std": 18.64,
+        "inter_seed_mean": 10.89,
+        "inter_seed_std": 1.6,
+        "p95": 54.29,
+        "p99": 60.57
+      },
+      "jains_fairness": {
+        "grand_mean": 0.82,
+        "grand_std": 0.04,
+        "inter_seed_mean": 0.82,
+        "inter_seed_std": 0.0,
+        "p95": 0.91,
+        "p99": 0.92
+      },
+      "decision_time_ms": {
+        "grand_mean": 0.49,
+        "grand_std": 0.12,
+        "inter_seed_mean": 0.49,
+        "inter_seed_std": 0.05,
+        "p95": 0.76,
+        "p99": 0.81
+      }
+    },
+    "full_d3qn": {
+      "routing_cost": {
+        "grand_mean": 25.55,
+        "grand_std": 33.21,
+        "inter_seed_mean": 25.55,
+        "inter_seed_std": 0.65,
+        "p95": 93.25,
+        "p99": 100.38
+      },
+      "bottleneck_util": {
+        "grand_mean": 115.03,
+        "grand_std": 38.34,
+        "inter_seed_mean": 115.03,
+        "inter_seed_std": 3.79,
+        "p95": 202.01,
+        "p99": 230.83
+      },
+      "mean_latency_ms": {
+        "grand_mean": 299.59,
+        "grand_std": 408.9,
+        "inter_seed_mean": 299.59,
+        "inter_seed_std": 4.5,
+        "p95": 1118.41,
+        "p99": 1223.64
+      },
+      "p95_latency_ms": {
+        "grand_mean": 900.57,
+        "grand_std": 971.99,
+        "inter_seed_mean": 900.57,
+        "inter_seed_std": 31.94,
+        "p95": 2531.95,
+        "p99": 2537.2
+      },
+      "p99_latency_ms": {
+        "grand_mean": 1202.08,
+        "grand_std": 1083.16,
+        "inter_seed_mean": 1202.08,
+        "inter_seed_std": 47.68,
+        "p95": 2543.93,
+        "p99": 2753.87
+      },
+      "mean_jitter_ms": {
+        "grand_mean": 7.62,
+        "grand_std": 4.83,
+        "inter_seed_mean": 7.62,
+        "inter_seed_std": 0.22,
+        "p95": 14.37,
+        "p99": 14.53
+      },
+      "packet_loss_pct": {
+        "grand_mean": 5.64,
+        "grand_std": 10.68,
+        "inter_seed_mean": 5.64,
+        "inter_seed_std": 0.29,
+        "p95": 28.11,
+        "p99": 30.93
+      },
+      "worst_link_loss_pct": {
+        "grand_mean": 10.56,
+        "grand_std": 18.06,
+        "inter_seed_mean": 10.56,
+        "inter_seed_std": 0.98,
+        "p95": 50.5,
+        "p99": 56.68
+      },
+      "jains_fairness": {
+        "grand_mean": 0.82,
+        "grand_std": 0.05,
+        "inter_seed_mean": 0.82,
+        "inter_seed_std": 0.0,
+        "p95": 0.92,
+        "p99": 0.93
+      },
+      "decision_time_ms": {
+        "grand_mean": 0.46,
+        "grand_std": 0.09,
+        "inter_seed_mean": 0.46,
+        "inter_seed_std": 0.04,
+        "p95": 0.67,
+        "p99": 0.78
+      }
+    }
+  },
+  "three_way_bootstrap_paired_effects": {
+    "full_d3qn_vs_plain_dqn": {
+      "routing_cost": {
+        "point_estimate": 2.3884,
+        "ci95_low": -0.3033,
+        "ci95_high": 9.3951,
+        "win_rate_pct": 92.56
+      },
+      "bottleneck_util": {
+        "point_estimate": 0.6279,
+        "ci95_low": -8.1345,
+        "ci95_high": 11.1282,
+        "win_rate_pct": 50.76
+      },
+      "mean_latency_ms": {
+        "point_estimate": 24.2379,
+        "ci95_low": -5.3561,
+        "ci95_high": 100.848,
+        "win_rate_pct": 86.54
+      },
+      "packet_loss_pct": {
+        "point_estimate": 1.0033,
+        "ci95_low": -0.0662,
+        "ci95_high": 4.3403,
+        "win_rate_pct": 87.89
+      },
+      "jains_fairness": {
+        "point_estimate": 0.0027,
+        "ci95_low": -0.0107,
+        "ci95_high": 0.0154,
+        "win_rate_pct": 67.05
+      }
+    },
+    "full_d3qn_vs_double_dqn": {
+      "routing_cost": {
+        "point_estimate": 1.1789,
+        "ci95_low": -0.6745,
+        "ci95_high": 5.3567,
+        "win_rate_pct": 79.97
+      },
+      "bottleneck_util": {
+        "point_estimate": 0.193,
+        "ci95_low": -5.8069,
+        "ci95_high": 4.9906,
+        "win_rate_pct": 63.49
+      },
+      "mean_latency_ms": {
+        "point_estimate": 12.1303,
+        "ci95_low": -12.5304,
+        "ci95_high": 60.5437,
+        "win_rate_pct": 76.45
+      },
+      "packet_loss_pct": {
+        "point_estimate": 0.5843,
+        "ci95_low": -0.0904,
+        "ci95_high": 2.4824,
+        "win_rate_pct": 88.83
+      },
+      "jains_fairness": {
+        "point_estimate": 0.0026,
+        "ci95_low": -0.0079,
+        "ci95_high": 0.0112,
+        "win_rate_pct": 73.44
+      }
+    },
+    "dueling_ddqn_vs_double_dqn": {
+      "routing_cost": {
+        "point_estimate": 0.5353,
+        "ci95_low": -2.9749,
+        "ci95_high": 4.5588,
+        "win_rate_pct": 64.95
+      },
+      "bottleneck_util": {
+        "point_estimate": -1.5012,
+        "ci95_low": -14.8954,
+        "ci95_high": 7.4524,
+        "win_rate_pct": 43.96
+      },
+      "mean_latency_ms": {
+        "point_estimate": 8.5293,
+        "ci95_low": -27.316,
+        "ci95_high": 55.9905,
+        "win_rate_pct": 68.06
+      },
+      "packet_loss_pct": {
+        "point_estimate": 0.284,
+        "ci95_low": -1.1457,
+        "ci95_high": 2.1216,
+        "win_rate_pct": 72.26
+      },
+      "jains_fairness": {
+        "point_estimate": 0.0065,
+        "ci95_low": -0.0066,
+        "ci95_high": 0.0198,
+        "win_rate_pct": 85.72
+      }
+    },
+    "full_d3qn_vs_dueling_ddqn": {
+      "routing_cost": {
+        "point_estimate": 0.6436,
+        "ci95_low": -1.3853,
+        "ci95_high": 4.2498,
+        "win_rate_pct": 67.14
+      },
+      "bottleneck_util": {
+        "point_estimate": 1.6942,
+        "ci95_low": -8.4829,
+        "ci95_high": 14.4102,
+        "win_rate_pct": 65.31
+      },
+      "mean_latency_ms": {
+        "point_estimate": 3.601,
+        "ci95_low": -17.6884,
+        "ci95_high": 32.7483,
+        "win_rate_pct": 61.29
+      },
+      "packet_loss_pct": {
+        "point_estimate": 0.3004,
+        "ci95_low": -0.3636,
+        "ci95_high": 1.8342,
+        "win_rate_pct": 66.89
+      },
+      "jains_fairness": {
+        "point_estimate": -0.0039,
+        "ci95_low": -0.0163,
+        "ci95_high": 0.0083,
+        "win_rate_pct": 24.82
+      }
+    }
+  }
+}

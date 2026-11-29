@@ -1,0 +1,37 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Dashboard (web_dashboard.py)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/controller/web_dashboard.py",
+      "cwd": "${workspaceFolder}",
+      "env": {"PYTHONPATH": "${workspaceFolder}:${workspaceFolder}/agent:${workspaceFolder}/controller:${workspaceFolder}/topology"}
+    },
+    {
+      "name": "Unit tests (test_suite.py)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/EC499tests/test_suite.py",
+      "cwd": "${workspaceFolder}/EC499tests",
+      "env": {"PYTHONPATH": "${workspaceFolder}:${workspaceFolder}/agent:${workspaceFolder}/controller:${workspaceFolder}/topology"}
+    },
+    {
+      "name": "Routing benchmark (test seed 42)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/EC499tests/benchmark_routing_algorithms.py",
+      "cwd": "${workspaceFolder}/EC499tests",
+      "env": {"PYTHONPATH": "${workspaceFolder}:${workspaceFolder}/agent:${workspaceFolder}/controller:${workspaceFolder}/topology"}
+    },
+    {
+      "name": "Simulate live traffic",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/simulate_live_traffic.py",
+      "cwd": "${workspaceFolder}",
+      "env": {"PYTHONPATH": "${workspaceFolder}:${workspaceFolder}/agent:${workspaceFolder}/controller:${workspaceFolder}/topology"}
+    }
+  ]
+}

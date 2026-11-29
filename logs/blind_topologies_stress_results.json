@@ -1,0 +1,172 @@
+{
+  "tree": {
+    "name": "Hierarchical Tree",
+    "switches": 7,
+    "edges": 16,
+    "scenario_1_core_jamming": {
+      "dijkstra_spf_bottleneck_pct": 15.0,
+      "double_dqn_bottleneck_pct": 15.0,
+      "congestion_reduction_pct": 0.0,
+      "autonomous_offload_rate_pct": 0.0,
+      "dqn_latency_ms": 11.22,
+      "spf_latency_ms": 11.22
+    },
+    "scenario_2_concurrency_burst": {
+      "decisions_per_sec": 2309.7,
+      "jains_fairness_dqn": 0.9539,
+      "jains_fairness_spf": 0.7457
+    },
+    "scenario_3_hotspot_surge": {
+      "bottleneck_reduction_pct": 56.21,
+      "diversion_rate_pct": 77.0
+    },
+    "scenario_4_latency_degradation": {
+      "dqn_latency_ms": 31.9,
+      "spf_latency_ms": 9.82,
+      "latency_savings_ms": -22.08
+    },
+    "scenario_5_jitter_and_loss": {
+      "dqn_jitter_ms": 0.79,
+      "spf_jitter_ms": 7.61,
+      "jitter_suppression_pct": 89.6,
+      "dqn_loss_pct": 0.0,
+      "spf_loss_pct": 0.0
+    }
+  },
+  "fattree": {
+    "name": "Fat-Tree Clos (k=4)",
+    "switches": 20,
+    "edges": 64,
+    "scenario_1_core_jamming": {
+      "dijkstra_spf_bottleneck_pct": 79.0,
+      "double_dqn_bottleneck_pct": 15.0,
+      "congestion_reduction_pct": 64.0,
+      "autonomous_offload_rate_pct": 85.3,
+      "dqn_latency_ms": 5.54,
+      "spf_latency_ms": 20.6
+    },
+    "scenario_2_concurrency_burst": {
+      "decisions_per_sec": 1758.9,
+      "jains_fairness_dqn": 0.9424,
+      "jains_fairness_spf": 0.3459
+    },
+    "scenario_3_hotspot_surge": {
+      "bottleneck_reduction_pct": 73.0,
+      "diversion_rate_pct": 100.0
+    },
+    "scenario_4_latency_degradation": {
+      "dqn_latency_ms": 19.54,
+      "spf_latency_ms": 37.4,
+      "latency_savings_ms": 17.86
+    },
+    "scenario_5_jitter_and_loss": {
+      "dqn_jitter_ms": 0.95,
+      "spf_jitter_ms": 6.69,
+      "jitter_suppression_pct": 85.8,
+      "dqn_loss_pct": 0.0,
+      "spf_loss_pct": 0.0
+    }
+  },
+  "abilene": {
+    "name": "Abilene US Backbone",
+    "switches": 12,
+    "edges": 30,
+    "scenario_1_core_jamming": {
+      "dijkstra_spf_bottleneck_pct": 22.5,
+      "double_dqn_bottleneck_pct": 15.0,
+      "congestion_reduction_pct": 7.5,
+      "autonomous_offload_rate_pct": 10.0,
+      "dqn_latency_ms": 16.44,
+      "spf_latency_ms": 27.95
+    },
+    "scenario_2_concurrency_burst": {
+      "decisions_per_sec": 2013.4,
+      "jains_fairness_dqn": 0.9122,
+      "jains_fairness_spf": 0.4553
+    },
+    "scenario_3_hotspot_surge": {
+      "bottleneck_reduction_pct": 61.32,
+      "diversion_rate_pct": 84.0
+    },
+    "scenario_4_latency_degradation": {
+      "dqn_latency_ms": 33.93,
+      "spf_latency_ms": 15.01,
+      "latency_savings_ms": -18.92
+    },
+    "scenario_5_jitter_and_loss": {
+      "dqn_jitter_ms": 0.96,
+      "spf_jitter_ms": 5.87,
+      "jitter_suppression_pct": 83.7,
+      "dqn_loss_pct": 0.0,
+      "spf_loss_pct": 0.0
+    }
+  },
+  "nsfnet": {
+    "name": "NSFNet Continental",
+    "switches": 14,
+    "edges": 42,
+    "scenario_1_core_jamming": {
+      "dijkstra_spf_bottleneck_pct": 45.0,
+      "double_dqn_bottleneck_pct": 15.0,
+      "congestion_reduction_pct": 30.0,
+      "autonomous_offload_rate_pct": 40.0,
+      "dqn_latency_ms": 13.79,
+      "spf_latency_ms": 47.96
+    },
+    "scenario_2_concurrency_burst": {
+      "decisions_per_sec": 1969.4,
+      "jains_fairness_dqn": 0.887,
+      "jains_fairness_spf": 0.7738
+    },
+    "scenario_3_hotspot_surge": {
+      "bottleneck_reduction_pct": 30.66,
+      "diversion_rate_pct": 42.0
+    },
+    "scenario_4_latency_degradation": {
+      "dqn_latency_ms": 22.15,
+      "spf_latency_ms": 24.13,
+      "latency_savings_ms": 1.98
+    },
+    "scenario_5_jitter_and_loss": {
+      "dqn_jitter_ms": 0.84,
+      "spf_jitter_ms": 3.33,
+      "jitter_suppression_pct": 74.7,
+      "dqn_loss_pct": 0.0,
+      "spf_loss_pct": 0.0
+    }
+  },
+  "spineleaf": {
+    "name": "Spine-Leaf Fabric",
+    "switches": 12,
+    "edges": 64,
+    "scenario_1_core_jamming": {
+      "dijkstra_spf_bottleneck_pct": 90.0,
+      "double_dqn_bottleneck_pct": 15.0,
+      "congestion_reduction_pct": 75.0,
+      "autonomous_offload_rate_pct": 100.0,
+      "dqn_latency_ms": 2.35,
+      "spf_latency_ms": 20.0
+    },
+    "scenario_2_concurrency_burst": {
+      "decisions_per_sec": 1949.3,
+      "jains_fairness_dqn": 0.793,
+      "jains_fairness_spf": 0.2479
+    },
+    "scenario_3_hotspot_surge": {
+      "bottleneck_reduction_pct": 73.0,
+      "diversion_rate_pct": 100.0
+    },
+    "scenario_4_latency_degradation": {
+      "dqn_latency_ms": 20.24,
+      "spf_latency_ms": 40.0,
+      "latency_savings_ms": 19.76
+    },
+    "scenario_5_jitter_and_loss": {
+      "dqn_jitter_ms": 0.52,
+      "spf_jitter_ms": 6.82,
+      "jitter_suppression_pct": 92.3,
+      "dqn_loss_pct": 0.0,
+      "spf_loss_pct": 0.0
+    }
+  }
+}

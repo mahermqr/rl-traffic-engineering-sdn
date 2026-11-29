@@ -1,0 +1,1523 @@
+{
+  "bootstrap_iterations": 10000,
+  "bootstrap_seed": 2026,
+  "paired_comparisons": [
+    {
+      "comparison": "d3qn_vs_llr",
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          -6.492453750000001,
+          -1.0315500000000002
+        ],
+        "mean_improvement": -2.8612,
+        "n_pairs": 10
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean_improvement": null,
+        "n_pairs": 0
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean_improvement": null,
+        "n_pairs": 0
+      },
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          -17.0,
+          60.0
+        ],
+        "mean_improvement": 21.0,
+        "n_pairs": 10
+      },
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          -0.16499999999999915,
+          0.025714285714285672
+        ],
+        "mean_improvement": -0.0577142857142852,
+        "n_pairs": 7
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          -0.39094370000000184,
+          0.22896308749999753
+        ],
+        "mean_improvement": -0.08099920000000083,
+        "n_pairs": 10
+      },
+      "topology": "fattree"
+    },
+    {
+      "comparison": "d3qn_vs_spf",
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          -6.428053750000001,
+          -0.94109875
+        ],
+        "mean_improvement": -2.7855499999999997,
+        "n_pairs": 10
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean_improvement": null,
+        "n_pairs": 0
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean_improvement": null,
+        "n_pairs": 0
+      },
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          -27.0,
+          27.0
+        ],
+        "mean_improvement": 0.0,
+        "n_pairs": 10
+      },
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          -0.12279999999999944,
+          0.07271249999999983
+        ],
+        "mean_improvement": -0.023499999999999945,
+        "n_pairs": 10
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          0.03650383000000046,
+          0.5131896250000006
+        ],
+        "mean_improvement": 0.23515610000000037,
+        "n_pairs": 10
+      },
+      "topology": "fattree"
+    },
+    {
+      "comparison": "d3qn_vs_greedy",
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          -6.372552499999999,
+          -0.9136000000000001
+        ],
+        "mean_improvement": -2.74325,
+        "n_pairs": 10
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean_improvement": null,
+        "n_pairs": 0
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean_improvement": null,
+        "n_pairs": 0
+      },
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          -8.0,
+          66.0
+        ],
+        "mean_improvement": 29.0,
+        "n_pairs": 10
+      },
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          -0.1530071428571436,
+          0.15142857142856972
+        ],
+        "mean_improvement": -0.007571428571429705,
+        "n_pairs": 7
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          -0.4393131524999998,
+          0.24807392499999936
+        ],
+        "mean_improvement": -0.1144715000000005,
+        "n_pairs": 10
+      },
+      "topology": "fattree"
+    },
+    {
+      "comparison": "d3qn_vs_llr",
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          -1.0614512499999997,
+          -1.0103
+        ],
+        "mean_improvement": -1.034,
+        "n_pairs": 10
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          -0.0036999999999999976,
+          0.0020000000000000018
+        ],
+        "mean_improvement": -0.0006999999999999978,
+        "n_pairs": 10
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          -5.983199999999999,
+          3.3079025
+        ],
+        "mean_improvement": -0.6943999999999999,
+        "n_pairs": 10
+      },
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          -28.0,
+          61.0
+        ],
+        "mean_improvement": 19.0,
+        "n_pairs": 10
+      },
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          -0.01183333333333536,
+          0.16199999999999903
+        ],
+        "mean_improvement": 0.08166666666666522,
+        "n_pairs": 6
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          -0.5107232175000017,
+          0.214560184999999
+        ],
+        "mean_improvement": -0.16837830000000054,
+        "n_pairs": 10
+      },
+      "topology": "fattree"
+    },
+    {
+      "comparison": "d3qn_vs_spf",
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          -0.99705,
+          -0.9170487500000001
+        ],
+        "mean_improvement": -0.9597999999999999,
+        "n_pairs": 10
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          -0.0025999999999999994,
+          0.004299999999999998
+        ],
+        "mean_improvement": 0.0007000000000000006,
+        "n_pairs": 10
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          -6.105799999999999,
+          0.45899999999999996
+        ],
+        "mean_improvement": -1.8084999999999998,
+        "n_pairs": 10
+      },
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          -47.0,
+          0.0
+        ],
+        "mean_improvement": -19.0,
+        "n_pairs": 10
+      },
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          -0.06800000000000178,
+          0.11133333333333202
+        ],
+        "mean_improvement": 0.02244444444444306,
+        "n_pairs": 9
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          0.004118902500002815,
+          0.37440801250000066
+        ],
+        "mean_improvement": 0.15325910000000106,
+        "n_pairs": 10
+      },
+      "topology": "fattree"
+    },
+    {
+      "comparison": "d3qn_vs_greedy",
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          -0.9438841666666666,
+          -0.8908495833333334
+        ],
+        "mean_improvement": -0.9162833333333331,
+        "n_pairs": 10
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          -0.0008000000000000007,
+          0.003700000000000003
+        ],
+        "mean_improvement": 0.0014000000000000013,
+        "n_pairs": 10
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          -6.348002500000001,
+          0.11620499999999981
+        ],
+        "mean_improvement": -2.1582000000000003,
+        "n_pairs": 10
+      },
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          -39.0,
+          21.0
+        ],
+        "mean_improvement": -9.0,
+        "n_pairs": 10
+      },
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          -0.11050000000000182,
+          0.07874999999999899
+        ],
+        "mean_improvement": -0.012875000000001524,
+        "n_pairs": 8
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          -0.3159636999999996,
+          0.1527942250000003
+        ],
+        "mean_improvement": -0.08143969999999925,
+        "n_pairs": 10
+      },
+      "topology": "fattree"
+    },
+    {
+      "comparison": "d3qn_vs_llr",
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          -0.9544999999999998,
+          -0.9259937500000001
+        ],
+        "mean_improvement": -0.938,
+        "n_pairs": 10
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean_improvement": null,
+        "n_pairs": 0
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean_improvement": null,
+        "n_pairs": 0
+      },
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          9.0
+        ],
+        "mean_improvement": 3.0,
+        "n_pairs": 10
+      },
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          -0.02430249999999982,
+          1.259
+        ],
+        "mean_improvement": 0.4260000000000005,
+        "n_pairs": 10
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          -0.32970607999999924,
+          7.554435672499999
+        ],
+        "mean_improvement": 3.4836785,
+        "n_pairs": 10
+      },
+      "topology": "tree"
+    },
+    {
+      "comparison": "d3qn_vs_spf",
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          -0.8895,
+          -0.8622500000000001
+        ],
+        "mean_improvement": -0.87375,
+        "n_pairs": 10
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean_improvement": null,
+        "n_pairs": 0
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean_improvement": null,
+        "n_pairs": 0
+      },
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          0.0
+        ],
+        "mean_improvement": 0.0,
+        "n_pairs": 10
+      },
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          7.9162975,
+          8.040205000000002
+        ],
+        "mean_improvement": 7.975399999999999,
+        "n_pairs": 10
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          15.170195872499999,
+          18.482673892500006
+        ],
+        "mean_improvement": 16.9801447,
+        "n_pairs": 10
+      },
+      "topology": "tree"
+    },
+    {
+      "comparison": "d3qn_vs_greedy",
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          -0.8390062500000002,
+          -0.81125
+        ],
+        "mean_improvement": -0.82225,
+        "n_pairs": 10
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean_improvement": null,
+        "n_pairs": 0
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean_improvement": null,
+        "n_pairs": 0
+      },
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          6.0
+        ],
+        "mean_improvement": 2.0,
+        "n_pairs": 10
+      },
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          0.011700000000000434,
+          0.10810000000000067
+        ],
+        "mean_improvement": 0.05800000000000018,
+        "n_pairs": 10
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          -2.008861342499999,
+          1.5666327525000021
+        ],
+        "mean_improvement": -0.22569129999999973,
+        "n_pairs": 10
+      },
+      "topology": "tree"
+    },
+    {
+      "comparison": "d3qn_vs_llr",
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          -0.9812562499999999,
+          -0.929
+        ],
+        "mean_improvement": -0.9527500000000002,
+        "n_pairs": 10
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          -0.015699999999999992,
+          -0.007000000000000001
+        ],
+        "mean_improvement": -0.011699999999999993,
+        "n_pairs": 10
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          -12.342600000000003,
+          -3.3141675000000013
+        ],
+        "mean_improvement": -8.346800000000002,
+        "n_pairs": 10
+      },
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          -12.0,
+          30.0
+        ],
+        "mean_improvement": 6.0,
+        "n_pairs": 10
+      },
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          0.007663888888889583,
+          1.3838944444444443
+        ],
+        "mean_improvement": 0.49100000000000044,
+        "n_pairs": 9
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          -9.572359335000002,
+          -3.052263894999999
+        ],
+        "mean_improvement": -6.6369308999999985,
+        "n_pairs": 10
+      },
+      "topology": "tree"
+    },
+    {
+      "comparison": "d3qn_vs_spf",
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          -0.9125,
+          -0.8602500000000001
+        ],
+        "mean_improvement": -0.8845000000000001,
+        "n_pairs": 10
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          -0.009099999999999997,
+          0.0021000000000000046
+        ],
+        "mean_improvement": -0.0035999999999999947,
+        "n_pairs": 10
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          15.656872499999997,
+          21.2330625
+        ],
+        "mean_improvement": 18.202799999999996,
+        "n_pairs": 10
+      },
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          -6.0,
+          0.0
+        ],
+        "mean_improvement": -2.0,
+        "n_pairs": 10
+      },
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          7.930400000000001,
+          8.0447075
+        ],
+        "mean_improvement": 7.986400000000001,
+        "n_pairs": 10
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          9.7418690775,
+          13.858418930000001
+        ],
+        "mean_improvement": 11.6391233,
+        "n_pairs": 10
+      },
+      "topology": "tree"
+    },
+    {
+      "comparison": "d3qn_vs_greedy",
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          -0.8625,
+          -0.8109999999999999
+        ],
+        "mean_improvement": -0.8345,
+        "n_pairs": 10
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          -0.017099999999999987,
+          -0.006800000000000006
+        ],
+        "mean_improvement": -0.012399999999999998,
+        "n_pairs": 10
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          -12.615402500000005,
+          -7.231037500000001
+        ],
+        "mean_improvement": -10.125100000000002,
+        "n_pairs": 10
+      },
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          -12.0,
+          6.0
+        ],
+        "mean_improvement": -2.0,
+        "n_pairs": 10
+      },
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          0.026597500000000187,
+          0.11859999999999965
+        ],
+        "mean_improvement": 0.0674000000000003,
+        "n_pairs": 10
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          -9.729632807500002,
+          -5.5383407374999996
+        ],
+        "mean_improvement": -7.801881499999999,
+        "n_pairs": 10
+      },
+      "topology": "tree"
+    }
+  ],
+  "schema_version": 1,
+  "source_run_id": "mininet_20261127T065351Z_seed2031",
+  "successful_trials": 160,
+  "summaries": [
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          1.05024875,
+          6.5108525
+        ],
+        "mean": 2.8805000000000005,
+        "n": 10,
+        "sd": 5.729833854484787
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          27.0
+        ],
+        "mean": 9.0,
+        "n": 10,
+        "sd": 28.460498941515414
+      },
+      "policy": "d3qn",
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          20.569599999999998,
+          20.680902500000002
+        ],
+        "mean": 20.6201,
+        "n": 10,
+        "sd": 0.09547477851942518
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          47.6890387175,
+          48.161138199999996
+        ],
+        "mean": 47.8856447,
+        "n": 10,
+        "sd": 0.4147685394412563
+      },
+      "topology": "fattree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.13325,
+          0.14180125
+        ],
+        "mean": 0.13725,
+        "n": 10,
+        "sd": 0.007345633623679667
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          10.0,
+          68.0
+        ],
+        "mean": 38.0,
+        "n": 10,
+        "sd": 49.39635614091387
+      },
+      "policy": "greedy",
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          20.541428571428572,
+          20.762857142857143
+        ],
+        "mean": 20.63228571428571,
+        "n": 7,
+        "sd": 0.1682970729451487
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          47.778472390000005,
+          48.2288718775
+        ],
+        "mean": 48.0001162,
+        "n": 10,
+        "sd": 0.38379448131426924
+      },
+      "topology": "fattree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.018400000000000003,
+          0.020149999999999998
+        ],
+        "mean": 0.0193,
+        "n": 10,
+        "sd": 0.0014757295747452434
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          60.0
+        ],
+        "mean": 30.0,
+        "n": 10,
+        "sd": 48.3045891539648
+      },
+      "policy": "llr",
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          20.51342857142857,
+          20.598142857142857
+        ],
+        "mean": 20.55657142857143,
+        "n": 7,
+        "sd": 0.06261484686253785
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          47.7881428675,
+          48.1649497175
+        ],
+        "mean": 47.966643899999994,
+        "n": 10,
+        "sd": 0.3259916009120646
+      },
+      "topology": "fattree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.08014874999999999,
+          0.11905000000000002
+        ],
+        "mean": 0.09495,
+        "n": 10,
+        "sd": 0.035991858647323134
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          27.0
+        ],
+        "mean": 9.0,
+        "n": 10,
+        "sd": 28.460498941515414
+      },
+      "policy": "spf",
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          20.5378975,
+          20.675602500000004
+        ],
+        "mean": 20.596600000000002,
+        "n": 10,
+        "sd": 0.11892593400002197
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          47.6399902075,
+          47.6604235075
+        ],
+        "mean": 47.650488599999996,
+        "n": 10,
+        "sd": 0.017186130934241747
+      },
+      "topology": "fattree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          1.0294962499999998,
+          1.07925
+        ],
+        "mean": 1.05305,
+        "n": 10,
+        "sd": 0.04283005824054984
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          0.13479999999999998,
+          0.13880000000000003
+        ],
+        "mean": 0.1369,
+        "n": 10,
+        "sd": 0.0034464152068167542
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          27.0751,
+          33.5333
+        ],
+        "mean": 29.3428,
+        "n": 10,
+        "sd": 6.538588053496974
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          47.0
+        ],
+        "mean": 19.0,
+        "n": 10,
+        "sd": 40.124805295477756
+      },
+      "policy": "d3qn",
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          20.504666666666665,
+          20.632555555555555
+        ],
+        "mean": 20.57,
+        "n": 9,
+        "sd": 0.10326422420180194
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          48.61774729500001,
+          48.98849502750001
+        ],
+        "mean": 48.7670282,
+        "n": 10,
+        "sd": 0.31421206165999
+      },
+      "topology": "fattree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.1323666666666667,
+          0.14185
+        ],
+        "mean": 0.13676666666666665,
+        "n": 10,
+        "sd": 0.008167309120610351
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          0.13700000000000004,
+          0.1395
+        ],
+        "mean": 0.13830000000000003,
+        "n": 10,
+        "sd": 0.0021108186931983394
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          26.840799999999994,
+          27.5282
+        ],
+        "mean": 27.1846,
+        "n": 10,
+        "sd": 0.5533891939675002
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          30.0
+        ],
+        "mean": 10.0,
+        "n": 10,
+        "sd": 31.622776601683793
+      },
+      "policy": "greedy",
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          20.506552777777774,
+          20.691230555555556
+        ],
+        "mean": 20.589555555555553,
+        "n": 9,
+        "sd": 0.1510340285425038
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          48.6184582825,
+          49.0789167325
+        ],
+        "mean": 48.848467899999996,
+        "n": 10,
+        "sd": 0.3707657320937155
+      },
+      "topology": "fattree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.018300000000000004,
+          0.01975
+        ],
+        "mean": 0.01905,
+        "n": 10,
+        "sd": 0.0012349089035228464
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          0.1343,
+          0.1378
+        ],
+        "mean": 0.13620000000000002,
+        "n": 10,
+        "sd": 0.0029739610697593977
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          26.951599999999996,
+          30.829800000000006
+        ],
+        "mean": 28.648400000000002,
+        "n": 10,
+        "sd": 3.3749755291293924
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          10.0,
+          68.0
+        ],
+        "mean": 38.0,
+        "n": 10,
+        "sd": 49.39635614091387
+      },
+      "policy": "llr",
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          20.575,
+          20.643
+        ],
+        "mean": 20.61157142857143,
+        "n": 7,
+        "sd": 0.05042438941245649
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          48.69179380500001,
+          49.182721895
+        ],
+        "mean": 48.9354065,
+        "n": 10,
+        "sd": 0.41874422791862637
+      },
+      "topology": "fattree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.07559999999999999,
+          0.12375
+        ],
+        "mean": 0.09325,
+        "n": 10,
+        "sd": 0.04678867978000187
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          0.13520000000000004,
+          0.1399
+        ],
+        "mean": 0.1376,
+        "n": 10,
+        "sd": 0.004005551702879946
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          27.533299999999997,
+          27.5353
+        ],
+        "mean": 27.5343,
+        "n": 10,
+        "sd": 0.001702938636592728
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "n": 10,
+        "sd": 0.0
+      },
+      "policy": "spf",
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          20.5636,
+          20.6576
+        ],
+        "mean": 20.606299999999997,
+        "n": 10,
+        "sd": 0.08064744950158798
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          48.61308255999999,
+          48.61444850499999
+        ],
+        "mean": 48.6137691,
+        "n": 10,
+        "sd": 0.0011716445659357335
+      },
+      "topology": "fattree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.94625,
+          0.9734999999999999
+        ],
+        "mean": 0.9574999999999999,
+        "n": 10,
+        "sd": 0.02359967043084383
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "n": 10,
+        "sd": 0.0
+      },
+      "policy": "d3qn",
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          24.4675,
+          24.5411
+        ],
+        "mean": 24.505200000000002,
+        "n": 10,
+        "sd": 0.06326101133838631
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          43.756434025,
+          47.0551082875
+        ],
+        "mean": 45.551257699999994,
+        "n": 10,
+        "sd": 2.9296349239311583
+      },
+      "topology": "tree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.13125000000000003,
+          0.1405
+        ],
+        "mean": 0.13525,
+        "n": 10,
+        "sd": 0.008032053840014325
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          6.0
+        ],
+        "mean": 2.0,
+        "n": 10,
+        "sd": 6.324555320336759
+      },
+      "policy": "greedy",
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          24.5092,
+          24.624200000000002
+        ],
+        "mean": 24.5632,
+        "n": 10,
+        "sd": 0.09916406159043294
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          43.8941637275,
+          47.6465338575
+        ],
+        "mean": 45.776948999999995,
+        "n": 10,
+        "sd": 3.0231689112135296
+      },
+      "topology": "tree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.018000000000000006,
+          0.0215
+        ],
+        "mean": 0.019500000000000003,
+        "n": 10,
+        "sd": 0.003073181485764295
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          9.0
+        ],
+        "mean": 3.0,
+        "n": 10,
+        "sd": 9.486832980505138
+      },
+      "policy": "llr",
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          24.487097499999997,
+          25.746402500000002
+        ],
+        "mean": 24.9312,
+        "n": 10,
+        "sd": 1.2571912079446523
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          38.5482439075,
+          45.5314374575
+        ],
+        "mean": 42.0675792,
+        "n": 10,
+        "sd": 6.044548424963049
+      },
+      "topology": "tree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.08249999999999999,
+          0.08499999999999999
+        ],
+        "mean": 0.08374999999999999,
+        "n": 10,
+        "sd": 0.0021245914639969926
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": null,
+        "mean": null,
+        "n": 0,
+        "sd": null
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "n": 10,
+        "sd": 0.0
+      },
+      "policy": "spf",
+      "protocol": "tcp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          32.4338,
+          32.5390025
+        ],
+        "mean": 32.4806,
+        "n": 10,
+        "sd": 0.08982847853301207
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          28.567281152500005,
+          28.574464807500004
+        ],
+        "mean": 28.571113000000004,
+        "n": 10,
+        "sd": 0.0062689433630304025
+      },
+      "topology": "tree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.9480000000000001,
+          0.9992500000000002
+        ],
+        "mean": 0.9712500000000001,
+        "n": 10,
+        "sd": 0.04408404221232188
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          0.1462,
+          0.153
+        ],
+        "mean": 0.14999999999999997,
+        "n": 10,
+        "sd": 0.005849976258261413
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          34.594362499999995,
+          40.219950000000004
+        ],
+        "mean": 37.6526,
+        "n": 10,
+        "sd": 4.693318920432416
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          12.0
+        ],
+        "mean": 4.0,
+        "n": 10,
+        "sd": 12.649110640673518
+      },
+      "policy": "d3qn",
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          24.464000000000006,
+          24.507299999999997
+        ],
+        "mean": 24.4864,
+        "n": 10,
+        "sd": 0.03717286943756405
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          38.8835324,
+          43.024203845
+        ],
+        "mean": 40.819207500000005,
+        "n": 10,
+        "sd": 3.5320370916781556
+      },
+      "topology": "tree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.1315,
+          0.14225
+        ],
+        "mean": 0.13674999999999998,
+        "n": 10,
+        "sd": 0.009283348294422419
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          0.1356,
+          0.1397
+        ],
+        "mean": 0.1376,
+        "n": 10,
+        "sd": 0.0035652645218989063
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          27.5265,
+          27.528
+        ],
+        "mean": 27.527499999999996,
+        "n": 10,
+        "sd": 0.001581138830083875
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          6.0
+        ],
+        "mean": 2.0,
+        "n": 10,
+        "sd": 6.324555320336759
+      },
+      "policy": "greedy",
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          24.5155975,
+          24.602899999999998
+        ],
+        "mean": 24.553800000000003,
+        "n": 10,
+        "sd": 0.07700620465621917
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          48.6209425925,
+          48.621237005000005
+        ],
+        "mean": 48.621089,
+        "n": 10,
+        "sd": 0.00025259541651622916
+      },
+      "topology": "tree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.017500000000000005,
+          0.019500000000000007
+        ],
+        "mean": 0.018500000000000006,
+        "n": 10,
+        "sd": 0.0017480147469502516
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          0.1358,
+          0.1411
+        ],
+        "mean": 0.1383,
+        "n": 10,
+        "sd": 0.0044484703987875225
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          27.5282,
+          32.6173
+        ],
+        "mean": 29.305800000000005,
+        "n": 10,
+        "sd": 4.826659525777407
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          30.0
+        ],
+        "mean": 10.0,
+        "n": 10,
+        "sd": 31.622776601683793
+      },
+      "policy": "llr",
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          24.496438888888886,
+          25.874230555555556
+        ],
+        "mean": 24.979,
+        "n": 9,
+        "sd": 1.318853953248804
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          45.12559188,
+          48.621733312500005
+        ],
+        "mean": 47.4561384,
+        "n": 10,
+        "sd": 3.6845969070535975
+      },
+      "topology": "tree"
+    },
+    {
+      "controller_decision_mean_ms": {
+        "bootstrap_95_ci": [
+          0.08399999999999999,
+          0.08924999999999998
+        ],
+        "mean": 0.08675,
+        "n": 10,
+        "sd": 0.0044174527602328555
+      },
+      "jitter_ms": {
+        "bootstrap_95_ci": [
+          0.14120000000000002,
+          0.1522
+        ],
+        "mean": 0.1464,
+        "n": 10,
+        "sd": 0.009371351141762973
+      },
+      "loss_pct": {
+        "bootstrap_95_ci": [
+          55.6505,
+          56.0592
+        ],
+        "mean": 55.855399999999996,
+        "n": 10,
+        "sd": 0.32944100803903914
+      },
+      "n": 10,
+      "packet_loss_pct": {
+        "bootstrap_95_ci": [
+          0.0,
+          6.0
+        ],
+        "mean": 2.0,
+        "n": 10,
+        "sd": 6.324555320336759
+      },
+      "policy": "spf",
+      "protocol": "udp",
+      "rtt_avg_ms": {
+        "bootstrap_95_ci": [
+          32.4306,
+          32.5186
+        ],
+        "mean": 32.4728,
+        "n": 10,
+        "sd": 0.07461873461507967
+      },
+      "throughput_mbps": {
+        "bootstrap_95_ci": [
+          29.179487800000004,
+          29.180756002499994
+        ],
+        "mean": 29.1800842,
+        "n": 10,
+        "sd": 0.0010738826544625095
+      },
+      "topology": "tree"
+    }
+  ]
+}

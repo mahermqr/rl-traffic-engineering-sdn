@@ -1,0 +1,343 @@
+{
+  "settings": {
+    "seeds": [
+      3001,
+      3002,
+      3003
+    ],
+    "samples": 32,
+    "horizon": 75,
+    "top_k": 2,
+    "t_crit": 2.0,
+    "workers": 3,
+    "workloads": [
+      "heavy",
+      "standard"
+    ],
+    "out": "/home/maher/Downloads/EC499t/EC499A/logs/v4_dev/strong_rollout_check.json"
+  },
+  "summary": {
+    "heavy": {
+      "n": 15,
+      "mean_gain_pct": 0.869,
+      "ci95": [
+        -0.883,
+        2.475
+      ],
+      "better": 9,
+      "worse": 4
+    },
+    "standard": {
+      "n": 15,
+      "mean_gain_pct": 4.128,
+      "ci95": [
+        1.824,
+        6.828
+      ],
+      "better": 12,
+      "worse": 2
+    }
+  },
+  "rows": [
+    {
+      "workload": "heavy",
+      "topology": "tree",
+      "seed": 3001,
+      "greedy_cost": 288.55347,
+      "strong_rollout_cost": 285.53336,
+      "deviations": 1,
+      "gain_pct": 1.0466,
+      "seconds": 31.2
+    },
+    {
+      "workload": "heavy",
+      "topology": "tree",
+      "seed": 3002,
+      "greedy_cost": 339.95823,
+      "strong_rollout_cost": 330.4114,
+      "deviations": 2,
+      "gain_pct": 2.8082,
+      "seconds": 31.3
+    },
+    {
+      "workload": "heavy",
+      "topology": "tree",
+      "seed": 3003,
+      "greedy_cost": 289.93543,
+      "strong_rollout_cost": 289.93543,
+      "deviations": 0,
+      "gain_pct": 0.0,
+      "seconds": 31.0
+    },
+    {
+      "workload": "heavy",
+      "topology": "fattree",
+      "seed": 3001,
+      "greedy_cost": 63.37304,
+      "strong_rollout_cost": 63.77808,
+      "deviations": 2,
+      "gain_pct": -0.6391,
+      "seconds": 111.1
+    },
+    {
+      "workload": "heavy",
+      "topology": "fattree",
+      "seed": 3002,
+      "greedy_cost": 52.65245,
+      "strong_rollout_cost": 50.70895,
+      "deviations": 3,
+      "gain_pct": 3.6912,
+      "seconds": 113.1
+    },
+    {
+      "workload": "heavy",
+      "topology": "fattree",
+      "seed": 3003,
+      "greedy_cost": 56.57382,
+      "strong_rollout_cost": 56.37996,
+      "deviations": 4,
+      "gain_pct": 0.3427,
+      "seconds": 116.4
+    },
+    {
+      "workload": "heavy",
+      "topology": "abilene",
+      "seed": 3001,
+      "greedy_cost": 164.40947,
+      "strong_rollout_cost": 156.85892,
+      "deviations": 1,
+      "gain_pct": 4.5925,
+      "seconds": 61.8
+    },
+    {
+      "workload": "heavy",
+      "topology": "abilene",
+      "seed": 3002,
+      "greedy_cost": 167.74847,
+      "strong_rollout_cost": 162.49432,
+      "deviations": 4,
+      "gain_pct": 3.1322,
+      "seconds": 62.4
+    },
+    {
+      "workload": "heavy",
+      "topology": "abilene",
+      "seed": 3003,
+      "greedy_cost": 157.57649,
+      "strong_rollout_cost": 157.57649,
+      "deviations": 0,
+      "gain_pct": 0.0,
+      "seconds": 60.9
+    },
+    {
+      "workload": "heavy",
+      "topology": "nsfnet",
+      "seed": 3001,
+      "greedy_cost": 118.93414,
+      "strong_rollout_cost": 110.57912,
+      "deviations": 3,
+      "gain_pct": 7.0249,
+      "seconds": 76.4
+    },
+    {
+      "workload": "heavy",
+      "topology": "nsfnet",
+      "seed": 3002,
+      "greedy_cost": 127.9435,
+      "strong_rollout_cost": 130.7326,
+      "deviations": 8,
+      "gain_pct": -2.1799,
+      "seconds": 77.4
+    },
+    {
+      "workload": "heavy",
+      "topology": "nsfnet",
+      "seed": 3003,
+      "greedy_cost": 105.69676,
+      "strong_rollout_cost": 104.15081,
+      "deviations": 5,
+      "gain_pct": 1.4626,
+      "seconds": 78.1
+    },
+    {
+      "workload": "heavy",
+      "topology": "spineleaf",
+      "seed": 3001,
+      "greedy_cost": 20.84676,
+      "strong_rollout_cost": 20.75064,
+      "deviations": 1,
+      "gain_pct": 0.4611,
+      "seconds": 66.8
+    },
+    {
+      "workload": "heavy",
+      "topology": "spineleaf",
+      "seed": 3002,
+      "greedy_cost": 25.25501,
+      "strong_rollout_cost": 27.29957,
+      "deviations": 2,
+      "gain_pct": -8.0957,
+      "seconds": 66.7
+    },
+    {
+      "workload": "heavy",
+      "topology": "spineleaf",
+      "seed": 3003,
+      "greedy_cost": 23.43428,
+      "strong_rollout_cost": 23.57671,
+      "deviations": 2,
+      "gain_pct": -0.6078,
+      "seconds": 67.4
+    },
+    {
+      "workload": "standard",
+      "topology": "tree",
+      "seed": 3001,
+      "greedy_cost": 89.03688,
+      "strong_rollout_cost": 81.7229,
+      "deviations": 10,
+      "gain_pct": 8.2145,
+      "seconds": 111.9
+    },
+    {
+      "workload": "standard",
+      "topology": "tree",
+      "seed": 3002,
+      "greedy_cost": 92.69279,
+      "strong_rollout_cost": 87.78275,
+      "deviations": 15,
+      "gain_pct": 5.2971,
+      "seconds": 113.7
+    },
+    {
+      "workload": "standard",
+      "topology": "tree",
+      "seed": 3003,
+      "greedy_cost": 81.0872,
+      "strong_rollout_cost": 74.31973,
+      "deviations": 6,
+      "gain_pct": 8.3459,
+      "seconds": 112.4
+    },
+    {
+      "workload": "standard",
+      "topology": "fattree",
+      "seed": 3001,
+      "greedy_cost": 3.1705,
+      "strong_rollout_cost": 3.13299,
+      "deviations": 8,
+      "gain_pct": 1.1831,
+      "seconds": 295.5
+    },
+    {
+      "workload": "standard",
+      "topology": "fattree",
+      "seed": 3002,
+      "greedy_cost": 2.55588,
+      "strong_rollout_cost": 2.54589,
+      "deviations": 3,
+      "gain_pct": 0.3909,
+      "seconds": 280.6
+    },
+    {
+      "workload": "standard",
+      "topology": "fattree",
+      "seed": 3003,
+      "greedy_cost": 2.52388,
+      "strong_rollout_cost": 2.52098,
+      "deviations": 4,
+      "gain_pct": 0.1148,
+      "seconds": 305.1
+    },
+    {
+      "workload": "standard",
+      "topology": "abilene",
+      "seed": 3001,
+      "greedy_cost": 16.36789,
+      "strong_rollout_cost": 15.20094,
+      "deviations": 3,
+      "gain_pct": 7.1295,
+      "seconds": 181.0
+    },
+    {
+      "workload": "standard",
+      "topology": "abilene",
+      "seed": 3002,
+      "greedy_cost": 13.59377,
+      "strong_rollout_cost": 12.18255,
+      "deviations": 7,
+      "gain_pct": 10.3814,
+      "seconds": 183.0
+    },
+    {
+      "workload": "standard",
+      "topology": "abilene",
+      "seed": 3003,
+      "greedy_cost": 23.10912,
+      "strong_rollout_cost": 19.19894,
+      "deviations": 8,
+      "gain_pct": 16.9205,
+      "seconds": 186.4
+    },
+    {
+      "workload": "standard",
+      "topology": "nsfnet",
+      "seed": 3001,
+      "greedy_cost": 12.93544,
+      "strong_rollout_cost": 13.01741,
+      "deviations": 9,
+      "gain_pct": -0.6337,
+      "seconds": 216.0
+    },
+    {
+      "workload": "standard",
+      "topology": "nsfnet",
+      "seed": 3002,
+      "greedy_cost": 5.19341,
+      "strong_rollout_cost": 5.0984,
+      "deviations": 11,
+      "gain_pct": 1.8296,
+      "seconds": 213.1
+    },
+    {
+      "workload": "standard",
+      "topology": "nsfnet",
+      "seed": 3003,
+      "greedy_cost": 10.07714,
+      "strong_rollout_cost": 9.79997,
+      "deviations": 12,
+      "gain_pct": 2.7505,
+      "seconds": 210.7
+    },
+    {
+      "workload": "standard",
+      "topology": "spineleaf",
+      "seed": 3001,
+      "greedy_cost": 1.15168,
+      "strong_rollout_cost": 1.15179,
+      "deviations": 8,
+      "gain_pct": -0.0102,
+      "seconds": 233.7
+    },
+    {
+      "workload": "standard",
+      "topology": "spineleaf",
+      "seed": 3002,
+      "greedy_cost": 1.14821,
+      "strong_rollout_cost": 1.14821,
+      "deviations": 0,
+      "gain_pct": 0.0,
+      "seconds": 240.7
+    },
+    {
+      "workload": "standard",
+      "topology": "spineleaf",
+      "seed": 3003,
+      "greedy_cost": 1.15067,
+      "strong_rollout_cost": 1.15052,
+      "deviations": 1,
+      "gain_pct": 0.0133,
+      "seconds": 229.4
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "theta_0.6_wcong_0.5": {
+    "theta_congestion": 0.6,
+    "w_congestion": 0.5,
+    "seeds_evaluated": [
+      42,
+      101,
+      102
+    ],
+    "routing_cost": {
+      "mean": 24.9398,
+      "std": 1.1887
+    },
+    "bottleneck_util": {
+      "mean": 112.46,
+      "std": 1.06
+    },
+    "latency_ms": {
+      "mean": 293.92,
+      "std": 17.95
+    },
+    "packet_loss_pct": {
+      "mean": 5.2516,
+      "std": 0.2541
+    },
+    "jains_fairness": {
+      "mean": 0.8139,
+      "std": 0.0054
+    }
+  },
+  "theta_0.6_wcong_1.0": {
+    "theta_congestion": 0.6,
+    "w_congestion": 1.0,
+    "seeds_evaluated": [
+      42,
+      101,
+      102
+    ],
+    "routing_cost": {
+      "mean": 25.8838,
+      "std": 1.9729
+    },
+    "bottleneck_util": {
+      "mean": 114.03,
+      "std": 4.39
+    },
+    "latency_ms": {
+      "mean": 302.65,
+      "std": 20.76
+    },
+    "packet_loss_pct": {
+      "mean": 5.8036,
+      "std": 0.6486
+    },
+    "jains_fairness": {
+      "mean": 0.8182,
+      "std": 0.0048
+    }
+  },
+  "theta_0.6_wcong_2.0": {
+    "theta_congestion": 0.6,
+    "w_congestion": 2.0,
+    "seeds_evaluated": [
+      42,
+      101,
+      102
+    ],
+    "routing_cost": {
+      "mean": 26.9962,
+      "std": 0.5566
+    },
+    "bottleneck_util": {
+      "mean": 114.51,
+      "std": 4.91
+    },
+    "latency_ms": {
+      "mean": 314.29,
+      "std": 8.8
+    },
+    "packet_loss_pct": {
+      "mean": 6.1842,
+      "std": 0.3255
+    },
+    "jains_fairness": {
+      "mean": 0.8145,
+      "std": 0.004
+    }
+  },
+  "theta_0.7_wcong_0.5": {
+    "theta_congestion": 0.7,
+    "w_congestion": 0.5,
+    "seeds_evaluated": [
+      42,
+      101,
+      102
+    ],
+    "routing_cost": {
+      "mean": 26.1954,
+      "std": 0.9073
+    },
+    "bottleneck_util": {
+      "mean": 115.62,
+      "std": 3.47
+    },
+    "latency_ms": {
+      "mean": 305.87,
+      "std": 5.8
+    },
+    "packet_loss_pct": {
+      "mean": 5.846,
+      "std": 0.5342
+    },
+    "jains_fairness": {
+      "mean": 0.8122,
+      "std": 0.0086
+    }
+  },
+  "theta_0.7_wcong_1.0": {
+    "theta_congestion": 0.7,
+    "w_congestion": 1.0,
+    "seeds_evaluated": [
+      42,
+      101,
+      102
+    ],
+    "routing_cost": {
+      "mean": 25.2208,
+      "std": 0.7221
+    },
+    "bottleneck_util": {
+      "mean": 113.91,
+      "std": 1.65
+    },
+    "latency_ms": {
+      "mean": 297.41,
+      "std": 5.54
+    },
+    "packet_loss_pct": {
+      "mean": 5.4555,
+      "std": 0.2622
+    },
+    "jains_fairness": {
+      "mean": 0.8163,
+      "std": 0.0033
+    }
+  },
+  "theta_0.7_wcong_2.0": {
+    "theta_congestion": 0.7,
+    "w_congestion": 2.0,
+    "seeds_evaluated": [
+      42,
+      101,
+      102
+    ],
+    "routing_cost": {
+      "mean": 26.5274,
+      "std": 2.8118
+    },
+    "bottleneck_util": {
+      "mean": 115.53,
+      "std": 5.34
+    },
+    "latency_ms": {
+      "mean": 309.51,
+      "std": 35.8
+    },
+    "packet_loss_pct": {
+      "mean": 5.8839,
+      "std": 0.8277
+    },
+    "jains_fairness": {
+      "mean": 0.8209,
+      "std": 0.0075
+    }
+  },
+  "theta_0.8_wcong_0.5": {
+    "theta_congestion": 0.8,
+    "w_congestion": 0.5,
+    "seeds_evaluated": [
+      42,
+      101,
+      102
+    ],
+    "routing_cost": {
+      "mean": 25.2886,
+      "std": 1.0076
+    },
+    "bottleneck_util": {
+      "mean": 115.12,
+      "std": 3.96
+    },
+    "latency_ms": {
+      "mean": 297.04,
+      "std": 7.88
+    },
+    "packet_loss_pct": {
+      "mean": 5.4621,
+      "std": 0.4208
+    },
+    "jains_fairness": {
+      "mean": 0.8195,
+      "std": 0.0056
+    }
+  },
+  "theta_0.8_wcong_1.0": {
+    "theta_congestion": 0.8,
+    "w_congestion": 1.0,
+    "seeds_evaluated": [
+      42,
+      101,
+      102
+    ],
+    "routing_cost": {
+      "mean": 25.659,
+      "std": 2.2519
+    },
+    "bottleneck_util": {
+      "mean": 118.85,
+      "std": 3.72
+    },
+    "latency_ms": {
+      "mean": 294.55,
+      "std": 16.74
+    },
+    "packet_loss_pct": {
+      "mean": 5.8473,
+      "std": 0.9866
+    },
+    "jains_fairness": {
+      "mean": 0.8117,
+      "std": 0.0061
+    }
+  },
+  "theta_0.8_wcong_2.0": {
+    "theta_congestion": 0.8,
+    "w_congestion": 2.0,
+    "seeds_evaluated": [
+      42,
+      101,
+      102
+    ],
+    "routing_cost": {
+      "mean": 24.9123,
+      "std": 0.3925
+    },
+    "bottleneck_util": {
+      "mean": 114.16,
+      "std": 4.11
+    },
+    "latency_ms": {
+      "mean": 292.68,
+      "std": 2.44
+    },
+    "packet_loss_pct": {
+      "mean": 5.4315,
+      "std": 0.03
+    },
+    "jains_fairness": {
+      "mean": 0.8099,
+      "std": 0.0075
+    }
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "total_episodes": 1000,
+  "flows_per_episode": 40,
+  "total_decisions": 40000,
+  "seed": 2,
+  "gamma": 0.9,
+  "state_size": 22,
+  "formulation": "sequential closed-loop MDP (episode = stream of flow arrivals; next state = next flow after placement; terminal at episode end)",
+  "reward": "shared multi-objective routing_reward (controller/reward.py), post-placement",
+  "model_selection": "best validation score (mean cost ratio to the best load-aware heuristic on 5 fabrics + 5 validation meshes, workload seed 7) (reporting uses seed 42), evaluated every 25 episodes",
+  "best_validation_cost": 0.9312,
+  "best_episode": 775,
+  "validation_curve": [
+    {
+      "episode": 25,
+      "validation_cost": 1.2659
+    },
+    {
+      "episode": 50,
+      "validation_cost": 1.0194
+    },
+    {
+      "episode": 75,
+      "validation_cost": 1.2613
+    },
+    {
+      "episode": 100,
+      "validation_cost": 1.0578
+    },
+    {
+      "episode": 125,
+      "validation_cost": 1.0393
+    },
+    {
+      "episode": 150,
+      "validation_cost": 1.0039
+    },
+    {
+      "episode": 175,
+      "validation_cost": 1.0606
+    },
+    {
+      "episode": 200,
+      "validation_cost": 1.0371
+    },
+    {
+      "episode": 225,
+      "validation_cost": 1.0724
+    },
+    {
+      "episode": 250,
+      "validation_cost": 0.9577
+    },
+    {
+      "episode": 275,
+      "validation_cost": 0.965
+    },
+    {
+      "episode": 300,
+      "validation_cost": 0.9594
+    },
+    {
+      "episode": 325,
+      "validation_cost": 1.0007
+    },
+    {
+      "episode": 350,
+      "validation_cost": 0.9766
+    },
+    {
+      "episode": 375,
+      "validation_cost": 1.1803
+    },
+    {
+      "episode": 400,
+      "validation_cost": 1.0626
+    },
+    {
+      "episode": 425,
+      "validation_cost": 0.9654
+    },
+    {
+      "episode": 450,
+      "validation_cost": 1.0536
+    },
+    {
+      "episode": 475,
+      "validation_cost": 1.1547
+    },
+    {
+      "episode": 500,
+      "validation_cost": 1.0049
+    },
+    {
+      "episode": 525,
+      "validation_cost": 1.0754
+    },
+    {
+      "episode": 550,
+      "validation_cost": 1.0125
+    },
+    {
+      "episode": 575,
+      "validation_cost": 0.9854
+    },
+    {
+      "episode": 600,
+      "validation_cost": 1.0118
+    },
+    {
+      "episode": 625,
+      "validation_cost": 0.9383
+    },
+    {
+      "episode": 650,
+      "validation_cost": 0.9729
+    },
+    {
+      "episode": 675,
+      "validation_cost": 1.0628
+    },
+    {
+      "episode": 700,
+      "validation_cost": 0.9713
+    },
+    {
+      "episode": 725,
+      "validation_cost": 0.9523
+    },
+    {
+      "episode": 750,
+      "validation_cost": 0.9418
+    },
+    {
+      "episode": 775,
+      "validation_cost": 0.9312
+    },
+    {
+      "episode": 800,
+      "validation_cost": 1.0025
+    },
+    {
+      "episode": 825,
+      "validation_cost": 0.9554
+    },
+    {
+      "episode": 850,
+      "validation_cost": 1.0063
+    },
+    {
+      "episode": 875,
+      "validation_cost": 1.044
+    },
+    {
+      "episode": 900,
+      "validation_cost": 1.0258
+    },
+    {
+      "episode": 925,
+      "validation_cost": 0.9906
+    },
+    {
+      "episode": 950,
+      "validation_cost": 0.9493
+    },
+    {
+      "episode": 975,
+      "validation_cost": 1.0374
+    },
+    {
+      "episode": 1000,
+      "validation_cost": 1.0129
+    }
+  ],
+  "training_time_seconds": 243.0,
+  "final_mean_episode_return": -127.579,
+  "final_mean_loss": 0.77245,
+  "final_dqn_bottleneck_pct": 57.24,
+  "final_spf_bottleneck_pct": 72.42,
+  "congestion_relief_pct": 15.17,
+  "final_latency_ms": 183.69,
+  "final_jitter_ms": 5.711,
+  "final_packet_loss_pct": 4.887,
+  "exploration": "linear epsilon 1.0 -> 0.05 over first 60% of episodes, then 0.02"
+}

@@ -1,0 +1,619 @@
+{
+  "protocol": {
+    "workload_seed": 2031,
+    "mesh_seeds": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "fixed_before_training": "archive/v2_no_cost_feature/V3_PROTOCOL.md",
+    "note": "evaluated once, after model selection on validation data; never used for any choice"
+  },
+  "deployed": {
+    "gamma": 0.0,
+    "seed": 2,
+    "scores": {
+      "standard": {
+        "fabric_topologies": [
+          "Hierarchical Tree (7 Nodes)",
+          "Fat-Tree Clos Fabric (20 Nodes)",
+          "Abilene US Backbone (12 Nodes)",
+          "NSFNET Continental Mesh (14 Nodes)",
+          "Spine-Leaf Fabric (12 Nodes)"
+        ],
+        "mesh_topologies": [
+          "Random mesh seed 11 (N=10)",
+          "Random mesh seed 12 (N=17)",
+          "Random mesh seed 13 (N=13)",
+          "Random mesh seed 14 (N=20)",
+          "Random mesh seed 15 (N=16)",
+          "Random mesh seed 16 (N=12)",
+          "Random mesh seed 17 (N=19)",
+          "Random mesh seed 18 (N=15)",
+          "Random mesh seed 19 (N=11)",
+          "Random mesh seed 20 (N=18)"
+        ],
+        "fabric_cost": {
+          "DQN (Ours)": [
+            80.5147,
+            2.5293,
+            9.7449,
+            10.6858,
+            1.1849
+          ]
+        },
+        "mesh_cost": {
+          "DQN (Ours)": [
+            1.9115,
+            1.7136,
+            2.3754,
+            2.4942,
+            2.2047,
+            1.8266,
+            2.1415,
+            1.8993,
+            2.0306,
+            2.2784
+          ]
+        },
+        "fabric_bottleneck_util": [
+          119.7,
+          44.88,
+          68.73,
+          65.06,
+          36.22
+        ],
+        "fabric_latency_ms": [
+          972.03,
+          8.35,
+          90.31,
+          107.96,
+          3.05
+        ],
+        "fabric_packet_loss_pct": [
+          22.648,
+          0.0,
+          0.019,
+          0.169,
+          0.0
+        ]
+      },
+      "heavy": {
+        "fabric_topologies": [
+          "Hierarchical Tree (7 Nodes)",
+          "Fat-Tree Clos Fabric (20 Nodes)",
+          "Abilene US Backbone (12 Nodes)",
+          "NSFNET Continental Mesh (14 Nodes)",
+          "Spine-Leaf Fabric (12 Nodes)"
+        ],
+        "mesh_topologies": [
+          "Random mesh seed 11 (N=10)",
+          "Random mesh seed 12 (N=17)",
+          "Random mesh seed 13 (N=13)",
+          "Random mesh seed 14 (N=20)",
+          "Random mesh seed 15 (N=16)",
+          "Random mesh seed 16 (N=12)",
+          "Random mesh seed 17 (N=19)",
+          "Random mesh seed 18 (N=15)",
+          "Random mesh seed 19 (N=11)",
+          "Random mesh seed 20 (N=18)"
+        ],
+        "fabric_cost": {
+          "DQN (Ours)": [
+            337.7493,
+            65.875,
+            161.3468,
+            116.5827,
+            21.6577
+          ]
+        },
+        "mesh_cost": {
+          "DQN (Ours)": [
+            49.0008,
+            16.2961,
+            42.3258,
+            38.5435,
+            51.6124,
+            47.3295,
+            32.4925,
+            13.2345,
+            31.9428,
+            45.184
+          ]
+        },
+        "fabric_bottleneck_util": [
+          392.76,
+          120.74,
+          185.51,
+          141.37,
+          90.32
+        ],
+        "fabric_latency_ms": [
+          1552.61,
+          610.61,
+          1665.4,
+          1338.92,
+          164.96
+        ],
+        "fabric_packet_loss_pct": [
+          72.802,
+          34.991,
+          47.187,
+          37.639,
+          11.433
+        ]
+      }
+    }
+  },
+  "baselines": {
+    "standard": {
+      "fabric_topologies": [
+        "Hierarchical Tree (7 Nodes)",
+        "Fat-Tree Clos Fabric (20 Nodes)",
+        "Abilene US Backbone (12 Nodes)",
+        "NSFNET Continental Mesh (14 Nodes)",
+        "Spine-Leaf Fabric (12 Nodes)"
+      ],
+      "mesh_topologies": [
+        "Random mesh seed 11 (N=10)",
+        "Random mesh seed 12 (N=17)",
+        "Random mesh seed 13 (N=13)",
+        "Random mesh seed 14 (N=20)",
+        "Random mesh seed 15 (N=16)",
+        "Random mesh seed 16 (N=12)",
+        "Random mesh seed 17 (N=19)",
+        "Random mesh seed 18 (N=15)",
+        "Random mesh seed 19 (N=11)",
+        "Random mesh seed 20 (N=18)"
+      ],
+      "fabric_cost": {
+        "OSPF (RFC 2328)": [
+          75.376,
+          59.4293,
+          18.2027,
+          54.2626,
+          53.2188
+        ],
+        "Dijkstra SPF": [
+          89.4609,
+          59.4293,
+          16.3902,
+          52.365,
+          53.2188
+        ],
+        "ECMP": [
+          87.6716,
+          18.0582,
+          17.4831,
+          38.5903,
+          12.9418
+        ],
+        "WSP (Widest Path)": [
+          112.9823,
+          2.5157,
+          11.0463,
+          10.1772,
+          1.1531
+        ],
+        "LLR (Least Loaded)": [
+          141.6091,
+          2.5206,
+          13.0715,
+          9.9479,
+          1.1538
+        ],
+        "Greedy (Min Cost)": [
+          85.4576,
+          2.518,
+          10.0251,
+          10.5674,
+          1.1541
+        ]
+      },
+      "mesh_cost": {
+        "OSPF (RFC 2328)": [
+          1.7884,
+          3.575,
+          24.5781,
+          4.3434,
+          5.8341,
+          2.759,
+          5.8441,
+          8.0495,
+          5.2995,
+          2.702
+        ],
+        "Dijkstra SPF": [
+          5.3297,
+          5.4851,
+          24.8884,
+          16.426,
+          16.6394,
+          5.0805,
+          9.5919,
+          6.1199,
+          6.0171,
+          7.9245
+        ],
+        "ECMP": [
+          3.5785,
+          4.0282,
+          12.5908,
+          5.3793,
+          15.9555,
+          2.4171,
+          5.6004,
+          3.0815,
+          4.3428,
+          4.5293
+        ],
+        "WSP (Widest Path)": [
+          2.0728,
+          2.0823,
+          2.5849,
+          2.9159,
+          2.4915,
+          2.0782,
+          2.539,
+          2.1677,
+          2.2236,
+          2.5691
+        ],
+        "LLR (Least Loaded)": [
+          2.1891,
+          2.2229,
+          2.69,
+          3.1231,
+          2.6086,
+          2.1435,
+          2.6321,
+          2.2601,
+          2.3719,
+          2.7729
+        ],
+        "Greedy (Min Cost)": [
+          1.6941,
+          1.6456,
+          2.3293,
+          2.4157,
+          2.1616,
+          1.7021,
+          2.108,
+          1.799,
+          1.9684,
+          2.1971
+        ]
+      }
+    },
+    "heavy": {
+      "fabric_topologies": [
+        "Hierarchical Tree (7 Nodes)",
+        "Fat-Tree Clos Fabric (20 Nodes)",
+        "Abilene US Backbone (12 Nodes)",
+        "NSFNET Continental Mesh (14 Nodes)",
+        "Spine-Leaf Fabric (12 Nodes)"
+      ],
+      "mesh_topologies": [
+        "Random mesh seed 11 (N=10)",
+        "Random mesh seed 12 (N=17)",
+        "Random mesh seed 13 (N=13)",
+        "Random mesh seed 14 (N=20)",
+        "Random mesh seed 15 (N=16)",
+        "Random mesh seed 16 (N=12)",
+        "Random mesh seed 17 (N=19)",
+        "Random mesh seed 18 (N=15)",
+        "Random mesh seed 19 (N=11)",
+        "Random mesh seed 20 (N=18)"
+      ],
+      "fabric_cost": {
+        "OSPF (RFC 2328)": [
+          345.1197,
+          177.6811,
+          161.5983,
+          124.0013,
+          115.6585
+        ],
+        "Dijkstra SPF": [
+          557.7999,
+          177.6811,
+          161.5983,
+          124.0013,
+          115.6585
+        ],
+        "ECMP": [
+          583.1205,
+          66.6667,
+          161.5983,
+          115.6915,
+          41.2712
+        ],
+        "WSP (Widest Path)": [
+          393.0162,
+          74.2791,
+          202.0615,
+          159.5186,
+          23.3008
+        ],
+        "LLR (Least Loaded)": [
+          464.9639,
+          73.1407,
+          200.307,
+          163.82,
+          21.8177
+        ],
+        "Greedy (Min Cost)": [
+          340.2954,
+          63.5321,
+          156.8742,
+          127.8599,
+          22.0564
+        ]
+      },
+      "mesh_cost": {
+        "OSPF (RFC 2328)": [
+          67.6969,
+          34.8849,
+          61.7852,
+          51.0284,
+          54.7961,
+          70.6076,
+          54.8607,
+          53.0692,
+          51.1064,
+          64.0272
+        ],
+        "Dijkstra SPF": [
+          93.7884,
+          38.7017,
+          60.8987,
+          77.3736,
+          64.7083,
+          114.3794,
+          77.751,
+          48.2911,
+          80.6746,
+          72.5741
+        ],
+        "ECMP": [
+          85.009,
+          37.4577,
+          56.6248,
+          55.3497,
+          64.8069,
+          87.0982,
+          60.2817,
+          54.9533,
+          68.9782,
+          62.8924
+        ],
+        "WSP (Widest Path)": [
+          58.2131,
+          20.4243,
+          55.6723,
+          47.5738,
+          65.0671,
+          64.9474,
+          52.986,
+          24.7122,
+          40.8319,
+          51.7579
+        ],
+        "LLR (Least Loaded)": [
+          71.1017,
+          23.2969,
+          63.2157,
+          30.3922,
+          62.2803,
+          63.1967,
+          53.9013,
+          23.4176,
+          49.5949,
+          71.5578
+        ],
+        "Greedy (Min Cost)": [
+          49.4992,
+          15.3638,
+          40.8614,
+          34.9821,
+          52.6938,
+          46.866,
+          32.5367,
+          15.3739,
+          35.0982,
+          45.8146
+        ]
+      }
+    }
+  },
+  "runs": [
+    {
+      "gamma": 0.0,
+      "seed": 1,
+      "fabric_mean_cost": {
+        "standard": 21.24306,
+        "heavy": 138.53825999999998
+      },
+      "mesh_mean_cost": {
+        "standard": 2.07979,
+        "heavy": 37.47662999999999
+      }
+    },
+    {
+      "gamma": 0.0,
+      "seed": 2,
+      "fabric_mean_cost": {
+        "standard": 20.93192,
+        "heavy": 140.6423
+      },
+      "mesh_mean_cost": {
+        "standard": 2.08758,
+        "heavy": 36.79619
+      }
+    },
+    {
+      "gamma": 0.0,
+      "seed": 3,
+      "fabric_mean_cost": {
+        "standard": 21.3581,
+        "heavy": 140.90414
+      },
+      "mesh_mean_cost": {
+        "standard": 2.02652,
+        "heavy": 37.42536
+      }
+    },
+    {
+      "gamma": 0.0,
+      "seed": 4,
+      "fabric_mean_cost": {
+        "standard": 21.924719999999997,
+        "heavy": 151.00152
+      },
+      "mesh_mean_cost": {
+        "standard": 2.0504399999999996,
+        "heavy": 36.54343
+      }
+    },
+    {
+      "gamma": 0.0,
+      "seed": 5,
+      "fabric_mean_cost": {
+        "standard": 21.51678,
+        "heavy": 142.06902
+      },
+      "mesh_mean_cost": {
+        "standard": 2.05474,
+        "heavy": 35.74728
+      }
+    },
+    {
+      "gamma": 0.9,
+      "seed": 1,
+      "fabric_mean_cost": {
+        "standard": 26.266519999999996,
+        "heavy": 148.11592000000002
+      },
+      "mesh_mean_cost": {
+        "standard": 2.26485,
+        "heavy": 38.23129999999999
+      }
+    },
+    {
+      "gamma": 0.9,
+      "seed": 2,
+      "fabric_mean_cost": {
+        "standard": 20.466380000000004,
+        "heavy": 167.65744
+      },
+      "mesh_mean_cost": {
+        "standard": 2.2216599999999995,
+        "heavy": 40.02063
+      }
+    },
+    {
+      "gamma": 0.9,
+      "seed": 3,
+      "fabric_mean_cost": {
+        "standard": 20.03292,
+        "heavy": 160.07258
+      },
+      "mesh_mean_cost": {
+        "standard": 2.14005,
+        "heavy": 39.43031
+      }
+    },
+    {
+      "gamma": 0.9,
+      "seed": 4,
+      "fabric_mean_cost": {
+        "standard": 23.3271,
+        "heavy": 145.0281
+      },
+      "mesh_mean_cost": {
+        "standard": 2.40414,
+        "heavy": 42.06857
+      }
+    },
+    {
+      "gamma": 0.9,
+      "seed": 5,
+      "fabric_mean_cost": {
+        "standard": 22.8389,
+        "heavy": 150.58162
+      },
+      "mesh_mean_cost": {
+        "standard": 2.16764,
+        "heavy": 37.83618
+      }
+    }
+  ],
+  "summary": {
+    "standard": {
+      "D3QN (deployed)": {
+        "fabric_mean": 20.93192,
+        "mesh_mean": 2.08758
+      },
+      "OSPF (RFC 2328)": {
+        "fabric_mean": 52.097879999999996,
+        "mesh_mean": 6.47731
+      },
+      "Dijkstra SPF": {
+        "fabric_mean": 54.172839999999994,
+        "mesh_mean": 10.350249999999999
+      },
+      "ECMP": {
+        "fabric_mean": 34.949,
+        "mesh_mean": 6.150339999999999
+      },
+      "WSP (Widest Path)": {
+        "fabric_mean": 27.57492,
+        "mesh_mean": 2.3724999999999996
+      },
+      "LLR (Least Loaded)": {
+        "fabric_mean": 33.66058,
+        "mesh_mean": 2.5014200000000004
+      },
+      "Greedy (Min Cost)": {
+        "fabric_mean": 21.944439999999997,
+        "mesh_mean": 2.00209
+      }
+    },
+    "heavy": {
+      "D3QN (deployed)": {
+        "fabric_mean": 140.6423,
+        "mesh_mean": 36.79619
+      },
+      "OSPF (RFC 2328)": {
+        "fabric_mean": 184.81178,
+        "mesh_mean": 56.38626000000001
+      },
+      "Dijkstra SPF": {
+        "fabric_mean": 227.34782,
+        "mesh_mean": 72.91409000000002
+      },
+      "ECMP": {
+        "fabric_mean": 193.66964000000002,
+        "mesh_mean": 63.34519
+      },
+      "WSP (Widest Path)": {
+        "fabric_mean": 170.43524,
+        "mesh_mean": 48.218599999999995
+      },
+      "LLR (Least Loaded)": {
+        "fabric_mean": 184.80986000000001,
+        "mesh_mean": 51.19551
+      },
+      "Greedy (Min Cost)": {
+        "fabric_mean": 142.1236,
+        "mesh_mean": 36.90897
+      }
+    }
+  }
+}

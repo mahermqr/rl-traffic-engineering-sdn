@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-11-26 19:56:41",
+  "benchmarks": {
+    "failover_latency_stats": {
+      "trials": 50,
+      "min_ms": 0.068,
+      "mean_ms": 0.149,
+      "median_p50_ms": 0.15,
+      "p90_ms": 0.219,
+      "p95_ms": 0.23,
+      "p99_ms": 0.254,
+      "max_ms": 0.254,
+      "carrier_grade_compliant": true
+    },
+    "split_brain_audit": {
+      "mutations_tested": 1000,
+      "split_brain_violations": 0,
+      "priority_inversions": 0,
+      "split_brain_resistant": true
+    },
+    "fail_secure_conservation": {
+      "pre_outage_flow_count": 8,
+      "outage_flow_count": 8,
+      "exact_path_matches": 8,
+      "mutation_blocked_safely": true,
+      "conservation_rate_pct": 100.0
+    },
+    "concurrency_flapping": {
+      "threads": 20,
+      "duration_sec": 5.0,
+      "flaps_executed": 122,
+      "total_http_requests": 2412,
+      "http_200_count": 2406,
+      "http_errors": 6,
+      "success_rate_pct": 99.75
+    }
+  }
+}
