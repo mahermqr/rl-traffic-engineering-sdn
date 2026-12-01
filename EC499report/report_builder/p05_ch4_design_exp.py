@@ -82,7 +82,7 @@ The prototype is a closed-loop control system structured across three functional
 
 % DRL Application Plane
 \node[drlbox] (d_ksp)   at (0.0, 4.4) {Yen's $K$-Path Pool\\ {\tiny ($K=4$ Loopless Action)}};
-\node[drlbox] (d_state) at (4.0, 4.4) {State Encoder\\ {\tiny (10D Norm Vector)}};
+\node[drlbox] (d_state) at (4.0, 4.4) {State Encoder\\ {\tiny (22D Norm Vector)}};
 \node[drlbox] (d_d3qn)  at (8.0, 4.4) {D3QN Policy Net\\ {\tiny (Dueling Double DQN)}};
 \node[drlbox] (d_per)   at (12.0, 4.4) {Binary SumTree PER\\ {\tiny ($O(\log N)$ Sampling)}};
 \node[lbl, anchor=west] at (-1.2, 5.12) {INTELLIGENCE PLANE (Deep Reinforcement Learning Engine)};
@@ -95,7 +95,7 @@ The prototype is a closed-loop control system structured across three functional
 \draw[arr, color=teal!80!black] (c_mon) -- node[right, font=\tiny, fill=white, inner sep=1pt] {$\Delta t$ Raw Stats} (d_state);
 
 \draw[arr, color=teal!80!black] (d_ksp) -- node[above, font=\tiny, fill=white, inner sep=1.5pt] {$K$ Candidate Paths} (d_state);
-\draw[arr, color=teal!80!black] (d_state) -- node[above, font=\tiny, fill=white, inner sep=1.5pt] {State $\mathbf{s} \in \mathbb{R}^{10}$} (d_d3qn);
+\draw[arr, color=teal!80!black] (d_state) -- node[above, font=\tiny, fill=white, inner sep=1.5pt] {State $\mathbf{s} \in \mathbb{R}^{22}$} (d_d3qn);
 \draw[darr, color=purple!70!black] (d_d3qn) -- node[above, font=\tiny, fill=white, inner sep=1.5pt] {TD Error $\delta$} (d_per);
 
 \draw[arr, color=blue!80!black] (d_d3qn) -- node[right, font=\tiny, fill=white, inner sep=1pt] {Selected Path $a^*$} (c_flow);
@@ -292,7 +292,7 @@ The D3QN neural network architecture is illustrated in Figure~\ref{fig:d3qn_netw
 \node[neuron] (i3) at (0, 0.9) {};
 \node at (0, 0.2) {$\vdots$};
 \node[neuron] (i10) at (0, -0.6) {};
-\node[above=0.2cm of i1, font=\footnotesize\bfseries, align=center] {State Vector\\ $\mathbf{s} \in \mathbb{R}^{10}$};
+\node[above=0.2cm of i1, font=\footnotesize\bfseries, align=center] {State Vector\\ $\mathbf{s} \in \mathbb{R}^{22}$};
 
 % Shared Layer 1
 \node[neuron] (h1_1) at (2.0, 2.8) {};
@@ -621,7 +621,7 @@ Figure~\ref{fig:control_sequence} illustrates the sequence of telemetry ingestio
 \draw[msg, color=blue!80!black] (4.0, -0.9) -- node[above, font=\scriptsize, fill=white, inner sep=1.5pt] {\texttt{OFPPortStatsRequest} ($\Delta t = 1.0$ s)} (0, -1.3);
 \draw[msg, color=orange!80!black] (0, -1.7) -- node[above, font=\scriptsize, fill=white, inner sep=1.5pt] {\texttt{OFPPortStatsReply} (Byte/Packet deltas)} (4.0, -2.1);
 
-\node[note] at (4.0, -2.8) {Feature Normalization\\$\mathbf{s}_t \in \mathbb{R}^{10}$ ($+0.30$ ms)};
+\node[note] at (4.0, -2.8) {Feature Normalization\\$\mathbf{s}_t \in \mathbb{R}^{22}$ ($+0.30$ ms)};
 
 \draw[msg, color=teal!80!black] (4.0, -3.5) -- node[above, font=\scriptsize, fill=white, inner sep=1.5pt] {Forward State $\mathbf{s}_t$} (8.0, -3.8);
 

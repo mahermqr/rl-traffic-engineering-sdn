@@ -245,7 +245,7 @@ Date: \makebox[7cm]{\dotfill}
 \vspace*{2.0cm}
 \begin{center}
     \textit{To my beloved parents, whose unconditional love, sacrifices, prayers, and steadfast belief in my potential have been the guiding light throughout my life and academic journey;}\\[1.5cm]
-    \textit{To my brothers and sisters, for their unwavering encouragement, patience, and companionship;}\\[1.5cm]
+    \textit{To my brother and my sister, for their unwavering encouragement, patience, and companionship;}\\[1.5cm]
     \textit{To all my esteemed professors and teachers at the University of Tripoli, who generously shared their knowledge, wisdom, and passion for engineering excellence;}\\[1.5cm]
     \textit{And to every passionate researcher and student striving to harness technology and artificial intelligence for the advancement of society.}
 \end{center}
@@ -275,7 +275,7 @@ I wish to express my deepest, most sincere gratitude and utmost respect to my ac
 
 I also extend my sincere appreciation to the distinguished faculty members and technical staff of the \textbf{Department of Computer Engineering, Faculty of Engineering at the University of Tripoli}. I am deeply indebted for the comprehensive foundational education, rigorous laboratory training, and inspiring scholarly environment they provided throughout my undergraduate curriculum.
 
-No words can adequately convey my profound debt of gratitude to my beloved parents; to my father for his lifelong sacrifices, wisdom, and steadfast belief in my potential, and to my mother for her unconditional love, endless prayers, and constant moral support. My heartfelt appreciation also goes to my brothers and sisters for their continuous encouragement and patience during the demanding phases of this project.
+No words can adequately convey my profound debt of gratitude to my beloved parents; to my father for his lifelong sacrifices, wisdom, and steadfast belief in my potential, and to my mother for her unconditional love, endless prayers, and constant moral support. My heartfelt appreciation also goes to my brother and my sister for their continuous encouragement and patience during the demanding phases of this project.
 
 Finally, I warmly thank my fellow colleagues, classmates, and friends at the University of Tripoli who accompanied me along this demanding academic path, sharing fruitful technical debates, collaborative problem solving, and steadfast camaraderie.
 
