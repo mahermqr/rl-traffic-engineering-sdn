@@ -3,13 +3,16 @@
 **Examination committee handout** — Maher Abdulnasir Alqadhi (ID 2210249576) — Supervisor: Dr. Suad El-Geder  
 Department of Computer Engineering, Faculty of Engineering, University of Tripoli — Spring 2026
 
+*Naming: D3QN = final planner-taught model; D3QN (base) = original model. Unless a section says otherwise, results are for D3QN (base).*
+
 ## Summary
 
 - 1. A Dueling Double DQN path selector (27,269 parameters) inside a Ryu OpenFlow 1.3 controller; one routing decision takes about 0.45 ms on a CPU.
 - 2. Trained as a sequential closed-loop MDP: 1,000 episodes of 40 flow arrivals (40,000 decisions), one shared reward for training, controller and benchmarks.
-- 3. Lower mean routing cost than the five classical methods on the reference fabrics (25.25 vs 32.41 for WSP) and on 9 of 10 unseen meshes; 4.6 % above a greedy minimum-cost rule (24.14) on the original test set and 4.6 % below it on the fresh one, so level with it rather than better.
-- 4. Web dashboard, active/standby controller pool, and an automated test suite (71 tests).
-- 5. All results are produced by scripts and stored in logs/; the thesis and these slides read them directly.
+- 3. D3QN (base), the first model: lower mean routing cost than the five classical methods on the reference fabrics (25.25 vs 32.41 for WSP) and on 9 of 10 unseen meshes; 4.6 % above a greedy minimum-cost rule (24.14) on the original test set and 4.6 % below it on the fresh one, so level with it rather than better.
+- 4. D3QN, the final model, learns from a slower look-ahead planner when to override the greedy rule: 23.54 on the reference fabrics (Greedy 24.14, WSP 32.41); on its own untouched test set it is 4.15 % cheaper than Greedy on heavy traffic (95 % CI 2.02 to 6.25) and level on standard traffic (+0.96 %, CI -1.07 to 2.94).
+- 5. Web dashboard, active/standby controller pool, and automated tests (141 tests: 71 unit, 54 end-to-end, 16 API).
+- 6. All results are produced by scripts and stored in logs/; the thesis and these slides read them directly.
 
 ## Problem
 
@@ -71,7 +74,8 @@ Department of Computer Engineering, Faculty of Engineering, University of Tripol
 | WSP | 32.41 | 386.6 | 8.29 | 71.1 | 0.906 | 2.668 |
 | LLR | 36.98 | 444.9 | 9.67 | 72.5 | 0.908 | 2.832 |
 | Greedy | 24.14 | 279.1 | 5.51 | 68.9 | 0.903 | 2.389 |
-| D3QN | 25.25 | 289.5 | 5.91 | 70.2 | 0.895 | 2.467 |
+| D3QN (base) | 25.25 | 289.5 | 5.91 | 70.2 | 0.895 | 2.467 |
+| D3QN | 23.54 | 273.9 | 5.25 | 68.2 | 0.903 | 2.389 |
 
 ## Unseen random meshes
 
@@ -99,6 +103,14 @@ Department of Computer Engineering, Faculty of Engineering, University of Tripol
 - Retraining over θ ∈ {0.6, 0.7, 0.8} × w_C ∈ {0.5, 1, 2} (3 training seeds per setting): mean cost 24.91–27.00, all below WSP (31.98); the defaults were not re-tuned on these results.
 - Exact MILP (HiGHS) minimising peak utilisation on static 20-flow instances: D3QN is 32–139 % above that optimum, WSP 16–18 %, LLR 14–24 %.
 - The MILP optimises a different objective (peak utilisation only), so it is a reference point, not a bound on D3QN's composite cost.
+
+## The final D3QN (planner-taught)
+
+- A look-ahead planner labelled 15,200 decisions on training topologies with how much cheaper each path is than Greedy's in the long run; the same dueling network learned this and takes Greedy's path unless another path's predicted advantage exceeds a threshold chosen on validation data. A first version trained on 61 instances (round 1) was replaced by this one on validation score, before its test.
+- Own untouched test (test set 3, run once): heavy traffic +4.15 % (+2.02 to +6.25), beats Greedy; standard traffic +0.96 % (-1.07 to +2.94), tie with Greedy.
+- Test sets 1 and 2 (round 1's untouched tests; final model run afterwards): final D3QN heavy +1.89 % / +3.10 %, standard +0.91 % / +1.53 % (beats Greedy in 3 of 4, never worse); round 1 standard +0.58 % / +0.49 % (both beat Greedy), heavy level.
+- Mininet (200 trials, final model): on the Tree, -14.9 Mbps (TCP) and -15.5 Mbps (UDP) against Greedy; its corrections do not transfer to the Tree's 30 Mbps bypass links (the round-1 model did the same).
+- Run once on the earlier test sets, the final D3QN is cheaper than D3QN (base) on 6 of 7 and costs no more than Greedy on 5 of 7.
 
 ## Packet-level Mininet trials
 

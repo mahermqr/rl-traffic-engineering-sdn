@@ -32,10 +32,12 @@ PT_PER_PX = 0.5              # 960 pt / 1920 px
 SANS, MONO = 'Inter', 'JetBrains Mono'
 
 # Dashboard palette (controller/static/index.html, light theme)
-BG, SURFACE, CARD, LINE = '#F8FAFC', '#FFFFFF', '#F1F5F9', '#E2E8F0'
-INK, INK2, DIM, MUTED = '#0F172A', '#475569', '#64748B', '#94A3B8'
-VIOLET, CYAN, EMERALD, AMBER, ROSE = '#7C3AED', '#0284C7', '#059669', '#D97706', '#E11D48'
-VIOLET_BG = '#F5F3FF'
+BG, SURFACE, CARD, LINE = '#FFFFFF', '#FFFFFF', '#F3F5F7', '#DCE1E6'
+INK, INK2, DIM, MUTED = '#1F2328', '#4D4D4D', '#646B73', '#9AA1A9'
+# Computer Engineering department colours: cyan (#58C7DC; #1A8AA0 for text and thin lines) and charcoal (#4D4D4D).
+# The name VIOLET is kept for the accent so the slide code reads unchanged.
+VIOLET, CYAN, EMERALD, AMBER, ROSE = '#1A8AA0', '#58C7DC', '#2E8B57', '#C98A2B', '#C0392B'
+VIOLET_BG = '#EAF7FA'
 
 
 @dataclass
@@ -112,8 +114,14 @@ def parse(text, **base):
 
 def text(x, y, w, h, s, size=28, color=INK, bold=False, mono=False, align='l', valign='t', spacing=0,
          g=0, anim='fade', delay=0, line_h=1.25, upper=False):
-    s = str(s).upper() if upper else str(s)
-    return El('text', x, y, w, h, g=g, anim=anim, delay=delay, runs=parse(s), size=size, color=color, bold=bold,
+    # 'upper' marks a label: plain sans-serif, normal case, no letter spacing (no decorative kickers)
+    if upper:
+        mono, spacing = False, 0
+    if mono:  # monospace only for numbers and code, not for sentences or labels
+        letters = sum(ch.isalpha() for ch in str(s))
+        if letters > 2 * sum(ch.isdigit() for ch in str(s)) and '=' not in str(s) and '·' not in str(s)[:3]:
+            mono = False
+    return El('text', x, y, w, h, g=g, anim=anim, delay=delay, runs=parse(str(s)), size=size, color=color, bold=bold,
               font=MONO if mono else SANS, align=align, valign=valign, spacing=spacing, line_h=line_h)
 
 
@@ -123,7 +131,7 @@ def rect(x, y, w, h, fill=SURFACE, stroke=None, stroke_w=0, radius=0, shadow=Fal
 
 
 def card(x, y, w, h, g=0, delay=0, fill=SURFACE, stroke=LINE, accent=None, anim='fade'):
-    out = [rect(x, y, w, h, fill=fill, stroke=stroke, stroke_w=1.5, radius=16, shadow=True, g=g, delay=delay, anim=anim)]
+    out = [rect(x, y, w, h, fill=fill, stroke=stroke, stroke_w=1.5, radius=8, shadow=False, g=g, delay=delay, anim=anim)]
     if accent:
         out.append(rect(x, y + 16, 5, h - 32, fill=accent, radius=2, g=g, delay=delay, anim=anim))
     return out
@@ -152,7 +160,7 @@ def pill(x, y, label, color=VIOLET, size=20, g=0, delay=0, solid=False, w=None, 
     w = w or (len(label) * size * 0.62 + 2.2 * size)
     h = h or size * 2.0
     fill = color if solid else _tint(color, 0.88)
-    return [rect(x, y, w, h, fill=fill, stroke=None if solid else _tint(color, 0.6), stroke_w=1.5, radius=h / 2,
+    return [rect(x, y, w, h, fill=fill, stroke=None if solid else _tint(color, 0.6), stroke_w=1.5, radius=6,
                  g=g, delay=delay),
             text(x, y, w, h, label, size=size, bold=True, color='#FFFFFF' if solid else _shade(color, 0.15),
                  align='c', valign='m', g=g, delay=delay)]
@@ -420,7 +428,7 @@ HTML_CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#0B1020;overflow:hidden}
 #deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px}
-.slide{position:absolute;inset:0;background:#F8FAFC url("assets/deck_bg.png") center/cover;opacity:0;visibility:hidden;transition:opacity .4s}
+.slide{position:absolute;inset:0;background:#FFFFFF;opacity:0;visibility:hidden;transition:opacity .4s}
 .slide.active{opacity:1;visibility:visible}
 .el{position:absolute;overflow:visible}
 .el.t p{margin:0}

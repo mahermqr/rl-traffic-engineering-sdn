@@ -667,7 +667,7 @@ class StateManager:
         - Path 0: Dijkstra Shortest Path (hop count / OSPF base)
         - Path 1: 2nd Shortest Simple Path
         - Path 2: Diverse / Low-Overlap Bypass Path (routes around primary path edges)
-        - Path 3: Widest Path (minimizes peak link utilization)
+        - Path 3: load-aware shortest path (delay weighted by 1 + 25 * max(0, util - 0.55)^2), recomputed each call
         """
         k = max(1, int(k or self.default_k))
         if not self.graph.has_node(src_dpid) or not self.graph.has_node(dst_dpid):

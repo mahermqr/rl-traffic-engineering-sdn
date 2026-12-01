@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
 High Availability (HA) Multi-Controller Clustering & Failover Pool (EC499).
-Provides seamless 3-controller clustering:
+Provides an active/standby pool of 3 controllers:
   - Controller 1 (Primary / Master):     OFP Port 6633, REST 8080
   - Controller 2 (Backup 1 / Standby):    OFP Port 6634, REST 8081
   - Controller 3 (Backup 2 / Standby):    OFP Port 6635, REST 8082
 
 Features:
-  - Automatic active-standby leader election & sub-millisecond failover
+  - Automatic active/standby promotion when the active controller stops (measured client recovery: tens of ms)
   - Transparent failover request routing with zero packet/request loss
   - Full cluster telemetry, failover latency measurement, and health reporting
   - Programmatic cluster lifecycle management (spawn, kill, restart, recover)
@@ -234,7 +234,7 @@ class HAControllerPool:
             for n in self.nodes:
                 n._failed = True
                 n.is_alive = False
-            logger.critical("[HA Pool] ALL CONTROLLERS CRASHED. Entering Fail-Secure survival mode.")
+            logger.critical("[HA Pool] ALL CONTROLLERS CRASHED. Switches stay in fail-secure mode.")
 
     def recover_all(self):
         """Restores all controllers in the cluster to nominal state."""
@@ -244,7 +244,7 @@ class HAControllerPool:
                 n._failed = False
                 n.is_alive = True
             self.active_index = 0
-            logger.info("[HA Pool] Complete cluster self-healing complete: Primary is Master on port 6633.")
+            logger.info("[HA Pool] Primary restored as active controller on port 6633.")
 
     def failover(self, reason: str = "manual") -> Optional[ControllerNode]:
         """Manually or programmatically triggers failover to the next healthy controller in the pool."""
@@ -450,7 +450,7 @@ class MultiControllerCluster:
 if __name__ == '__main__':
     pool = HAControllerPool()
     print("=" * 75)
-    print(" 🛡️ SDN HIGH AVAILABILITY CONTROLLER POOL STATUS")
+    print(" Controller pool status")
     print("=" * 75)
     status = pool.cluster_status()
     print(json.dumps(status, indent=2))

@@ -4,14 +4,15 @@
 **Candidate:** Maher Abdulnasir Alqadhi (2210249576) — **Supervisor:** Dr. Suad El-Geder
 Department of Computer Engineering, Faculty of Engineering, University of Tripoli
 
-The deck uses the dashboard's look (light slate background with a dot grid, white cards, violet accent,
-Inter and JetBrains Mono). "D3QN" is the final, planner-taught model; "D3QN (base)" is the original model.
+The deck, poster and dashboard share the Computer Engineering department colours (cyan #58C7DC, with #1A8AA0
+for text, and charcoal #4D4D4D) on white, with plain labels and no decorative effects; Inter for text and
+JetBrains Mono only for numbers. "D3QN" is the final, planner-taught model; "D3QN (base)" is the original model.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `EC499_Final_Defense_Presentation.pptx` | **Native PowerPoint**: editable text and shapes, on-click entrance animations (fade, bars wiping in), fade transitions, speaker notes |
+| `EC499_Final_Defense_Presentation.pptx` | **Native PowerPoint**: editable text and shapes, on-click entrance animations that reveal content step by step (fade, bars wiping in), fade transitions, speaker notes |
 | `index.html` + `assets/` | The same deck in a browser, with the same click-by-click reveals |
 | `EC499_Defense_Slides.pdf` | PDF of the deck (every element visible) |
 | `rendered/slide_NN.png` | Preview image of each slide |

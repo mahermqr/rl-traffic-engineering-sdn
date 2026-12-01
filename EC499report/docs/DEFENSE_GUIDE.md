@@ -16,7 +16,8 @@ This project routes each new flow in a software-defined network with a Dueling D
 | WSP | 32.41 | 386.6 | 8.29 | 71.1 | 0.906 | 2.668 |
 | LLR | 36.98 | 444.9 | 9.67 | 72.5 | 0.908 | 2.832 |
 | Greedy | 24.14 | 279.1 | 5.51 | 68.9 | 0.903 | 2.389 |
-| D3QN | 25.25 | 289.5 | 5.91 | 70.2 | 0.895 | 2.467 |
+| D3QN (base) | 25.25 | 289.5 | 5.91 | 70.2 | 0.895 | 2.467 |
+| D3QN | 23.54 | 273.9 | 5.25 | 68.2 | 0.903 | 2.389 |
 
 ## Slide-by-slide talking points
 
@@ -42,13 +43,13 @@ This project routes each new flow in a software-defined network with a Dueling D
 
 **Slide 11 — Eight policies route the same stream of flows on the same networks.** Every algorithm routes exactly the same flows on its own copy of the network, so the differences come from routing decisions only.
 
-**Slide 12 — D3QN is 26 % cheaper than the best classical method and level with Greedy (-0.2 %).** Both halves: much cheaper than classical routing, and level with Greedy, which optimises the same cost directly. The base model was 4.6 % dearer than Greedy; the final model closes that gap.
+**Slide 12 — D3QN is 27 % cheaper than the best classical method and 2.5 % cheaper than Greedy.** Both halves: much cheaper than classical routing, and cheaper than Greedy, which optimises the same cost directly, on this test set. The base model was 4.6 % dearer than Greedy; the final model closes that gap. On its own untouched test set the standard-traffic gain is not significant (later slide).
 
 **Slide 13 — Each classical method fails badly somewhere; D3QN and Greedy stay close to the best everywhere.** Green cells are within 0.5 % of the cheapest on that fabric. On the Tree, OSPF happens to be cheapest; WSP and LLR fail there.
 
 **Slide 14 — On 10 unseen random meshes, D3QN beats every classical method on 10 of 10.** The meshes come from the same random-graph family as part of the training data: this is generalisation to unseen instances, not to arbitrary network classes.
 
-**Slide 15 — Heavy flows and a fresh test set: D3QN is cheaper than the base model everywhere and never more than 0.3 % above Greedy.** The fresh test set was fixed in writing before the base model was trained; the final model was run on it once afterwards. Bold violet = D3QN.
+**Slide 15 — Heavy flows and a fresh test set: D3QN is cheaper than the base model on 5 of 6 and never more than 0.1 % above Greedy.** The fresh test set was fixed in writing before the base model was trained; the final model was run on it once afterwards. Highlighted = D3QN cheapest or tied with Greedy.
 
 **Slide 16 — 10 of 10 independently trained base models beat the best classical method; γ = 0 is the better setting.** Five seeds for each discount factor. The deployed base model is γ = 0, seed 2; every model was trained once with no re-tuning on the test set.
 
@@ -64,17 +65,19 @@ This project routes each new flow in a software-defined network with a Dueling D
 
 **Slide 22 — D3QN learns the planner's corrections, so it plans ahead in one forward pass.** Approximate policy iteration: Monte-Carlo evaluation of Greedy by the planner, then one improvement step learned by the network. It keeps Greedy's choice unless the predicted advantage is large.
 
-**Slide 23 — On a new test set fixed in advance, D3QN beats Greedy on standard traffic and ties on heavy traffic.** Test run once after the model was frozen. "Beats Greedy" needed the 95 % interval to exclude zero on the fabrics: it does, narrowly (+0.04 % at the lower end).
+**Slide 23 — On its own untouched test set D3QN beats Greedy under heavy traffic (+4.2 %) and ties under standard traffic.** Test set 3 was fixed before the retraining and run once. Sets 1 and 2 had been the round-1 model's untouched tests; the final model was run on them once afterwards, for reporting only. "Beats Greedy" needs the 95 % interval on the fabrics to exclude zero.
 
-**Slide 24 — System and conclusion.** Part 05: System and conclusion.
+**Slide 24 — In Mininet the final model loses to Greedy on the Tree: its corrections do not transfer.** Re-creating its first decision offline: on the empty Tree the final model predicts an advantage of 3.1 > τ = 0.5 for the short path over a 30 Mbps bypass link, and overrides Greedy. The round-1 model did the same (-10.1 Mbps TCP against Greedy).
 
-**Slide 25 — The controller ships with a live dashboard, a standby pool and an automated test suite.** Offer the live demo here. The controller pool is active/standby, not a replicated control plane.
+**Slide 25 — System and conclusion.** Part 05: System and conclusion.
 
-**Slide 26 — What these results do not show.** State the limitations before the committee does.
+**Slide 26 — The controller ships with a live dashboard, a standby pool and an automated test suite.** Offer the live demo here. The controller pool is active/standby, not a replicated control plane.
 
-**Slide 27 — Cheaper than classical routing, and a planner-taught D3QN that edges ahead of Greedy.** Close with the result and the main caveat together.
+**Slide 27 — What these results do not show.** State the limitations before the committee does.
 
-**Slide 28 — Questions welcome.** Invite questions and offer the live dashboard.
+**Slide 28 — Cheaper than classical routing, and a planner-taught D3QN that beats Greedy under heavy load.** Close with the result and the main caveat together.
+
+**Slide 29 — Questions welcome.** Invite questions and offer the live dashboard.
 
 ## Likely questions and honest answers
 

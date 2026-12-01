@@ -454,17 +454,16 @@ def _short_abstract():
         txt += ("A rollout analysis shows that knowing the future flows would beat that rule by "
                 f"{fs['summary']['standard']['rollout_gain_over_greedy_pct']['mean']:.1f}--"
                 f"{fs['summary']['heavy']['rollout_gain_over_greedy_pct']['mean']:.1f}{P}. ")
-    v4 = _rd.v4_results()
-    if v4:
-        vd = v4['decision_rule_verdict_fabrics']
-        x = v4['summary']['standard/fabric']['gain_vs_greedy_pct::D3QN-v4']
-        res = {'beats Greedy': 'a small but statistically reliable gain', 'tie with Greedy': 'which is not a reliable gain',
-               'worse than Greedy': 'which is a reliable loss'}[vd['standard']]
+    t3, r3 = _rd.final_untouched()
+    if r3:
+        vd = r3['verdict']
+        h, st = r3['gain']['heavy/fabric'], r3['gain']['standard/fabric']
+        word = {'beats Greedy': 'beats', 'tie with Greedy': 'ties with', 'worse than Greedy': 'is worse than'}
         txt += ("The final D3QN therefore learns from a slower look-ahead planner when to override the greedy rule. On a "
-                f"new test set fixed in advance and evaluated once it is {x['mean']:.2f}{P} cheaper than that rule on "
-                f"standard traffic (95{P} interval {x['ci95'][0]:.2f} to {x['ci95'][1]:.2f}), {res}, and "
-                + {'beats Greedy': 'cheaper', 'tie with Greedy': 'level', 'worse than Greedy': 'dearer'}[vd['heavy']]
-                + " on heavy traffic. ")
+                f"test set fixed before it was trained and evaluated once, it {word[vd['heavy']]} that rule on heavy traffic "
+                f"({h['mean']:.1f}{P} cheaper, 95{P} interval {h['ci95'][0]:.1f} to {h['ci95'][1]:.1f}) and "
+                f"{word[vd['standard']]} it on standard traffic ({st['mean']:.1f}{P}, interval {st['ci95'][0]:.1f} to "
+                f"{st['ci95'][1]:.1f}); it is never significantly worse on two further test sets. ")
         rows = _rd.final_model_table_rows()
         if rows:
             r0 = rows[0]

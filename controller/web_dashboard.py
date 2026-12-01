@@ -289,9 +289,15 @@ class DashboardServer:
                 except Exception as e:
                     if self.logger:
                         self.logger.warning(f"[DashboardServer] Model load warning: {e}")
-        # Final D3QN (planner-trained improvement of Greedy; file name keeps its study id v4); absent until EC499tests/v4_train.py has run.
+        # Final D3QN (planner-trained improvement of Greedy): models/dqn_router_v5.pth, which replaced v4 by validation
+        # score (EC499tests/V4_PROTOCOL.md, amendment 4); absent until EC499tests/v4_train.py has run.
         self.v4 = None
-        v4_path = os.environ.get("SDN_V4_MODEL_PATH", os.path.join(BASE_DIR, 'models', 'dqn_router_v4.pth'))
+        try:
+            from v4_policy import default_model_path as _final_path
+            _default_final = _final_path()
+        except Exception:
+            _default_final = os.path.join(BASE_DIR, 'models', 'dqn_router_v4.pth')
+        v4_path = os.environ.get("SDN_V4_MODEL_PATH", _default_final)
         if os.path.exists(v4_path):
             try:
                 from v4_policy import V4Policy
@@ -336,7 +342,7 @@ class DashboardServer:
         self.ha_last_failover_latency_ms = 0.003
         self.ha_failover_history = []
         self.ha_cluster_mode = "NOMINAL_ACTIVE"
-        self.active_scenario = "🔄 Nominal Baseline Network Stabilization Active"
+        self.active_scenario = "Normal operation"
         self.auto_driver_paused = False
         self.auto_driver_pause_reason = None
         self._driver_lock = threading.RLock()
@@ -362,9 +368,9 @@ class DashboardServer:
                 "paused": self.auto_driver_paused,
                 "reason": self.auto_driver_pause_reason,
                 "message": (
-                    f"⏸️ Auto-Driver paused ({self.auto_driver_pause_reason})."
+                    f"Automatic traffic paused ({self.auto_driver_pause_reason})."
                     if self.auto_driver_paused
-                    else "🟢 Auto-Driver resumed — autonomous traffic cycling active."
+                    else "Automatic traffic resumed."
                 ),
             }
 
@@ -457,7 +463,7 @@ class DashboardServer:
     def _handle_controller_fail(self, target: Optional[str] = None) -> dict:
         """
         Dynamically crashes a controller node (or the currently active leader if target is omitted).
-        If all controllers crash, transitions data plane to Fail-Secure autonomous mode.
+        If all controllers crash, the switches stay in OpenFlow fail-secure mode (they keep installed rules).
         """
         t_start = time.perf_counter()
         curr_leader, _ = self._evaluate_ha_cluster()
@@ -480,7 +486,7 @@ class DashboardServer:
                     "active_leader": "none",
                     "cluster_status": "CRITICAL_ALL_DOWN",
                     "data_plane_mode": "FAIL_SECURE_AUTONOMOUS",
-                    "message": "All controllers are already OFFLINE! OpenFlow switches remain in Fail-Secure survival mode.",
+                    "message": "All controllers are already offline; switches remain in fail-secure mode.",
                     "nodes": {nid: n['is_alive'] for nid, n in self.ha_nodes.items()}
                 }
 
@@ -515,8 +521,8 @@ class DashboardServer:
                 "failover_latency_ms": elapsed_ms,
                 "nodes": {nid: n['is_alive'] for nid, n in self.ha_nodes.items()},
                 "message": (
-                    "🚨 TOTAL CONTROLLER OUTAGE: All 3 SDN Controllers are DEAD! "
-                    "Open vSwitch switches have entered OpenFlow Fail-Secure Survival Mode. "
+                    "All 3 controllers are down. "
+                    "Open vSwitch switches have entered OpenFlow fail-secure mode. "
                     "Existing flow table rules continue forwarding packets; dynamic D3QN rerouting is suspended."
                 )
             }
@@ -532,7 +538,7 @@ class DashboardServer:
                 "failover_latency_ms": elapsed_ms,
                 "nodes": {nid: n['is_alive'] for nid, n in self.ha_nodes.items()},
                 "message": (
-                    f"💥 Controller {failed_node.upper()} crashed! Seamless dynamic failover promoted "
+                    f"Controller {failed_node} stopped; failover promoted "
                     f"{new_leader.upper()} (OFP port :{self.ha_nodes[new_leader]['ofp_port']}) in {elapsed_ms} ms."
                 )
             }
@@ -564,7 +570,7 @@ class DashboardServer:
             "data_plane_mode": "OPENFLOW_ACTIVE",
             "nodes": {nid: n['is_alive'] for nid, n in self.ha_nodes.items()},
             "message": (
-                f"💚 Self-healing recovery complete for {recovered_node}. "
+                f"Controller {recovered_node} restored. "
                 f"Active leader is {new_leader.upper()} (OFP port :{self.ha_nodes[new_leader]['ofp_port']}). "
                 f"D3QN closed-loop routing fully operational."
             )
@@ -666,7 +672,7 @@ class DashboardServer:
                     elif p in ('/api/telemetry', '/api/metrics'):
                         ha_summary = server_inst._get_ha_telemetry_summary()
                         stats_summary = state_manager.get_network_te_summary()
-                        curr_scenario = getattr(server_inst, 'active_scenario', "🔄 Nominal Baseline Network Stabilization Active")
+                        curr_scenario = getattr(server_inst, 'active_scenario', "Normal operation")
                         stats_summary['active_scenario'] = curr_scenario
                         telemetry_bundle = {
                             "status": "success",
@@ -782,7 +788,7 @@ class DashboardServer:
                         self._send_json(list_available_topologies())
                     elif p == '/api/stats':
                         stats_summary = state_manager.get_network_te_summary()
-                        stats_summary['active_scenario'] = getattr(server_inst, 'active_scenario', "🔄 Nominal Baseline Network Stabilization Active")
+                        stats_summary['active_scenario'] = getattr(server_inst, 'active_scenario', "Normal operation")
                         stats_summary['auto_driver_paused'] = getattr(server_inst, 'auto_driver_paused', False)
                         stats_summary['auto_driver_pause_reason'] = getattr(server_inst, 'auto_driver_pause_reason', None)
                         self._send_json(stats_summary)
@@ -1066,27 +1072,27 @@ class DashboardServer:
                         res = self._run_verse_simulation(topo_id, protocols, pattern, flow_cnt, preset)
                         self._send_json(res)
                     elif p == '/api/simulate/traffic_burst':
-                        server_inst.active_scenario = "⚡ Pod Ingress Surge (h2->h5, h3->h7) -> DQN Path Diversity Active"
+                        server_inst.active_scenario = "Traffic surge at the pod ingress (h2->h5, h3->h7)"
                         state_manager.active_scenario = server_inst.active_scenario
                         self._handle_simulate_traffic_burst()
-                        self._send_json({"status": "success", "message": "⚡ Traffic burst injected.", "active_scenario": server_inst.active_scenario})
+                        self._send_json({"status": "success", "message": "Traffic burst injected.", "active_scenario": server_inst.active_scenario})
                     elif p == '/api/simulate/core_jamming':
-                        server_inst.active_scenario = "🔥 Core Switch Saturation (96% Load) -> Autonomous Lateral Rerouting Active"
+                        server_inst.active_scenario = "Core links congested (96 % load); new flows are routed around them"
                         state_manager.active_scenario = server_inst.active_scenario
                         state_manager.inject_core_congestion(utilization=0.96)
-                        self._send_json({"status": "success", "message": "🔥 Core links saturated. DQN offload active.", "active_scenario": server_inst.active_scenario})
+                        self._send_json({"status": "success", "message": "Core links congested to 96 % load.", "active_scenario": server_inst.active_scenario})
                     elif p == '/api/simulate/wcmp':
-                        server_inst.active_scenario = "⚖️ Weighted Cost Multi-Path (WCMP) Load Distribution Active"
+                        server_inst.active_scenario = "Weighted multi-path (WCMP) load distribution"
                         state_manager.active_scenario = server_inst.active_scenario
                         self._handle_simulate_wcmp()
-                        self._send_json({"status": "success", "message": "⚖️ WCMP multipath load distribution active across candidate paths.", "active_scenario": server_inst.active_scenario})
+                        self._send_json({"status": "success", "message": "WCMP load distribution across the candidate paths.", "active_scenario": server_inst.active_scenario})
                     elif p == '/api/simulate/apply_flow':
                         src = int(body_data.get('src') or query.get('src', [4])[0])
                         dst = int(body_data.get('dst') or query.get('dst', [7])[0])
                         demand = float(body_data.get('demand') or query.get('demand', [25.0])[0])
                         duration = float(body_data.get('duration') or query.get('duration', [35.0])[0])
                         direct = (body_data.get('direct') or query.get('direct', ['0'])[0]) in ('1', 'true', 'True', True)
-                        server_inst.active_scenario = f"🚀 Custom Flow Injection: s{src} ➔ s{dst} ({demand} Mbps)"
+                        server_inst.active_scenario = f"Test flow added: s{src} → s{dst} ({demand} Mbps)"
                         state_manager.active_scenario = server_inst.active_scenario
                         res = self._handle_apply_flow(src, dst, demand, duration, direct=direct)
                         res['active_scenario'] = server_inst.active_scenario
@@ -1095,7 +1101,7 @@ class DashboardServer:
                         u = body_data.get('u') or query.get('u', [None])[0]
                         v = body_data.get('v') or query.get('v', [None])[0]
                         link_label = f"s{u} ↔ s{v}" if (u and v) else "Core Backbone"
-                        server_inst.active_scenario = f"⚡ Fiber Cut Failover: Link {link_label} severed -> Sub-millisecond Autonomous Detour Active"
+                        server_inst.active_scenario = f"Link {link_label} severed; new flows avoid it"
                         state_manager.active_scenario = server_inst.active_scenario
                         res = self._handle_link_fail(u, v)
                         res['active_scenario'] = server_inst.active_scenario
@@ -1103,41 +1109,41 @@ class DashboardServer:
                     elif p == '/api/simulate/link_degrade':
                         u = body_data.get('u') or query.get('u', [1])[0]
                         v = body_data.get('v') or query.get('v', [2])[0]
-                        server_inst.active_scenario = f"⚠️ Link Degradation: Link s{u} ↔ s{v} throttled to 10% (brownout simulated)"
+                        server_inst.active_scenario = f"Link s{u} ↔ s{v} degraded to 10 % capacity"
                         state_manager.active_scenario = server_inst.active_scenario
                         ok = state_manager.inject_link_degradation(int(u), int(v))
-                        self._send_json({"status": "success" if ok else "error", "message": f"⚠️ Link s{u} ↔ s{v} throttled to 10% (brownout simulated).", "active_scenario": server_inst.active_scenario})
+                        self._send_json({"status": "success" if ok else "error", "message": f"Link s{u} ↔ s{v} degraded to 10 % capacity.", "active_scenario": server_inst.active_scenario})
                     elif p == '/api/simulate/inject_burst':
                         u = body_data.get('u') or query.get('u', [1])[0]
                         v = body_data.get('v') or query.get('v', [None])[0]
                         mbps = float(body_data.get('mbps') or query.get('mbps', [50.0])[0])
-                        server_inst.active_scenario = f"⚡ Flash Traffic Burst: {mbps} Mbps on switch s{u}"
+                        server_inst.active_scenario = f"Traffic burst: {mbps} Mbps at switch s{u}"
                         state_manager.active_scenario = server_inst.active_scenario
                         cnt = state_manager.inject_traffic_burst(int(u), int(v) if v else None, mbps)
-                        self._send_json({"status": "success", "message": f"⚡ Injected {mbps} Mbps flash burst across {cnt} link(s).", "active_scenario": server_inst.active_scenario})
+                        self._send_json({"status": "success", "message": f"Added a {mbps} Mbps burst on {cnt} link(s).", "active_scenario": server_inst.active_scenario})
                     elif p == '/api/simulate/link_restore':
                         u = body_data.get('u') or query.get('u', [None])[0]
                         v = body_data.get('v') or query.get('v', [None])[0]
-                        server_inst.active_scenario = "🛡️ Link Restoration: All degraded/severed links restored to nominal"
+                        server_inst.active_scenario = "All links restored"
                         state_manager.active_scenario = server_inst.active_scenario
                         state_manager.restore_degraded_links()
                         res = self._handle_link_restore(u, v)
                         res['active_scenario'] = server_inst.active_scenario
                         self._send_json(res)
                     elif p == '/api/simulate/clear_flows':
-                        server_inst.active_scenario = "🧹 Flows Flushed: Active dynamic flows cleared"
+                        server_inst.active_scenario = "Active flows cleared"
                         state_manager.active_scenario = server_inst.active_scenario
                         state_manager.clear_dynamic_flows()
                         state_manager.flow_stats.clear()
                         state_manager.raw_flow_stats.clear()
                         state_manager.flow_paths.clear()
                         state_manager.port_rates.clear()
-                        self._send_json({"status": "success", "message": "🧹 Cleared active dynamic flows.", "active_scenario": server_inst.active_scenario})
+                        self._send_json({"status": "success", "message": "Active flows cleared.", "active_scenario": server_inst.active_scenario})
                     elif p == '/api/simulate/switch_topology':
                         query = parse_qs(parsed.query)
                         topo_id = body_data.get('topo') or query.get('topo', ['tree'])[0]
                         msg = self._handle_switch_topology(topo_id)
-                        server_inst.active_scenario = f"🌐 Topology Switched: {topo_id.upper()} Fabric Active"
+                        server_inst.active_scenario = f"Topology switched to {topo_id}"
                         state_manager.active_scenario = server_inst.active_scenario
                         self._send_json({"status": "success", "message": msg, "current_topo": topo_id, "active_scenario": server_inst.active_scenario})
                     elif p == '/api/network_settings':
@@ -1145,25 +1151,25 @@ class DashboardServer:
                     elif p in ('/api/simulate/controller_fail', '/api/ha/fail'):
                         target = body_data.get('target') or query.get('target', [None])[0]
                         target_name = (target or 'Primary').title()
-                        server_inst.active_scenario = f"💥 Controller Failover: {target_name} (:6633) down -> Standby Promotion Active"
+                        server_inst.active_scenario = f"{target_name} controller (:6633) stopped; a standby takes over"
                         state_manager.active_scenario = server_inst.active_scenario
                         res = server_inst._handle_controller_fail(target)
                         res['active_scenario'] = server_inst.active_scenario
                         self._send_json(res)
                     elif p in ('/api/simulate/controller_recover', '/api/ha/recover'):
                         target = body_data.get('target') or query.get('target', [None])[0]
-                        server_inst.active_scenario = "💚 Controller Recovery: Cluster restored to Nominal Master (:6633)"
+                        server_inst.active_scenario = "Primary controller (:6633) restored"
                         state_manager.active_scenario = server_inst.active_scenario
                         res = server_inst._handle_controller_recover(target)
                         res['active_scenario'] = server_inst.active_scenario
                         self._send_json(res)
                     elif p == '/api/simulate/reset':
-                        server_inst.active_scenario = "🔄 Nominal Baseline Network Stabilization Active"
+                        server_inst.active_scenario = "Normal operation"
                         state_manager.active_scenario = server_inst.active_scenario
                         flows_only = (body_data.get('flows_only') or query.get('flows_only', ['0'])[0]) in ('1', 'true', 'True', True)
                         state_manager.reset_simulation(restore_faults=not flows_only)
                         server_inst._handle_controller_recover("all")
-                        self._send_json({"status": "success", "message": "🔄 Nominal state restored across all nodes and topology.", "active_scenario": server_inst.active_scenario})
+                        self._send_json({"status": "success", "message": "Network reset to normal operation.", "active_scenario": server_inst.active_scenario})
                     else:
                         self.send_response(404)
                         self.end_headers()
@@ -1306,8 +1312,8 @@ class DashboardServer:
                         "status": "error",
                         "error_type": "FAIL_SECURE_AUTONOMOUS_MODE",
                         "message": (
-                            "⚠️ Flow Blocked: Control Plane is DOWN (0/3 Controllers). "
-                            "Under OpenFlow Fail-Secure Survival Mode, switches continue forwarding cached flows, "
+                            "Flow not routed: no controller is running (0/3). "
+                            "Under OpenFlow fail-secure mode, switches continue forwarding cached flows, "
                             "but new flow arrivals cannot be routed and are dropped at the switch."
                         )
                     }
@@ -1362,7 +1368,7 @@ class DashboardServer:
                     ospf_path, state_manager.link_utilization, state_manager.link_delays, state_manager.link_bandwidths
                 )
 
-                path_str = " ➔ ".join(f"s{x}" for x in chosen_path)
+                path_str = " → ".join(f"s{x}" for x in chosen_path)
                 return {
                     "status": "success",
                     "flow_id": fid,
@@ -1377,7 +1383,7 @@ class DashboardServer:
                     "dqn_metrics": dqn_metrics,
                     "ospf_path": ospf_path,
                     "ospf_metrics": ospf_metrics,
-                    "message": f"🚀 Successfully routed {demand_val} Mbps flow (s{src} ➔ s{dst}) via D3QN on path: {path_str}"
+                    "message": f"Routed a {demand_val} Mbps flow s{src} → s{dst} on {path_str}"
                 }
 
             def _handle_link_fail(self, u=None, v=None):
@@ -1409,7 +1415,7 @@ class DashboardServer:
                 if ok:
                     return {
                         "status": "success",
-                        "message": f"⚡ Physical link cut: s{u} ⚡ s{v} severed! D3QN dynamic failover triggered.",
+                        "message": f"Link s{u} ↔ s{v} severed; new flows avoid it.",
                         "severed_link": [u, v]
                     }
                 return {"status": "error", "message": f"Link s{u} ↔ s{v} not found"}
@@ -1421,7 +1427,7 @@ class DashboardServer:
                     except (ValueError, TypeError):
                         u, v = None, None
                 state_manager.restore_link(u, v)
-                msg = f"✅ Link s{u} ↔ s{v} restored to operational state." if (u is not None and v is not None) else "✅ All severed and degraded links restored to full operational state."
+                msg = f"Link s{u} ↔ s{v} restored." if (u is not None and v is not None) else "All severed and degraded links restored to full operational state."
                 return {"status": "success", "message": msg}
 
             def _handle_switch_topology(self, topo_id):
@@ -1960,15 +1966,15 @@ class DashboardServer:
                 # Radar chart normalized scores (0 to 100, where 100 is best)
                 radar_categories = ["Congestion Relief", "Low Latency", "Jitter Stability", "Zero Loss", "Fairness", "Decision Speed"]
                 radar_datasets = []
-                colors = {
-                    'D3QN (base)': {'border': '#A78BFA', 'bg': 'rgba(167, 139, 250, 0.2)'},
-                    'OSPF (RFC 2328)': {'border': '#F59E0B', 'bg': 'rgba(245, 158, 11, 0.2)'},
-                    'Dijkstra SPF': {'border': '#EF4444', 'bg': 'rgba(239, 68, 68, 0.2)'},
-                    'ECMP Multi-Path': {'border': '#3B82F6', 'bg': 'rgba(59, 130, 246, 0.2)'},
-                    'WSP Widest Path': {'border': '#10B981', 'bg': 'rgba(16, 185, 129, 0.2)'},
-                    'LLR Least Loaded': {'border': '#EC4899', 'bg': 'rgba(236, 72, 153, 0.2)'},
-                    'Greedy (Min Cost)': {'border': '#475569', 'bg': 'rgba(71, 85, 105, 0.2)'},
-                    'D3QN': {'border': '#7C3AED', 'bg': 'rgba(124, 58, 237, 0.2)'}
+                colors = {  # EC499 palette (Computer Engineering cyan for D3QN, muted colours for baselines)
+                    'D3QN (base)': {'border': '#9ADDE9', 'bg': 'rgba(154, 221, 233, 0.2)'},
+                    'OSPF (RFC 2328)': {'border': '#8C939B', 'bg': 'rgba(140, 147, 155, 0.2)'},
+                    'Dijkstra SPF': {'border': '#B9534A', 'bg': 'rgba(185, 83, 74, 0.2)'},
+                    'ECMP Multi-Path': {'border': '#5E9A6B', 'bg': 'rgba(94, 154, 107, 0.2)'},
+                    'WSP Widest Path': {'border': '#C98A2B', 'bg': 'rgba(201, 138, 43, 0.2)'},
+                    'LLR Least Loaded': {'border': '#9C6FB0', 'bg': 'rgba(156, 111, 176, 0.2)'},
+                    'Greedy (Min Cost)': {'border': '#4D4D4D', 'bg': 'rgba(77, 77, 77, 0.2)'},
+                    'D3QN': {'border': '#1A8AA0', 'bg': 'rgba(26, 138, 160, 0.2)'}
                 }
 
                 for algo in algorithms_to_run:
@@ -2148,7 +2154,9 @@ class DashboardServer:
                 data = _relabel_model(data)
                 # Final D3QN (planner-taught) on the same test instances, run once afterwards
                 # (EC499tests/evaluate_improved_existing_tests.py); shown next to D3QN (base).
-                fin_path = os.path.join(os.path.dirname(json_path), 'improved_existing_tests.json')
+                fin_path = os.path.join(os.path.dirname(json_path), 'final_v5_existing_tests.json')
+                if not os.path.exists(fin_path):
+                    fin_path = os.path.join(os.path.dirname(json_path), 'improved_existing_tests.json')
                 fin = None
                 if os.path.exists(fin_path):
                     try:
@@ -2180,7 +2188,25 @@ class DashboardServer:
                         data['fresh_test'] = {'protocol': fresh.get('protocol', {}), 'summary': summ}
                     except Exception:
                         pass
-                v4_path = os.path.join(os.path.dirname(json_path), 'v4_test_results.json')
+                # The final D3QN's own untouched test (v5_test_results.json), plus the verdicts on all three test sets.
+                logs_dir = os.path.dirname(json_path)
+                v4_path = os.path.join(logs_dir, 'v5_test_results.json')
+                if not os.path.exists(v4_path):
+                    v4_path = os.path.join(logs_dir, 'v4_test_results.json')
+                verdicts = []
+                for name, fname, untouched in (('Test set 1', 'final_v5_on_v4_test_set.json', False),
+                                               ('Test set 2', 'final_v5_on_confirmation_set.json', False),
+                                               ('Test set 3', 'v5_test_results.json', True)):
+                    try:
+                        with open(os.path.join(logs_dir, fname), 'r') as f:
+                            vr = json.load(f)
+                        verdicts.append({'name': name, 'untouched': untouched, 'test_set': vr.get('test_set'),
+                                         'verdict': vr.get('decision_rule_verdict_fabrics'),
+                                         'gain': {b: vr['summary'][b].get('gain_vs_greedy_pct::D3QN') for b in vr.get('summary', {})}})
+                    except Exception:
+                        pass
+                if verdicts:
+                    data['final_tests'] = verdicts
                 if os.path.exists(v4_path):
                     try:
                         with open(v4_path, 'r') as f:
@@ -2197,7 +2223,7 @@ class DashboardServer:
                             if isinstance(obj, dict):
                                 return {_rn(k): _relabel_v4(v) for k, v in obj.items()}
                             return obj
-                        data['v4_test'] = {k: _relabel_v4(v4r.get(k)) for k in ('test_set', 'v4_model', 'decision_rule_verdict_fabrics', 'summary')}
+                        data['v4_test'] = {k: _relabel_v4(v4r.get(k)) for k in ('test_set', 'v4_model', 'model', 'decision_rule_verdict_fabrics', 'summary')}
                     except Exception:
                         pass
                 summary_path = os.path.join(os.path.dirname(json_path), 'multiseed_summary.json')
@@ -2445,7 +2471,7 @@ class DashboardServer:
 
                 return {
                     "status": "success",
-                    "message": "✅ Network fabric parameters successfully updated.",
+                    "message": "Settings applied.",
                     "settings": self._get_network_settings()
                 }
 

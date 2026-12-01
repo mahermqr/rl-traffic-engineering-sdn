@@ -14,7 +14,8 @@ either; nothing about the improved model is changed after this run.  The runner 
 code: only the D3QN entry's path selection is replaced by the improved policy.  As a check it first re-runs the
 base model through the same code and requires its routing costs to equal the saved ones.
 
-Output: logs/improved_existing_tests.json
+Output: logs/improved_existing_tests.json (61-instance model). V4_PROTOCOL.md amendment 4: the retrained model with
+--model models/dqn_router_v5.pth --out logs/final_v5_existing_tests.json.
 """
 import json
 import os
@@ -57,6 +58,13 @@ def _run(kw):
 
 
 def main():
+    import argparse
+    global OUT
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--model', default=os.path.join(BASE_DIR, 'models', 'dqn_router_v4.pth'))
+    ap.add_argument('--out', default=OUT)
+    a = ap.parse_args()
+    OUT = a.out
     if os.path.exists(OUT):
         sys.exit(f"{OUT} exists: this additional evaluation is run once.")
     sets = _sets()
@@ -76,7 +84,7 @@ def main():
         sys.exit("base model does not reproduce the saved results; not evaluating the improved model")
 
     # 2. improved model: replace only the D3QN entry's path selection
-    v4 = V4Policy(default_model_path())
+    v4 = V4Policy(a.model)
 
     def improved_select(agent, sm, src, dst, candidate_paths=None, demand_mbps=None, mode='pure'):
         d = v4.select(sm, src, dst, candidate_paths=candidate_paths, demand_mbps=demand_mbps)
@@ -91,7 +99,7 @@ def main():
     finally:
         bra.select_dqn_path = original
     out = {'note': __doc__.strip().split('\n\n')[0],
-           'model': {'path': 'models/dqn_router_v4.pth', 'tau': v4.tau, 'seed': v4.meta.get('seed')},
+           'model': {'path': os.path.relpath(a.model, BASE_DIR), 'tau': v4.tau, 'seed': v4.meta.get('seed')},
            'harness_check_base_model_reproduces_saved': check, 'results': results}
     with open(OUT, 'w') as f:
         json.dump(out, f, indent=2)

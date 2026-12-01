@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#F8FAFC">
-    <title>Adaptive SDN Traffic Engineering Console</title>
+    <title>EC499 SDN routing controller</title>
     <script>
         (function() {
             var urlTheme = new URLSearchParams(window.location.search).get('theme');
@@ -13,7 +13,7 @@
         })();
     </script>
     <meta name="description" content="Clean, reinforcement learning traffic engineering dashboard for OpenFlow networks (EC499).">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+    <link rel="icon" type="image/png" href="/img/ce_mark.png">
 
     <!-- Fonts: Instrument Serif, Inter, JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,8 +51,8 @@
             --btn-primary-hover: #1E293B;
 
             /* Accent Colors */
-            --accent: #7C3AED;
-            --accent-violet: #7C3AED;
+            --accent: #1A8AA0;
+            --accent-violet: #1A8AA0;
             --accent-cyan: #0284C7;
             --accent-emerald: #059669;
             --accent-amber: #D97706;
@@ -62,14 +62,14 @@
             --border-subtle: rgba(0, 0, 0, 0.08);
             --border-hover: rgba(0, 0, 0, 0.18);
             --border-divider: rgba(0, 0, 0, 0.06);
-            --glow-violet: 0 4px 20px rgba(124, 58, 237, 0.15);
+            --glow-violet: 0 4px 20px rgba(26, 138, 160, 0.15);
             --glow-cyan: 0 4px 20px rgba(2, 132, 199, 0.15);
             --glow-emerald: 0 4px 20px rgba(5, 150, 105, 0.15);
             --shadow-outer: 0 4px 20px -2px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
             --shadow-inner: inset 0 1px 1px rgba(0, 0, 0, 0.04);
             --shadow-inset-sm: inset 0 1px 2px rgba(0, 0, 0, 0.06);
             --modal-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
-            --bg-convex: linear-gradient(135deg, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.005) 100%);
+            --bg-convex: rgba(0, 0, 0, 0.02);
             --grid-dot: rgba(0, 0, 0, 0.04);
 
             /* Typography */
@@ -117,8 +117,8 @@
             --btn-primary-hover: #E5E5E5;
 
             /* Accent Colors */
-            --accent: #8B5CF6;
-            --accent-violet: #8B5CF6;
+            --accent: #58C7DC;
+            --accent-violet: #58C7DC;
             --accent-cyan: #06B6D4;
             --accent-emerald: #10B981;
             --accent-amber: #F59E0B;
@@ -128,14 +128,14 @@
             --border-subtle: rgba(255, 255, 255, 0.07);
             --border-hover: rgba(255, 255, 255, 0.16);
             --border-divider: rgba(255, 255, 255, 0.04);
-            --glow-violet: 0 0 24px rgba(139, 92, 246, 0.18);
+            --glow-violet: 0 0 24px rgba(88, 199, 220, 0.18);
             --glow-cyan: 0 0 24px rgba(6, 182, 212, 0.18);
             --glow-emerald: 0 0 24px rgba(16, 185, 129, 0.20);
             --shadow-outer: 0 8px 32px rgba(0, 0, 0, 0.45);
             --shadow-inner: inset 0 1px 1px rgba(255, 255, 255, 0.06);
             --shadow-inset-sm: inset 0 2px 4px rgba(0, 0, 0, 0.4);
             --modal-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
-            --bg-convex: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+            --bg-convex: rgba(255, 255, 255, 0.04);
             --grid-dot: rgba(255, 255, 255, 0.015);
 
             /* Text Colors */
@@ -171,8 +171,8 @@
             width: 100%;
             height: 100%;
             background-image:
-                linear-gradient(var(--grid-dot) 1px, transparent 1px),
-                linear-gradient(90deg, var(--grid-dot) 1px, transparent 1px);
+                var(--grid-dot),
+                var(--grid-dot);
             background-size: 48px 48px;
             pointer-events: none;
             z-index: 0;
@@ -258,7 +258,7 @@
             transition: all 0.2s var(--ease-out);
         }
         .neu-badge.interactive:hover {
-            background: rgba(139, 92, 246, 0.12);
+            background: rgba(88, 199, 220, 0.12);
             border-color: var(--accent-violet);
             color: var(--accent-violet);
         }
@@ -767,8 +767,8 @@
         }
 
         .sub-comparison-card.champion {
-            border-color: rgba(139, 92, 246, 0.4);
-            background: linear-gradient(180deg, rgba(139, 92, 246, 0.08) 0%, var(--surface-subtle) 100%);
+            border-color: rgba(88, 199, 220, 0.4);
+            background: rgba(88, 199, 220, 0.08);
         }
 
         .sub-card-header {
@@ -850,9 +850,9 @@
         }
 
         .rank-pill.champion {
-            background: rgba(139, 92, 246, 0.15);
+            background: rgba(88, 199, 220, 0.15);
             color: var(--accent-violet);
-            border: 1px solid rgba(139, 92, 246, 0.35);
+            border: 1px solid rgba(88, 199, 220, 0.35);
         }
 
         .metric-bar-cell {
@@ -972,24 +972,24 @@
         }
 
         /* 1. D3QN (base) - Violet */
-        .protocol-chip.chip-dqn input { accent-color: #A78BFA; }
+        .protocol-chip.chip-dqn input { accent-color: #9ADDE9; }
         .protocol-chip.chip-dqn.active {
-            background: rgba(167, 139, 250, 0.12);
-            border-color: #A78BFA;
-            color: #7C3AED;
+            background: rgba(154, 221, 233, 0.12);
+            border-color: #9ADDE9;
+            color: #1A8AA0;
             font-weight: 600;
-            box-shadow: 0 2px 8px rgba(167, 139, 250, 0.18);
+            box-shadow: 0 2px 8px rgba(154, 221, 233, 0.18);
         }
         .protocol-chip.chip-dqn.active .chip-dot {
-            background: #A78BFA;
+            background: #9ADDE9;
             opacity: 1;
-            box-shadow: 0 0 6px rgba(167, 139, 250, 0.8);
+            box-shadow: 0 0 6px rgba(154, 221, 233, 0.8);
         }
         [data-theme="dark"] .protocol-chip.chip-dqn.active {
-            background: rgba(139, 92, 246, 0.18);
-            border-color: #A78BFA;
-            color: #C4B5FD;
-            box-shadow: 0 0 12px rgba(139, 92, 246, 0.25);
+            background: rgba(88, 199, 220, 0.18);
+            border-color: #9ADDE9;
+            color: #B5E6EF;
+            box-shadow: 0 0 12px rgba(88, 199, 220, 0.25);
         }
 
         /* 2. OSPF (RFC 2328) - Amber */
@@ -1097,11 +1097,11 @@
             box-shadow: 0 0 12px rgba(148, 163, 184, 0.25);
         }
 
-        /* D3QN (final, planner-taught) - Violet (dashboard accent); D3QN (base) uses the lighter violet */
-        .protocol-chip.chip-v4 input { accent-color: #7C3AED; }
-        .protocol-chip.chip-v4.active { background: rgba(124, 58, 237, 0.14); border-color: #7C3AED; color: #6D28D9; font-weight: 700; }
-        .protocol-chip.chip-v4.active .chip-dot { background: #7C3AED; opacity: 1; }
-        [data-theme="dark"] .protocol-chip.chip-v4.active { color: #DDD6FE; border-color: #A78BFA; }
+        /* D3QN (final, planner-taught) - dark cyan; D3QN (base) uses the light cyan */
+        .protocol-chip.chip-v4 input { accent-color: #1A8AA0; }
+        .protocol-chip.chip-v4.active { background: rgba(26, 138, 160, 0.14); border-color: #1A8AA0; color: #167385; font-weight: 700; }
+        .protocol-chip.chip-v4.active .chip-dot { background: #1A8AA0; opacity: 1; }
+        [data-theme="dark"] .protocol-chip.chip-v4.active { color: #CDEEF4; border-color: #9ADDE9; }
 
         /* 6. Dijkstra SPF - Red */
         .protocol-chip.chip-dijkstra input { accent-color: #EF4444; }
@@ -1174,7 +1174,7 @@
         }
 
         .plot-tab-btn.active {
-            background: rgba(139, 92, 246, 0.15);
+            background: rgba(88, 199, 220, 0.15);
             border-color: var(--accent-violet);
             color: var(--accent-violet);
             font-weight: 700;
@@ -1217,20 +1217,20 @@
 
         .chart-action-btn.active,
         .chart-action-btn:active {
-            background: rgba(139, 92, 246, 0.15);
+            background: rgba(88, 199, 220, 0.15);
             border-color: var(--accent-violet);
             color: var(--accent-violet);
         }
 
         .chart-action-btn.fullscreen-btn {
-            border-color: rgba(139, 92, 246, 0.35);
+            border-color: rgba(88, 199, 220, 0.35);
             color: var(--accent-violet);
             font-weight: 600;
-            background: rgba(139, 92, 246, 0.06);
+            background: rgba(88, 199, 220, 0.06);
         }
 
         .chart-action-btn.fullscreen-btn:hover {
-            background: rgba(139, 92, 246, 0.16);
+            background: rgba(88, 199, 220, 0.16);
             border-color: var(--accent-violet);
             color: var(--accent-violet);
         }
@@ -1486,7 +1486,7 @@
         .modal-tab.active {
             color: var(--accent-violet);
             border-bottom-color: var(--accent-violet);
-            background: rgba(139, 92, 246, 0.08);
+            background: rgba(88, 199, 220, 0.08);
             font-weight: 600;
         }
 
@@ -1607,7 +1607,7 @@
         }
 
         /* ----------------------------------------------------
-           1-Click Demo Scenarios Strip & Quick Chaos Controls
+           Scenario buttons and link-fault controls
            ---------------------------------------------------- */
         .demo-scenarios-strip {
             background: var(--bg-surface);
@@ -1678,7 +1678,7 @@
         .scenario-btn.btn-primary:hover {
             border-color: var(--accent-violet);
             color: var(--accent-violet);
-            background: rgba(124, 58, 237, 0.08);
+            background: rgba(26, 138, 160, 0.08);
         }
         .scenario-btn.btn-success:hover {
             border-color: var(--accent-emerald);
@@ -1913,6 +1913,33 @@
             .tournament-controls > div:not(.protocol-checkbox-group) > div { width: 100%; min-width: 0; }
             .tournament-controls select { flex: 1 1 auto; width: 0 !important; min-width: 0; }
         }
+    
+        /* ---- EC499 style: Computer Engineering department colours (cyan #58C7DC / charcoal #4D4D4D),
+                no decorative glows, gradients, pulsing or spaced-out capitals ---- */
+        :root, [data-theme="dark"] {
+            --accent: #1A8AA0; --accent-violet: #1A8AA0; --accent-cyan: #58C7DC;
+            --glow-violet: none; --glow-cyan: none; --glow-emerald: none; --bg-convex: none;
+            --radius-pill: 8px;
+        }
+        [data-theme="dark"] { --accent: #58C7DC; --accent-violet: #58C7DC; }
+        :root { --text-main: #1F2328; --text-primary: #1F2328; --btn-primary-bg: #4D4D4D; --btn-primary-hover: #2B2E31; }
+        body { background-image: none !important; }
+        *, *::before, *::after { animation: none !important; text-shadow: none !important; backdrop-filter: none !important;
+                                 letter-spacing: normal !important; }
+        *:not(input):not(select):not(textarea) { text-transform: none !important; }
+        .protocol-chip.chip-ospf.active { border-color:#8C939B !important; background:rgba(140,147,155,.12) !important; color:#4B5157 !important; }
+        .protocol-chip.chip-ospf.active .chip-dot { background:#8C939B !important; box-shadow:none !important; }
+        .protocol-chip.chip-ecmp.active { border-color:#5E9A6B !important; background:rgba(94,154,107,.12) !important; color:#3F6F49 !important; }
+        .protocol-chip.chip-ecmp.active .chip-dot { background:#5E9A6B !important; box-shadow:none !important; }
+        .protocol-chip.chip-wsp.active { border-color:#C98A2B !important; background:rgba(201,138,43,.12) !important; color:#8A5D17 !important; }
+        .protocol-chip.chip-wsp.active .chip-dot { background:#C98A2B !important; box-shadow:none !important; }
+        .protocol-chip.chip-llr.active { border-color:#9C6FB0 !important; background:rgba(156,111,176,.12) !important; color:#6E4A80 !important; }
+        .protocol-chip.chip-llr.active .chip-dot { background:#9C6FB0 !important; box-shadow:none !important; }
+        .protocol-chip.chip-greedy.active { border-color:#4D4D4D !important; background:rgba(77,77,77,.10) !important; color:#1F2328 !important; }
+        .protocol-chip.chip-greedy.active .chip-dot { background:#4D4D4D !important; box-shadow:none !important; }
+        .protocol-chip.chip-dijkstra.active { border-color:#B9534A !important; background:rgba(185,83,74,.12) !important; color:#8A3A33 !important; }
+        .protocol-chip.chip-dijkstra.active .chip-dot { background:#B9534A !important; box-shadow:none !important; }
+        .protocol-chip .chip-dot, .protocol-chip.active { box-shadow: none !important; }
     </style>
 </head>
 <body>
@@ -1921,9 +1948,8 @@
     <header class="app-header">
         <div class="brand-cluster">
             <a href="/" class="brand-logo">
-                <span class="dot"></span>
-                <span>Adaptive SDN</span>
-                <span style="font-family:var(--font-mono); font-size:0.65rem; color:var(--text-dim); letter-spacing:0.15em; margin-left:4px;">// D3QN TE</span>
+                <img src="/img/ce_mark.png" alt="Department of Computer Engineering" style="height:28px; width:auto; margin-right:10px; vertical-align:middle;">
+                <span>EC499 · SDN routing controller</span>
             </a>
             <div class="status-badge-strip">
                 <span class="neu-badge" id="liveConnectionBadge" style="font-weight: 600; border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); transition: all 0.25s ease;" title="Real-time Controller Heartbeat Status">
@@ -1944,28 +1970,28 @@
                     <span class="status-pulsing-dot"></span> OF 1.3 Active
                 </span>
                 <span class="neu-badge interactive" id="haClusterBadge" onclick="openHaClusterModal()" title="Click to view 3-Controller HA Cluster State" style="cursor:pointer; border-color: rgba(16,185,129,0.35);">
-                    <span>🛡️</span> <span style="color:var(--accent-emerald);">●</span> 3 Controllers (HA Active)
+                    <span></span> <span style="color:var(--accent-emerald);">●</span> 3 Controllers (HA Active)
                 </span>
             </div>
         </div>
         <div class="header-right">
             <button class="neu-btn" id="btnThemeToggle" onclick="toggleTheme()" title="Switch between Light and Dark mode">
-                <span id="themeToggleIcon">☀️</span> <span id="themeToggleText">Light</span>
+                <span id="themeToggleIcon"></span> <span id="themeToggleText">Light</span>
             </button>
             <button class="neu-btn" id="btnAutoRefresh" onclick="toggleAutoRefresh()" title="Toggle 2.5s telemetry auto-polling" style="border-color: rgba(16, 185, 129, 0.4); font-weight:600;">
-                <span id="autoRefreshIcon">🟢</span> <span id="autoRefreshText">Auto (2.5s)</span>
+                <span id="autoRefreshIcon"></span> <span id="autoRefreshText">Auto (2.5s)</span>
             </button>
             <button class="neu-btn" onclick="openModelInspectModal()" title="Inspect PyTorch D3QN Neural Network">
-                <span>🧠 Model</span>
+                <span>Model</span>
             </button>
             <button class="neu-btn" onclick="openPlotStudioModal()" title="Inspect Publication Plots with Deep Zoom" style="color:var(--accent-violet); font-weight:600;">
-                <span>📊 Plots</span>
+                <span>Plots</span>
             </button>
             <button class="neu-btn" id="btnUserGuide" onclick="openUserGuideModal()" title="View User Guide, Architecture & Keyboard Shortcuts (?)">
-                <span>📖 Guide</span>
+                <span>Guide</span>
             </button>
             <button id="btnOpenNetworkSettings" class="neu-btn neu-btn-primary" onclick="openNetworkSettingsModal()">
-                <span>⚙️ Settings</span>
+                <span>Settings</span>
             </button>
         </div>
     </header>
@@ -1978,8 +2004,8 @@
             <!-- 1. Fabric Throughput -->
             <div class="kpi-card" title="Aggregate throughput across active ports">
                 <div class="kpi-header">
-                    <span class="kpi-title">Fabric Throughput</span>
-                    <span class="kpi-icon">⚡</span>
+                    <span class="kpi-title">Throughput</span>
+                    <span class="kpi-icon"></span>
                 </div>
                 <div class="kpi-value-row">
                     <span class="kpi-val" id="kpiThroughput">45.0</span>
@@ -1987,7 +2013,7 @@
                 </div>
                 <div class="kpi-footer">
                     <span>Active Flows: <strong id="kpiActiveFlows">1</strong></span>
-                    <span class="stat-pill" id="kpiThroughputPill">Nominal</span>
+                    <span class="stat-pill" id="kpiThroughputPill">normal</span>
                 </div>
             </div>
 
@@ -1995,7 +2021,7 @@
             <div class="kpi-card" title="Maximum link utilization in the SDN graph">
                 <div class="kpi-header">
                     <span class="kpi-title">Bottleneck Load</span>
-                    <span class="kpi-icon">🔥</span>
+                    <span class="kpi-icon"></span>
                 </div>
                 <div class="kpi-value-row">
                     <span class="kpi-val" id="kpiBottleneck">50.0</span>
@@ -2014,7 +2040,7 @@
             <div class="kpi-card" title="Average packet transit delay and variance">
                 <div class="kpi-header">
                     <span class="kpi-title">Latency & Jitter</span>
-                    <span class="kpi-icon">⏱️</span>
+                    <span class="kpi-icon"></span>
                 </div>
                 <div class="kpi-value-row">
                     <span class="kpi-val" id="kpiLatency">2.00</span>
@@ -2030,7 +2056,7 @@
             <div class="kpi-card" title="Ryu controller flow-mod frequency and sub-millisecond inference">
                 <div class="kpi-header">
                     <span class="kpi-title">Control Plane</span>
-                    <span class="kpi-icon">📡</span>
+                    <span class="kpi-icon"></span>
                 </div>
                 <div class="kpi-value-row">
                     <span class="kpi-val" id="kpiControlRate">0.0</span>
@@ -2039,48 +2065,48 @@
                 <div class="kpi-footer">
                     <span>Decision: <strong id="kpiDecisionVal">—</strong></span>
                     <span title="Flows moved after their measured rate was known">Re-routes: <strong id="kpiReroutes">0</strong></span>
-                    <span class="stat-pill" id="kpiDecisionPill" style="color: var(--accent-emerald);">Sub-ms</span>
+                    <span class="stat-pill" id="kpiDecisionPill" style="color: var(--accent-emerald);">&lt; 1 ms</span>
                 </div>
             </div>
         </section>
 
-        <!-- 2.5 1-Click Interactive Demonstration Scenarios Strip -->
+        <!-- 2.5 Scenario buttons -->
         <section class="demo-scenarios-strip" aria-label="Interactive Demo Scenarios">
             <div class="demo-scenarios-label">
-                <span>🚀 1-Click Demo Scenarios:</span>
+                <span>Scenarios</span>
             </div>
             <div class="scenario-buttons-cluster">
                 <button class="scenario-btn btn-danger" onclick="triggerScenarioCongestion()" title="Saturate core links to 96% and watch D3QN offload traffic in real-time">
-                    <span>🔥 Core Congestion Surge</span>
+                    <span>Congest core links</span>
                 </button>
                 <button class="scenario-btn btn-danger" onclick="triggerScenarioFiberCut()" title="Sever primary core backbone link and observe sub-millisecond D3QN failover">
-                    <span>⚡ Fiber Cut Failover</span>
+                    <span>Cut a link</span>
                 </button>
                 <button class="scenario-btn btn-warning" id="btnScenarioControllerFail" onclick="triggerScenarioControllerFail()" title="Simulate a primary controller crash and fail over to Standby Backup 1">
-                    <span>🛡️ Controller Crash Failover</span>
+                    <span>Fail the primary controller</span>
                 </button>
                 <button class="scenario-btn btn-primary" onclick="triggerScenarioTournament()" title="Launch full head-to-head tournament against all 5 classic SDN routing protocols">
-                    <span>🏆 Policy Tournament</span>
+                    <span>Run tournament</span>
                 </button>
                 <button class="scenario-btn btn-success" onclick="triggerScenarioReset()" title="Restore all links, clear congestion bursts, and reset fabric to nominal baseline">
-                    <span>↺ Nominal Reset</span>
+                    <span>Reset</span>
                 </button>
             </div>
         </section>
 
-        <!-- Live Fail-Secure Survival Mode Alert Banner (Full-Width Across Dashboard) -->
+        <!-- No-controller alert banner (Full-Width Across Dashboard) -->
         <div id="haFailSecureBanner" style="display:none; background:rgba(220,38,38,0.12); border:1px solid rgba(220,38,38,0.45); border-radius:10px; padding:12px 18px; margin-bottom:16px; align-items:center; justify-content:space-between; gap:16px; box-shadow:0 4px 16px rgba(220,38,38,0.12);">
             <div style="display:flex; align-items:center; gap:12px;">
-                <span style="font-size:1.5rem;">🚨</span>
+                <span style="font-size:1.5rem;"></span>
                 <div>
-                    <strong style="color:#ef4444; font-size:0.92rem; display:block;">OPENFLOW FAIL-SECURE AUTONOMOUS SURVIVAL MODE ACTIVE (0/3 Controllers Online)</strong>
+                    <strong style="color:#ef4444; font-size:0.92rem; display:block;">No controller running (0/3)</strong>
                     <span style="font-size:0.78rem; color:var(--text-secondary); line-height:1.45; display:block; margin-top:2px;">
-                        <strong>Control Plane is DEAD:</strong> Active flows continue forwarding autonomously via cached Open vSwitch TCAM rules with <strong>0% packet loss</strong>; <strong>new flow arrivals and D3QN dynamic detours are temporarily frozen</strong> until a controller is restored.
+                        <strong>No controller:</strong> switches keep the rules already installed (OpenFlow fail-secure mode), so existing flows can continue; packet loss during the outage was not measured. New flows cannot be routed until a controller is back.
                     </span>
                 </div>
             </div>
             <button class="neu-btn" style="border-color:rgba(16,185,129,0.5); color:var(--accent-emerald); background:rgba(16,185,129,0.12); font-size:0.78rem; font-weight:700; white-space:nowrap; padding:8px 16px;" onclick="injectHaRecovery()">
-                💚 Restore Cluster
+                Restore controllers
             </button>
         </div>
 
@@ -2092,8 +2118,8 @@
                 <div class="card-header">
                     <div class="card-title-group">
                         <div>
-                            <h2 class="card-title">🌐 Live OpenFlow 1.3 Topology & Routing Fabric</h2>
-                            <p class="card-subtitle" id="topoStatsLabel">Real-time port utilization gradients & autonomous path overlays</p>
+                            <h2 class="card-title">Topology</h2>
+                            <p class="card-subtitle" id="topoStatsLabel">Link load and the paths chosen by each algorithm</p>
                         </div>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; width:100%; justify-content:space-between;">
@@ -2110,30 +2136,30 @@
                             <span class="stat-pill" id="canvasLinkCount">Links: 8</span>
                         </div>
                         <div style="display:flex; align-items:center; gap:5px;">
-                            <button class="neu-btn" style="padding: 3px 8px; font-size: 0.72rem;" onclick="zoomInTopo()" title="Zoom In (+)">➕</button>
-                            <button class="neu-btn" style="padding: 3px 8px; font-size: 0.72rem;" onclick="zoomOutTopo()" title="Zoom Out (-)">➖</button>
-                            <button class="neu-btn" style="padding: 3px 8px; font-size: 0.72rem;" onclick="resetCanvasZoom()" id="resetZoomBtn" title="Reset Zoom (100%)">↺ Reset</button>
+                            <button class="neu-btn" style="padding: 3px 8px; font-size: 0.72rem;" onclick="zoomInTopo()" title="Zoom In (+)">+</button>
+                            <button class="neu-btn" style="padding: 3px 8px; font-size: 0.72rem;" onclick="zoomOutTopo()" title="Zoom Out (-)">−</button>
+                            <button class="neu-btn" style="padding: 3px 8px; font-size: 0.72rem;" onclick="resetCanvasZoom()" id="resetZoomBtn" title="Reset Zoom (100%)">Reset</button>
                             <span class="stat-pill" id="canvasZoomBadge" style="font-family:var(--font-mono); min-width:44px; text-align:center;">100%</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Live Simulation Scenario Banner (Sync with Terminal Driver & 1-Click Scenarios) -->
-                <div id="liveScenarioBanner" style="display:flex; flex-direction:column; gap:8px; background:linear-gradient(90deg, rgba(6,182,212,0.10), rgba(16,185,129,0.08)); border:1px solid rgba(6,182,212,0.35); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:0.82rem; font-weight:600; color:var(--text-main); transition:all 0.3s ease;">
+                <!-- Live Simulation Scenario Banner (follows the traffic driver and the scenario buttons) -->
+                <div id="liveScenarioBanner" style="display:flex; flex-direction:column; gap:8px; background:rgba(6,182,212,0.10); border:1px solid rgba(6,182,212,0.35); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:0.82rem; font-weight:600; color:var(--text-main); transition:all 0.3s ease;">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
                         <div style="display:flex; align-items:center; gap:7px;">
-                            <span id="scenarioBannerIcon" style="font-size:1.05rem;">🔄</span>
-                            <span style="font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent-cyan); font-weight:700;">Live Driver Scenario</span>
+                            <span id="scenarioBannerIcon" style="font-size:1.05rem;"></span>
+                            <span style="font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent-cyan); font-weight:700;">Current scenario</span>
                         </div>
                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                            <span class="neu-badge" id="scenarioBannerPill" style="font-size:0.68rem; font-family:var(--font-mono); color:var(--accent-emerald); border-color:rgba(16,185,129,0.35);">🟢 In Sync with Driver</span>
+                            <span class="neu-badge" id="scenarioBannerPill" style="font-size:0.68rem; font-family:var(--font-mono); color:var(--accent-emerald); border-color:rgba(16,185,129,0.35);">Following live traffic</span>
                             <button type="button" class="neu-btn" id="btnDriverToggle" onclick="toggleAutoDriver()" style="padding:4px 10px; font-size:0.72rem; font-weight:700; border-color:rgba(16,185,129,0.45); color:var(--accent-emerald);" title="Pause or resume the background auto-traffic driver so manual faults and topologies stay locked during demos">
-                                <span id="driverToggleIcon">⏸️</span>
-                                <span id="driverToggleText">Pause Auto-Driver</span>
+                                <span id="driverToggleIcon"></span>
+                                <span id="driverToggleText">Pause traffic</span>
                             </button>
                         </div>
                     </div>
-                    <div id="scenarioBannerText" style="color:var(--text-main); font-weight:600; font-size:0.84rem; line-height:1.35;">Nominal Baseline Network Stabilization Active</div>
+                    <div id="scenarioBannerText" style="color:var(--text-main); font-weight:600; font-size:0.84rem; line-height:1.35;">Normal operation</div>
                 </div>
 
                 <div class="canvas-container">
@@ -2149,20 +2175,20 @@
                             <option value="">Select Target Link...</option>
                         </select>
                         <button class="chaos-btn" style="border-color: rgba(225, 29, 72, 0.45); color: var(--accent-rose);" onclick="quickFailSelectedLink()" title="Sever the chosen target link (simulates physical fiber cut)">
-                            <span>⚡ Cut Link</span>
+                            <span>Cut Link</span>
                         </button>
-                        <button class="chaos-btn" style="border-color: rgba(124, 58, 237, 0.45); color: var(--accent-violet);" onclick="quickPutTrafficOnSelectedLink()" title="Inject traffic demand directly across this target link">
-                            <span>🚀 Put Traffic (+35M)</span>
+                        <button class="chaos-btn" style="border-color: rgba(26, 138, 160, 0.45); color: var(--accent-violet);" onclick="quickPutTrafficOnSelectedLink()" title="Inject traffic demand directly across this target link">
+                            <span>Add 35 Mbps</span>
                         </button>
                         <button class="chaos-btn" onclick="quickRestoreLinks()" title="Restore all severed and throttled links to full operational state">
-                            <span>🛡️ Restore Links</span>
+                            <span>Restore Links</span>
                         </button>
                         <button class="chaos-btn" onclick="quickClearFlows()" title="Flush all active dynamic flows from the fabric">
-                            <span>🧹 Flush Flows</span>
+                            <span>Clear flows</span>
                         </button>
                     </div>
                     <div id="quickFaultStatusPill" class="chaos-status-pill">
-                        <span>🟢 Fabric Nominal</span>
+                        <span>All links up</span>
                     </div>
                 </div>
 
@@ -2172,19 +2198,19 @@
                     <div class="legend-item"><span class="legend-dot" style="background:#E11D48;"></span> &gt; 70% congested</div>
                     <div class="legend-item"><span class="legend-dot" style="background:#059669;"></span> D3QN path</div>
                     <div class="legend-item"><span class="legend-dot" style="background:#D97706;"></span> OSPF path (dashed)</div>
-                    <div class="legend-item"><span class="legend-dot" style="background:#7C3AED;"></span> Shared by both</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#1A8AA0;"></span> Shared by both</div>
                     <div class="legend-item"><span class="legend-dot" style="background:#06B6D4; box-shadow:0 0 6px #06B6D4;"></span> Selected target link (glow)</div>
                     <div class="legend-item"><span class="legend-dot" style="background:#64748B;"></span> Core Switch</div>
                     <div class="legend-item"><span class="legend-dot" style="background:#06B6D4;"></span> Edge Switch</div>
-                    <div class="legend-item"><span class="legend-dot" style="background:#EF4444; border: 1px dashed #FFFFFF;"></span> ⚡ Severed</div>
-                    <div class="legend-item"><span class="legend-dot" style="background:#F59E0B; border: 1px dotted #FFFFFF;"></span> 📉 Degraded</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#EF4444; border: 1px dashed #FFFFFF;"></span> Severed</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#F59E0B; border: 1px dotted #FFFFFF;"></span> Degraded</div>
                 </div>
 
-                <!-- Collapsible Live Active Dynamic Flows Table -->
+                <!-- Collapsible Active flows Table -->
                 <div class="collapsible-section">
                     <div class="collapsible-header" onclick="toggleFlowsTable()">
                         <div class="collapsible-title">
-                            <span>🌊 Live Active Dynamic Flows ( <span id="flowTableCount">0</span> Flows)</span>
+                            <span>Active flows ( <span id="flowTableCount">0</span> Flows)</span>
                         </div>
                         <span id="flowsTableToggleIcon" style="font-size:0.75rem; color:var(--text-dim);">▼</span>
                     </div>
@@ -2204,7 +2230,7 @@
                                 </tr>
                             </thead>
                             <tbody id="flowsTableBody">
-                                <tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 12px;">No active dynamic flows. Use "Apply Flow to Fabric" on the right.</td></tr>
+                                <tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 12px;">No active dynamic flows. Use "Apply flow" on the right.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -2215,22 +2241,22 @@
             <section class="dash-card">
                 <div class="card-header">
                     <div>
-                        <h2 class="card-title">🧠 Interactive Route Predictor & Decision Explainer</h2>
-                        <p class="card-subtitle">D3QN Policy Engine • Select two switches or click directly on the canvas</p>
+                        <h2 class="card-title">Route predictor</h2>
+                        <p class="card-subtitle">Choose two switches, or click them on the topology</p>
                     </div>
                 </div>
 
                 <!-- Quick Demo Workload Presets Strip -->
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:12px; padding:6px 10px; background:var(--surface-subtle); border:1px solid var(--border-subtle); border-radius:8px;">
-                    <span style="font-size:0.72rem; font-family:var(--font-mono); font-weight:700; text-transform:uppercase; color:var(--text-dim); margin-right:4px;">Demo Presets:</span>
-                    <button class="neu-btn" style="padding:3px 9px; font-size:0.72rem; font-weight:600; color:var(--accent-violet); border-color:rgba(124,58,237,0.35);" onclick="setDemoPair(4, 7, 8)" title="Cross-Fabric Edge-to-Edge: Tests Core Congestion Lateral Bypass">
-                        🔥 s4 ➔ s7 (Edge Cross-Fabric)
+                    <span style="font-size:0.72rem; font-family:var(--font-mono); font-weight:700; text-transform:uppercase; color:var(--text-dim); margin-right:4px;">Examples:</span>
+                    <button class="neu-btn" style="padding:3px 9px; font-size:0.72rem; font-weight:600; color:var(--accent-violet); border-color:rgba(26, 138, 160,0.35);" onclick="setDemoPair(4, 7, 8)" title="Cross-Fabric Edge-to-Edge: Tests Core Congestion Lateral Bypass">
+                        s4 → s7 (edge to edge)
                     </button>
-                    <button class="neu-btn" style="padding:3px 9px; font-size:0.72rem; font-weight:600; color:var(--accent-cyan); border-color:rgba(6,182,212,0.35);" onclick="setDemoPair(5, 6, 5)" title="Inter-Pod Aggregation: Tests Lateral Pod Routing">
-                        🌊 s5 ➔ s6 (Inter-Pod)
+                    <button class="neu-btn" style="padding:3px 9px; font-size:0.72rem; font-weight:600; color:var(--accent-cyan); border-color:rgba(6,182,212,0.35);" onclick="setDemoPair(5, 6, 5)" title="between pods Aggregation: Tests Lateral Pod Routing">
+                        s5 → s6 (between pods)
                     </button>
                     <button class="neu-btn" style="padding:3px 9px; font-size:0.72rem; font-weight:600; color:var(--accent-emerald); border-color:rgba(16,185,129,0.35);" onclick="setDemoPair(2, 3, 12)" title="Core Trunk: Tests Spine Load Balancing">
-                        ⚡ s2 ➔ s3 (Core Spine)
+                        s2 → s3 (core)
                     </button>
                 </div>
 
@@ -2267,22 +2293,22 @@
                     </div>
                     <div class="control-actions">
                         <button class="neu-btn neu-btn-primary" id="btnPredict" onclick="runRoutePrediction()">
-                            🔍 Predict Route
+                            Predict Route
                         </button>
                         <button class="neu-btn" id="btnApplyFlow" onclick="applyFlow()" style="color: var(--accent); font-weight: 600;">
-                            🚀 Apply Flow to Fabric
+                            Apply flow
                         </button>
                     </div>
                 </div>
 
                 <!-- Prediction Results Summary Banner -->
-                <div style="margin-top: 14px; padding: 12px 16px; background: rgba(139, 92, 246, 0.04); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <div style="margin-top: 14px; padding: 12px 16px; background: rgba(88, 199, 220, 0.04); border: 1px solid rgba(88, 199, 220, 0.2); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                     <div>
                         <span style="font-size:0.75rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.08em; font-family:var(--font-mono);">D3QN Chosen Route:</span>
-                        <div id="predChosenPathStr" style="font-family:var(--font-mono); font-size:1.05rem; font-weight:700; color:var(--accent-cyan); margin-top:2px;">s4 ➔ s2 ➔ s5 ➔ s7</div>
+                        <div id="predChosenPathStr" style="font-family:var(--font-mono); font-size:1.05rem; font-weight:700; color:var(--accent-cyan); margin-top:2px;">s4 → s2 → s5 → s7</div>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <span class="neu-badge" id="predInferenceBadge" style="background:rgba(139,92,246,0.12); border-color:var(--accent-violet); color:var(--accent-violet);">⚡ Inference: 0.82 ms</span>
+                        <span class="neu-badge" id="predInferenceBadge" style="background:rgba(88, 199, 220,0.12); border-color:var(--accent-violet); color:var(--accent-violet);">Inference: 0.82 ms</span>
                         <span class="neu-badge" id="predActionBadge">Action a* = 0</span>
                     </div>
                 </div>
@@ -2292,8 +2318,8 @@
                     <!-- D3QN Route Card -->
                     <div class="sub-comparison-card champion">
                         <div class="sub-card-header">
-                            <span class="sub-card-title">🏆 D3QN Adaptive Route</span>
-                            <span class="rank-pill champion">Champion</span>
+                            <span class="sub-card-title">D3QN path</span>
+                            <span class="rank-pill champion">lower cost</span>
                         </div>
                         <div class="metric-mini-grid">
                             <div>
@@ -2321,7 +2347,7 @@
                     <!-- OSPF Baseline Card -->
                     <div class="sub-comparison-card">
                         <div class="sub-card-header">
-                            <span class="sub-card-title">📍 OSPF Baseline (RFC 2328)</span>
+                            <span class="sub-card-title">OSPF path</span>
                             <span class="rank-pill" style="background:rgba(217,119,6,0.15); color:#f59e0b; border:1px solid rgba(217,119,6,0.3);">Baseline</span>
                         </div>
                         <div class="metric-mini-grid">
@@ -2350,13 +2376,13 @@
 
                 <!-- Real-Time Architectural Advantage Explainer Banner -->
                 <div id="predVerdictBanner" style="margin-top:12px; margin-bottom:12px; padding:10px 14px; border-radius:8px; font-size:0.78rem; font-family:var(--font-mono); display:flex; align-items:center; gap:8px;">
-                    <span>⚖️</span> <span><strong>Network Parity:</strong> Both algorithms converge on the single optimal path. Trigger <strong>Core Congestion</strong> or <strong>Restore Links</strong> to demonstrate dynamic D3QN lateral rerouting.</span>
+                    <span></span> <span><strong>Same path:</strong> both algorithms choose the same path here. Congest the core links to see them differ.</span>
                 </div>
 
                 <!-- Candidate Paths Evaluation Table -->
                 <div class="candidate-paths-container">
                     <div class="candidate-paths-title">
-                        <span>Action Alternatives & Q-Value Softmax Evaluation</span>
+                        <span>Candidate paths</span>
                         <span style="font-size:0.72rem; color:var(--accent); font-family:var(--font-mono);">Q-values of the D3QN (base) network</span>
                     </div>
                     <div style="overflow-x: auto; max-height: 220px; overflow-y: auto;">
@@ -2373,9 +2399,9 @@
                                 </tr>
                             </thead>
                             <tbody id="candidatePathsBody">
-                                <tr style="background: rgba(139, 92, 246, 0.08);">
+                                <tr style="background: rgba(88, 199, 220, 0.08);">
                                     <td><strong>a_0</strong></td>
-                                    <td><code style="font-family:'JetBrains Mono',monospace; font-weight:600; color:#c4b5fd;">s4 ➔ s2 ➔ s5 ➔ s7</code></td>
+                                    <td><code style="font-family:'JetBrains Mono',monospace; font-weight:600; color:#c4b5fd;">s4 → s2 → s5 → s7</code></td>
                                     <td><span style="font-family:'JetBrains Mono',monospace; font-weight:700;">14.82</span></td>
                                     <td>
                                         <div class="metric-bar-cell">
@@ -2387,11 +2413,11 @@
                                     </td>
                                     <td><span style="font-family:'JetBrains Mono',monospace;">24.5%</span></td>
                                     <td><span style="font-family:'JetBrains Mono',monospace;">4.82 ms</span></td>
-                                    <td><span class="rank-pill champion">⭐ Selected</span></td>
+                                    <td><span class="rank-pill champion">Selected</span></td>
                                 </tr>
                                 <tr>
                                     <td><strong>a_1</strong></td>
-                                    <td><code style="font-family:'JetBrains Mono',monospace; font-weight:600; color:#A3A3A3;">s4 ➔ s6 ➔ s3 ➔ s7</code></td>
+                                    <td><code style="font-family:'JetBrains Mono',monospace; font-weight:600; color:#A3A3A3;">s4 → s6 → s3 → s7</code></td>
                                     <td><span style="font-family:'JetBrains Mono',monospace; font-weight:700;">9.15</span></td>
                                     <td>
                                         <div class="metric-bar-cell">
@@ -2407,7 +2433,7 @@
                                 </tr>
                                 <tr>
                                     <td><strong>a_2</strong></td>
-                                    <td><code style="font-family:'JetBrains Mono',monospace; font-weight:600; color:#A3A3A3;">s4 ➔ s2 ➔ s1 ➔ s3 ➔ s7</code></td>
+                                    <td><code style="font-family:'JetBrains Mono',monospace; font-weight:600; color:#A3A3A3;">s4 → s2 → s1 → s3 → s7</code></td>
                                     <td><span style="font-family:'JetBrains Mono',monospace; font-weight:700;">4.20</span></td>
                                     <td>
                                         <div class="metric-bar-cell">
@@ -2432,15 +2458,15 @@
         <section class="tournament-section" id="tournamentSection">
             <div class="card-header">
                 <div>
-                    <h2 class="card-title">⚔️ Algorithm Tournament & Head-to-Head Benchmarking</h2>
-                    <p class="card-subtitle">Evaluate D3QN against classic SDN routing baselines in real-time under simulated workload stress</p>
+                    <h2 class="card-title">Policy tournament</h2>
+                    <p class="card-subtitle">Route the same flows with D3QN and the selected baselines and compare the results</p>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <button class="neu-btn" onclick="exportTournamentReport('markdown')" title="Copy tournament benchmark results as Markdown table to clipboard">
-                        📋 Copy Report
+                        Copy Report
                     </button>
                     <button class="neu-btn" onclick="exportTournamentReport('json')" title="Download tournament results as JSON">
-                        💾 Export JSON
+                        Export JSON
                     </button>
                 </div>
             </div>
@@ -2518,14 +2544,14 @@
                     </div>
 
                     <button class="neu-btn neu-btn-primary" id="btnRunVersus" onclick="runVersusMatchup()">
-                        ⚔️ Execute Head-to-Head Tournament
+                        Run tournament
                     </button>
                 </div>
             </div>
 
             <!-- Algorithmic Verdict Box -->
             <div class="verdict-box" id="versusVerdictBox">
-                <span style="font-size:1.2rem;">🏆</span>
+                <span style="font-size:1.2rem;"></span>
                 <div>
                     <strong>Verdict pending.</strong>
                     <span style="color:var(--text-secondary); margin-left:6px;">Run a head-to-head tournament to compare D3QN against the selected baselines.</span>
@@ -2536,19 +2562,19 @@
             <div class="plot-tabs-bar">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span style="font-size:0.75rem; color:var(--text-dim); font-family:var(--font-mono); text-transform:uppercase; font-weight:700;">Plot View:</span>
-                    <button class="plot-tab-btn active" id="btnPlotTab_triad" onclick="switchPlotView('triad')">🔲 All-in-One Triad</button>
-                    <button class="plot-tab-btn" id="btnPlotTab_bar" onclick="switchPlotView('bar')">📊 Metric Deltas (Bar)</button>
-                    <button class="plot-tab-btn" id="btnPlotTab_timeline" onclick="switchPlotView('timeline')">📈 Delay Trajectory (Timeline)</button>
-                    <button class="plot-tab-btn" id="btnPlotTab_radar" onclick="switchPlotView('radar')">🕸️ 6D Quality Radar</button>
-                    <button class="plot-tab-btn" id="btnPlotTab_cdf" onclick="switchPlotView('cdf')">📉 Latency CDF (Tail SLA)</button>
-                    <button class="plot-tab-btn" id="btnPlotTab_scaling" onclick="switchPlotView('scaling')">⚡ Load Scaling Curves</button>
+                    <button class="plot-tab-btn active" id="btnPlotTab_triad" onclick="switchPlotView('triad')">All charts</button>
+                    <button class="plot-tab-btn" id="btnPlotTab_bar" onclick="switchPlotView('bar')">Metric Deltas (Bar)</button>
+                    <button class="plot-tab-btn" id="btnPlotTab_timeline" onclick="switchPlotView('timeline')">Delay Trajectory (Timeline)</button>
+                    <button class="plot-tab-btn" id="btnPlotTab_radar" onclick="switchPlotView('radar')">Quality radar</button>
+                    <button class="plot-tab-btn" id="btnPlotTab_cdf" onclick="switchPlotView('cdf')">Latency CDF</button>
+                    <button class="plot-tab-btn" id="btnPlotTab_scaling" onclick="switchPlotView('scaling')">Load Scaling Curves</button>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <button class="neu-btn" onclick="openPlotStudioModal()" style="font-size:0.75rem; padding:4px 10px; color:var(--accent-violet); font-weight:600;">
-                        <span>🔍 Deep Zoom Plot Studio</span>
+                        <span>Enlarge plots</span>
                     </button>
                     <button class="neu-btn" onclick="resetAllPlotZooms()" style="font-size:0.75rem; padding:4px 10px;" title="Reset all plots to full scale">
-                        <span>↺ Reset All Zooms</span>
+                        <span>Reset All Zooms</span>
                     </button>
                 </div>
             </div>
@@ -2557,13 +2583,13 @@
             <div id="viewContainer_triad" class="charts-triad-grid">
                 <div class="chart-box" id="box_versusBar">
                     <div class="chart-box-title">
-                        <span>📊 Key Metric Deltas</span>
+                        <span>Key Metric Deltas</span>
                         <div class="chart-actions-toolbar">
-                            <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('box_versusBar', 'chartVersusBar')" title="Toggle Fullscreen">⛶ Fullscreen</button>
-                            <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusBar')" title="Zoom In">➕</button>
-                            <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusBar')" title="Zoom Out">➖</button>
+                            <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('box_versusBar', 'chartVersusBar')" title="Toggle Fullscreen">Fullscreen</button>
+                            <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusBar')" title="Zoom In">+</button>
+                            <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusBar')" title="Zoom Out">−</button>
                             <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusBar')" title="Reset Zoom">↺</button>
-                            <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusBar', 'metric_deltas.png')" title="Export PNG">📷</button>
+                            <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusBar', 'metric_deltas.png')" title="Export PNG"></button>
                         </div>
                     </div>
                     <div id="chartVersusBar" style="width: 100%; height: calc(100% - 32px);"></div>
@@ -2571,13 +2597,13 @@
 
                 <div class="chart-box" id="box_versusTimeline">
                     <div class="chart-box-title">
-                        <span>📈 Delay Trajectory</span>
+                        <span>Delay Trajectory</span>
                         <div class="chart-actions-toolbar">
-                            <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('box_versusTimeline', 'chartVersusTimeline')" title="Toggle Fullscreen">⛶ Fullscreen</button>
-                            <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusTimeline')" title="Zoom In">➕</button>
-                            <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusTimeline')" title="Zoom Out">➖</button>
+                            <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('box_versusTimeline', 'chartVersusTimeline')" title="Toggle Fullscreen">Fullscreen</button>
+                            <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusTimeline')" title="Zoom In">+</button>
+                            <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusTimeline')" title="Zoom Out">−</button>
                             <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusTimeline')" title="Reset Zoom">↺</button>
-                            <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusTimeline', 'delay_trajectory.png')" title="Export PNG">📷</button>
+                            <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusTimeline', 'delay_trajectory.png')" title="Export PNG"></button>
                         </div>
                     </div>
                     <div id="chartVersusTimeline" style="width: 100%; height: calc(100% - 32px);"></div>
@@ -2585,13 +2611,13 @@
 
                 <div class="chart-box" id="box_versusRadar">
                     <div class="chart-box-title">
-                        <span>🕸️ 6D Quality Profile</span>
+                        <span>Quality profile</span>
                         <div class="chart-actions-toolbar">
-                            <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('box_versusRadar', 'chartVersusRadar')" title="Toggle Fullscreen">⛶ Fullscreen</button>
-                            <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusRadar')" title="Zoom In">➕</button>
-                            <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusRadar')" title="Zoom Out">➖</button>
+                            <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('box_versusRadar', 'chartVersusRadar')" title="Toggle Fullscreen">Fullscreen</button>
+                            <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusRadar')" title="Zoom In">+</button>
+                            <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusRadar')" title="Zoom Out">−</button>
                             <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusRadar')" title="Reset Zoom">↺</button>
-                            <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusRadar', 'quality_radar.png')" title="Export PNG">📷</button>
+                            <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusRadar', 'quality_radar.png')" title="Export PNG"></button>
                         </div>
                     </div>
                     <div id="chartVersusRadar" style="width: 100%; height: calc(100% - 32px);"></div>
@@ -2601,13 +2627,13 @@
             <!-- View 2: Expanded Single Metric Deltas View -->
             <div id="viewContainer_bar" class="chart-single-expanded">
                 <div class="chart-box-title">
-                    <span>📊 Key Metric Deltas Across All Algorithms</span>
+                    <span>Key Metric Deltas Across All Algorithms</span>
                     <div class="chart-actions-toolbar">
-                        <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('viewContainer_bar', 'chartVersusBarExpanded')" title="Toggle Fullscreen">⛶ Fullscreen</button>
-                        <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusBarExpanded')">➕ Zoom In</button>
-                        <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusBarExpanded')">➖ Zoom Out</button>
-                        <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusBarExpanded')">↺ Reset</button>
-                        <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusBarExpanded', 'metric_deltas_highres.png')">📷 Export PNG</button>
+                        <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('viewContainer_bar', 'chartVersusBarExpanded')" title="Toggle Fullscreen">Fullscreen</button>
+                        <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusBarExpanded')">+ Zoom In</button>
+                        <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusBarExpanded')">− Zoom Out</button>
+                        <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusBarExpanded')">Reset</button>
+                        <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusBarExpanded', 'metric_deltas_highres.png')">Export PNG</button>
                     </div>
                 </div>
                 <div id="chartVersusBarExpanded" style="width: 100%; height: calc(100% - 36px);"></div>
@@ -2616,13 +2642,13 @@
             <!-- View 3: Expanded Single Delay Trajectory View -->
             <div id="viewContainer_timeline" class="chart-single-expanded">
                 <div class="chart-box-title">
-                    <span>📈 Delay Trajectory Over Flow Steps</span>
+                    <span>Delay Trajectory Over Flow Steps</span>
                     <div class="chart-actions-toolbar">
-                        <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('viewContainer_timeline', 'chartVersusTimelineExpanded')" title="Toggle Fullscreen">⛶ Fullscreen</button>
-                        <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusTimelineExpanded')">➕ Zoom In</button>
-                        <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusTimelineExpanded')">➖ Zoom Out</button>
-                        <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusTimelineExpanded')">↺ Reset</button>
-                        <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusTimelineExpanded', 'delay_trajectory_highres.png')">📷 Export PNG</button>
+                        <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('viewContainer_timeline', 'chartVersusTimelineExpanded')" title="Toggle Fullscreen">Fullscreen</button>
+                        <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusTimelineExpanded')">+ Zoom In</button>
+                        <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusTimelineExpanded')">− Zoom Out</button>
+                        <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusTimelineExpanded')">Reset</button>
+                        <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusTimelineExpanded', 'delay_trajectory_highres.png')">Export PNG</button>
                     </div>
                 </div>
                 <div id="chartVersusTimelineExpanded" style="width: 100%; height: calc(100% - 36px);"></div>
@@ -2631,13 +2657,13 @@
             <!-- View 4: Expanded Single Radar Profile View -->
             <div id="viewContainer_radar" class="chart-single-expanded">
                 <div class="chart-box-title">
-                    <span>🕸️ 6-Dimensional Quality Profile (Polar Radar View)</span>
+                    <span>6-Dimensional Quality Profile (Polar Radar View)</span>
                     <div class="chart-actions-toolbar">
-                        <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('viewContainer_radar', 'chartVersusRadarExpanded')" title="Toggle Fullscreen">⛶ Fullscreen</button>
-                        <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusRadarExpanded')">➕ Zoom In</button>
-                        <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusRadarExpanded')">➖ Zoom Out</button>
-                        <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusRadarExpanded')">↺ Reset</button>
-                        <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusRadarExpanded', 'quality_radar_highres.png')">📷 Export PNG</button>
+                        <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('viewContainer_radar', 'chartVersusRadarExpanded')" title="Toggle Fullscreen">Fullscreen</button>
+                        <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusRadarExpanded')">+ Zoom In</button>
+                        <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusRadarExpanded')">− Zoom Out</button>
+                        <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusRadarExpanded')">Reset</button>
+                        <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusRadarExpanded', 'quality_radar_highres.png')">Export PNG</button>
                     </div>
                 </div>
                 <div id="chartVersusRadarExpanded" style="width: 100%; height: calc(100% - 36px);"></div>
@@ -2646,13 +2672,13 @@
             <!-- View 5: Expanded Single CDF View -->
             <div id="viewContainer_cdf" class="chart-single-expanded">
                 <div class="chart-box-title">
-                    <span>📉 Empirical Latency Cumulative Distribution Function (Tail SLA S-Curves)</span>
+                    <span>Empirical Latency Cumulative Distribution Function (Tail SLA S-Curves)</span>
                     <div class="chart-actions-toolbar">
-                        <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('viewContainer_cdf', 'chartVersusCdfExpanded')" title="Toggle Fullscreen">⛶ Fullscreen</button>
-                        <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusCdfExpanded')">➕ Zoom In</button>
-                        <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusCdfExpanded')">➖ Zoom Out</button>
-                        <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusCdfExpanded')">↺ Reset</button>
-                        <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusCdfExpanded', 'latency_cdf_highres.png')">📷 Export PNG</button>
+                        <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('viewContainer_cdf', 'chartVersusCdfExpanded')" title="Toggle Fullscreen">Fullscreen</button>
+                        <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusCdfExpanded')">+ Zoom In</button>
+                        <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusCdfExpanded')">− Zoom Out</button>
+                        <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusCdfExpanded')">Reset</button>
+                        <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusCdfExpanded', 'latency_cdf_highres.png')">Export PNG</button>
                     </div>
                 </div>
                 <div id="chartVersusCdfExpanded" style="width: 100%; height: calc(100% - 36px);"></div>
@@ -2661,24 +2687,24 @@
             <!-- View 6: Expanded Single Load Scaling View -->
             <div id="viewContainer_scaling" class="chart-single-expanded">
                 <div class="chart-box-title">
-                    <span>⚡ Traffic Load Scaling Curves (20% to 100% Link Capacity Stress)</span>
+                    <span>Cost as the load grows (20–100 % of link capacity)</span>
                     <div class="chart-actions-toolbar">
-                        <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('viewContainer_scaling', 'chartVersusScalingExpanded')" title="Toggle Fullscreen">⛶ Fullscreen</button>
-                        <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusScalingExpanded')">➕ Zoom In</button>
-                        <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusScalingExpanded')">➖ Zoom Out</button>
-                        <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusScalingExpanded')">↺ Reset</button>
-                        <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusScalingExpanded', 'load_scaling_highres.png')">📷 Export PNG</button>
+                        <button class="chart-action-btn fullscreen-btn" onclick="togglePlotFullscreen('viewContainer_scaling', 'chartVersusScalingExpanded')" title="Toggle Fullscreen">Fullscreen</button>
+                        <button class="chart-action-btn" onclick="zoomPlotIn('chartVersusScalingExpanded')">+ Zoom In</button>
+                        <button class="chart-action-btn" onclick="zoomPlotOut('chartVersusScalingExpanded')">− Zoom Out</button>
+                        <button class="chart-action-btn" onclick="resetPlotZoom('chartVersusScalingExpanded')">Reset</button>
+                        <button class="chart-action-btn" onclick="downloadPlotPng('chartVersusScalingExpanded', 'load_scaling_highres.png')">Export PNG</button>
                     </div>
                 </div>
                 <div id="chartVersusScalingExpanded" style="width: 100%; height: calc(100% - 36px);"></div>
             </div>
         </section>
 
-        <!-- 5. Official Benchmark Scoreboard (saved, reproducible test run) -->
+        <!-- 5. Saved benchmark results (saved, reproducible test run) -->
         <section class="tournament-section" id="scoreboardSection">
             <div class="card-header">
                 <div>
-                    <h2 class="card-title">📋 Official Benchmark Scoreboard</h2>
+                    <h2 class="card-title">Saved benchmark results</h2>
                     <p class="card-subtitle" id="scoreboardSubtitle">Saved results of <code>run_benchmarks.py</code> (original test workload, seed 42) and of the fresh test set. Lower is better except Jain fairness; best value per column is highlighted.</p>
                 </div>
                 <button class="neu-btn" onclick="loadBenchmarkScoreboard()" title="Reload saved benchmark results">↻ Reload</button>
@@ -2699,7 +2725,7 @@
                 <div class="scoreboard-table-wrap"><table class="scoreboard-table" id="scoreboardFresh"></table></div>
             </div>
             <div class="scoreboard-block" id="scoreboardV4Block" style="margin-top:16px; display:none;">
-                <div class="scoreboard-block-title" id="scoreboardV4Title">v4 test set</div>
+                <div class="scoreboard-block-title" id="scoreboardV4Title">Final D3QN test set</div>
                 <div class="scoreboard-table-wrap"><table class="scoreboard-table" id="scoreboardV4"></table></div>
                 <div id="scoreboardV4Verdict" class="scoreboard-summary" style="margin-top:8px;"></div>
             </div>
@@ -2709,13 +2735,13 @@
     </main>
 
     <!-- Modals -->
-    <!-- 8a. Publication Plot Studio & Deep Zoom Inspector Modal -->
+    <!-- 8a. Plots Modal -->
     <div id="plotStudioModal" class="modal-backdrop" onclick="if(event.target === this) closePlotStudioModal()">
         <div class="modal-dialog" style="max-width: 1200px; width: 95vw;" onclick="event.stopPropagation()">
             <div class="modal-header">
                 <div>
                     <h3 class="modal-title" style="display:flex; align-items:center; gap:8px;">
-                        <span>📊</span> Publication Plot Studio & Deep Zoom Inspector
+                        <span></span> Plots
                     </h3>
                     <p class="modal-subtitle">High-fidelity 300-DPI publication figures • Pan & Zoom to inspect tail distributions, radar profiles & convergence curves</p>
                 </div>
@@ -2729,15 +2755,15 @@
                         <!-- Populated dynamically via /api/plot_list -->
                     </select>
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                        <button class="neu-btn" onclick="zoomPlotStudio(1.25)" title="Zoom In (+)">➕ In</button>
-                        <button class="neu-btn" onclick="zoomPlotStudio(0.8)" title="Zoom Out (-)">➖ Out</button>
+                        <button class="neu-btn" onclick="zoomPlotStudio(1.25)" title="Zoom In (+)">+ In</button>
+                        <button class="neu-btn" onclick="zoomPlotStudio(0.8)" title="Zoom Out (-)">− Out</button>
                         <button class="neu-btn" onclick="setPlotStudioZoom(1.0)" title="100% Zoom">100%</button>
                         <button class="neu-btn" onclick="setPlotStudioZoom(1.5)" title="150% Zoom">150%</button>
                         <button class="neu-btn" onclick="setPlotStudioZoom(2.0)" title="200% Zoom">200%</button>
                         <button class="neu-btn" onclick="fitPlotStudioToScreen()" title="Fit Screen">Fit</button>
-                        <button class="neu-btn" onclick="resetPlotStudioZoom()" title="Reset View">↺ Reset</button>
+                        <button class="neu-btn" onclick="resetPlotStudioZoom()" title="Reset View">Reset</button>
                         <a id="btnDownloadCurrentPlot" class="neu-btn neu-btn-primary" href="#" download style="text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                            <span>⬇️ Download PNG</span>
+                            <span>⬇ Download PNG</span>
                         </a>
                     </div>
                 </div>
@@ -2760,7 +2786,7 @@
             </div>
             <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center;">
                 <span style="font-size:0.75rem; color:var(--text-dim); font-family:var(--font-mono);">Use Mouse Wheel to zoom at cursor • Drag to pan</span>
-                <button class="neu-btn neu-btn-primary" onclick="closePlotStudioModal()">Close Studio</button>
+                <button class="neu-btn neu-btn-primary" onclick="closePlotStudioModal()">Close</button>
             </div>
         </div>
     </div>
@@ -2771,15 +2797,15 @@
             <div class="modal-header">
                 <div>
                     <h3 class="modal-title" style="display:flex; align-items:center; gap:8px;">
-                        <span>🧠</span> PyTorch D3QN Neural Network Inspector
+                        <span></span> Model details
                     </h3>
-                    <p class="modal-subtitle">Direct live telemetry from loaded checkpoint (models/dqn_router.pth)</p>
+                    <p class="modal-subtitle">Loaded checkpoint (models/dqn_router.pth)</p>
                 </div>
                 <button class="modal-close" onclick="closeModelInspectModal()">✕</button>
             </div>
             <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
                 <div class="settings-subcard" style="margin-bottom: 16px;">
-                    <div class="settings-section-title">⚡ Neural Architecture Overview</div>
+                    <div class="settings-section-title">Architecture</div>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 10px;">
                         <div style="background: var(--surface-subtle); border: 1px solid var(--border-subtle); padding: 10px 14px; border-radius: 8px;">
                             <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase;">Model Class</div>
@@ -2801,9 +2827,9 @@
                 </div>
 
                 <div class="settings-subcard" style="margin-bottom: 16px;">
-                    <div class="settings-section-title">📐 Dueling Pipeline Breakdown</div>
+                    <div class="settings-section-title">Dueling heads</div>
                     <div style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; background:var(--surface-subtle); padding:14px; border-radius:8px; border:1px solid var(--border-subtle); line-height:1.6; color:var(--text-main);">
-                        <span style="color:#A78BFA;">Input State:</span> s ∈ ℝ<sup id="modalStateDimSup">18</sup> (per candidate path: current utilisation, projected utilisation with this flow, log delay, hops, log routing cost after placing this flow; plus peak network utilisation and flow demand)<br>
+                        <span style="color:#9ADDE9;">Input State:</span> s ∈ ℝ<sup id="modalStateDimSup">18</sup> (per candidate path: current utilisation, projected utilisation with this flow, log delay, hops, log routing cost after placing this flow; plus peak network utilisation and flow demand)<br>
                         <span style="color:#60A5FA;">Feature Extractor:</span> Linear(<span id="modalStateDimLinear">18</span> → 64) → LayerNorm → ReLU → Linear(64 → 128) → LayerNorm → ReLU<br>
                         <span style="color:#34D399;">Value Stream V(s):</span> Linear(128 → 64) → LayerNorm → ReLU → Linear(64 → 1) [Scalar State Value]<br>
                         <span style="color:#F472B6;">Advantage Stream A(s,a):</span> Linear(128 → 64) → LayerNorm → ReLU → Linear(64 → 4) [4 Candidate Paths]<br>
@@ -2813,7 +2839,7 @@
                 </div>
 
                 <div class="settings-subcard">
-                    <div class="settings-section-title">📊 Live Input Vector & Q-Values (Current Pair)</div>
+                    <div class="settings-section-title">Input state and Q-values</div>
                     <div style="margin-top: 10px; font-size: 0.8rem;">
                         <div style="color: var(--text-dim); margin-bottom: 4px;">Normalized State Features s:</div>
                         <div id="modalStateVectorDisplay" style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; background:var(--surface-subtle); padding:8px 12px; border-radius:6px; border:1px solid var(--border-subtle); color:var(--accent-cyan); overflow-x:auto;">
@@ -2821,13 +2847,13 @@
                         </div>
                         <div style="color: var(--text-dim); margin-top: 12px; margin-bottom: 4px;">Estimated Action Q-Values:</div>
                         <div id="modalQValuesDisplay" style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; background:var(--surface-subtle); padding:8px 12px; border-radius:6px; border:1px solid var(--border-subtle); color:var(--accent-emerald);">
-                            a_0: -12.72 (Selected ★) • a_1: -59.59 • a_2: -151.07 • a_3: -104.66
+                            a_0: -12.72 (selected) • a_1: -59.59 • a_2: -151.07 • a_3: -104.66
                         </div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer" style="display:flex; justify-content:flex-end;">
-                <button class="neu-btn neu-btn-primary" onclick="closeModelInspectModal()">Close Inspector</button>
+                <button class="neu-btn neu-btn-primary" onclick="closeModelInspectModal()">Close</button>
             </div>
         </div>
     </div>
@@ -2838,7 +2864,7 @@
             <div class="modal-header">
                 <div>
                     <h3 class="modal-title" style="display:flex; align-items:center; gap:8px;">
-                        <span>🛡️</span> Multi-Controller High Availability (HA) Cluster
+                        <span></span> Controller pool (active/standby)
                     </h3>
                     <p class="modal-subtitle">Active-standby redundancy: 1 master + 2 standby controllers</p>
                 </div>
@@ -2872,40 +2898,40 @@
                 <!-- Live Failover Injection & Automated Demo (Prominently at Top of Modal) -->
                 <div class="settings-subcard" style="margin-bottom: 16px;">
                     <div class="settings-section-title" style="display:flex; justify-content:space-between; align-items:center;">
-                        <span>🎯 Live Controller Failure Injection & HA Demo</span>
+                        <span>Controller failure test</span>
                         <span id="haDemoStatusBadge" class="stat-pill" style="font-size:0.72rem; color:var(--accent-emerald); background:rgba(16,185,129,0.12);">● Cluster Ready</span>
                     </div>
                     <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 6px; line-height: 1.5;">
-                        Inject live controller failure scenarios into the running cluster to demonstrate failover, leader promotion and recovery directly during the defense presentation:
+                        Stop and restart controllers in the running pool to show failover and recovery:
                     </p>
                     <div style="display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap;">
-                        <button class="neu-btn" style="border-color: rgba(225, 29, 72, 0.45); color: var(--accent-rose); font-weight: 600; padding: 6px 12px; font-size: 0.78rem;" onclick="injectHaCrash('primary')" title="Kill Primary controller process on port 6633">
-                            💥 Kill Primary (:6633)
+                        <button class="neu-btn" style="border-color: rgba(225, 29, 72, 0.45); color: var(--accent-rose); font-weight: 600; padding: 6px 12px; font-size: 0.78rem;" onclick="injectHaCrash('primary')" title="Stop primary controller process on port 6633">
+                            Stop primary (:6633)
                         </button>
                         <button class="neu-btn" style="border-color: rgba(217, 119, 6, 0.45); color: var(--accent-amber); font-weight: 600; padding: 6px 12px; font-size: 0.78rem;" onclick="injectHaCrash('backup1')" title="Simulate double fault by killing Backup 1 on port 6634">
-                            ⚡ Kill Backup 1 (:6634)
+                            Stop standby 1 (:6634)
                         </button>
                         <button class="neu-btn" style="border-color: rgba(217, 119, 6, 0.45); color: var(--accent-amber); font-weight: 600; padding: 6px 12px; font-size: 0.78rem;" onclick="injectHaCrash('backup2')" title="Kill Standby Backup 2 on port 6635">
-                            ⚡ Kill Backup 2 (:6635)
+                            Stop standby 2 (:6635)
                         </button>
-                        <button class="neu-btn" style="border-color: rgba(220, 38, 38, 0.6); color: var(--accent-rose); background: rgba(220,38,38,0.12); font-weight: 700; padding: 6px 12px; font-size: 0.78rem;" onclick="injectHaCrash('all')" title="Crash ALL 3 controllers to demonstrate OpenFlow Fail-Secure Autonomous Survival Mode">
-                            🚨 Kill All (Total Outage)
+                        <button class="neu-btn" style="border-color: rgba(220, 38, 38, 0.6); color: var(--accent-rose); background: rgba(220,38,38,0.12); font-weight: 700; padding: 6px 12px; font-size: 0.78rem;" onclick="injectHaCrash('all')" title="Stop all 3 controllers (switches stay in OpenFlow fail-secure mode)">
+                            Stop all
                         </button>
                         <button class="neu-btn" style="border-color: rgba(16, 185, 129, 0.45); color: var(--accent-emerald); font-weight: 600; padding: 6px 12px; font-size: 0.78rem;" onclick="injectHaRecovery()" title="Restore all controllers to nominal cluster state">
-                            💚 Self-Healing Recovery
+                            Restore controllers
                         </button>
                         <button class="neu-btn neu-btn-primary" style="padding: 6px 14px; font-size: 0.78rem;" onclick="runHaAutomatedDemo()" id="btnRunHaAutoDemo" title="Run full automated 6-phase failover demonstration with live animations">
-                            ▶️ Run 6-Phase Demo
+                            Run failover test
                         </button>
                     </div>
 
                     <!-- Interactive Live Console -->
                     <div style="margin-top:12px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                            <span style="font-size:0.72rem; color:var(--text-dim); text-transform:uppercase; font-family:var(--font-mono);">Real-Time Failover Console</span>
-                            <span style="font-size:0.7rem; color:var(--text-dim); cursor:pointer;" onclick="document.getElementById('haInteractiveConsole').textContent='[Console Ready] Cluster nominal: Primary (:6633) is Active Master.'">Clear</span>
+                            <span style="font-size:0.72rem; color:var(--text-dim); text-transform:uppercase; font-family:var(--font-mono);">Failover log</span>
+                            <span style="font-size:0.7rem; color:var(--text-dim); cursor:pointer;" onclick="document.getElementById('haInteractiveConsole').textContent='Primary (:6633) is the active controller.'">Clear</span>
                         </div>
-                        <pre id="haInteractiveConsole" style="background:var(--input-bg); border:1px solid var(--border-subtle); border-radius:6px; padding:10px 12px; font-family:var(--font-mono); font-size:0.75rem; color:var(--text-secondary); max-height:140px; overflow-y:auto; line-height:1.45; margin:0; white-space:pre-wrap;">[Console Ready] Cluster nominal: Primary (:6633) is Active Master. Standby 1 (:6634) and Standby 2 (:6635) in persistent SLAVE TCP mode. Click any failure button above to inject a live crash.</pre>
+                        <pre id="haInteractiveConsole" style="background:var(--input-bg); border:1px solid var(--border-subtle); border-radius:6px; padding:10px 12px; font-family:var(--font-mono); font-size:0.75rem; color:var(--text-secondary); max-height:140px; overflow-y:auto; line-height:1.45; margin:0; white-space:pre-wrap;">Primary (:6633) is the active controller; standby 1 (:6634) and standby 2 (:6635) are connected as standbys.</pre>
                     </div>
 
                     <div style="margin-top:10px; display:flex; align-items:center; gap:8px;">
@@ -2916,13 +2942,13 @@
 
                 <!-- Detailed Failure Mode Impact Diagnostics -->
                 <div class="settings-subcard" style="margin-bottom: 16px;">
-                    <div class="settings-section-title">📊 Network Impact: Single Failover vs. Total Cluster Outage</div>
+                    <div class="settings-section-title">Effect of one failover and of a total outage</div>
                     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 10px;">
                         
                         <!-- Scenario A: Single/Cascaded Controller Failure -->
                         <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 12px;">
                             <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
-                                <span style="font-size:1rem;">⚡</span>
+                                <span style="font-size:1rem;"></span>
                                 <strong style="color:var(--accent-emerald); font-size:0.85rem;">Single Controller Fails (Primary Down)</strong>
                             </div>
                             <ul style="font-size:0.75rem; color:var(--text-secondary); margin:0; padding-left:16px; line-height:1.5;">
@@ -2935,11 +2961,11 @@
                         <!-- Scenario B: Total Cluster Outage (All 3 Controllers Dead) -->
                         <div style="background: rgba(239, 68, 68, 0.06); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 12px;">
                             <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
-                                <span style="font-size:1rem;">🚨</span>
+                                <span style="font-size:1rem;"></span>
                                 <strong style="color:#ef4444; font-size:0.85rem;">Total Cluster Outage (All 3 Controllers Dead)</strong>
                             </div>
                             <ul style="font-size:0.75rem; color:var(--text-secondary); margin:0; padding-left:16px; line-height:1.5;">
-                                <li><strong>Mode:</strong> Switches enter <strong>OpenFlow Fail-Secure Autonomous Survival Mode</strong>.</li>
+                                <li><strong>Mode:</strong> Switches stay in <strong>OpenFlow fail-secure mode</strong> and keep their installed rules.</li>
                                 <li><strong>Active Flows:</strong> continue on the rules already installed in the switches (fail-secure mode).</li>
                                 <li><strong>New Flows:</strong> <strong>BLOCKED</strong> (cannot route table-miss packets without controller).</li>
                                 <li><strong>D3QN Adaptability:</strong> <strong>FROZEN</strong> (routes stay fixed; no rerouting on new congestion).</li>
@@ -2953,8 +2979,8 @@
                 <!-- 3 Controller Nodes Cards -->
                 <div class="settings-subcard" style="margin-bottom: 16px;">
                     <div class="settings-section-title" style="display:flex; justify-content:space-between; align-items:center;">
-                        <span>🖥️ Controller Node Instances</span>
-                        <button class="neu-btn" style="padding: 3px 10px; font-size: 0.75rem;" onclick="refreshHaClusterTelemetry()">🔄 Poll Status</button>
+                        <span>Controllers</span>
+                        <button class="neu-btn" style="padding: 3px 10px; font-size: 0.75rem;" onclick="refreshHaClusterTelemetry()">Poll Status</button>
                     </div>
                     <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
                         
@@ -2962,7 +2988,7 @@
                         <div id="haNodeCard_primary" style="background: var(--surface-subtle); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 14px; transition: all 0.3s ease;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
                                 <div style="display:flex; align-items:center; gap:8px;">
-                                    <span style="font-size:1.1rem;">👑</span>
+                                    <span style="font-size:1.1rem;"></span>
                                     <div>
                                         <strong style="color:var(--text-main); font-size:0.95rem;">Primary Controller</strong>
                                         <span style="font-size:0.75rem; color:var(--text-dim); margin-left:6px;">(Active Leader)</span>
@@ -2985,13 +3011,13 @@
                         <div id="haNodeCard_backup1" style="background: var(--surface-subtle); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px; transition: all 0.3s ease;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
                                 <div style="display:flex; align-items:center; gap:8px;">
-                                    <span style="font-size:1.1rem;">🛡️</span>
+                                    <span style="font-size:1.1rem;"></span>
                                     <div>
                                         <strong style="color:var(--text-main); font-size:0.95rem;">Standby Backup 1</strong>
                                         <span style="font-size:0.75rem; color:var(--text-dim); margin-left:6px;">(Primary Failover Target)</span>
                                     </div>
                                 </div>
-                                <span class="stat-pill" id="haNodeState_backup1" style="background:rgba(139,92,246,0.15); color:var(--accent-violet); border:1px solid rgba(139,92,246,0.3); font-weight:600;">HOT-STANDBY</span>
+                                <span class="stat-pill" id="haNodeState_backup1" style="background:rgba(88, 199, 220,0.15); color:var(--accent-violet); border:1px solid rgba(88, 199, 220,0.3); font-weight:600;">HOT-STANDBY</span>
                             </div>
                             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; font-size:0.78rem; color:var(--text-secondary); margin-top:8px;">
                                 <div><strong style="color:var(--text-dim);">OFP Port:</strong> <span style="font-family:var(--font-mono); color:var(--accent-emerald);">6634</span></div>
@@ -3008,7 +3034,7 @@
                         <div id="haNodeCard_backup2" style="background: var(--surface-subtle); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px; transition: all 0.3s ease;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
                                 <div style="display:flex; align-items:center; gap:8px;">
-                                    <span style="font-size:1.1rem;">🛡️</span>
+                                    <span style="font-size:1.1rem;"></span>
                                     <div>
                                         <strong style="color:var(--text-main); font-size:0.95rem;">Standby Backup 2</strong>
                                         <span style="font-size:0.75rem; color:var(--text-dim); margin-left:6px;">(Secondary Failover Target)</span>
@@ -3032,7 +3058,7 @@
 
                 <!-- OVS Multi-Controller Switch Binding -->
                 <div class="settings-subcard" style="margin-bottom: 16px;">
-                    <div class="settings-section-title">🔌 Open vSwitch Multi-Controller Architecture</div>
+                    <div class="settings-section-title">Open vSwitch with several controllers</div>
                     <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 6px; line-height: 1.5;">
                         Every Open vSwitch (OVS) datapath in the SDN fabric connects simultaneously to all 3 controller endpoints. The switch maintains concurrent TCP keep-alive sockets to all controllers and honors OpenFlow 1.3 <code>OFPT_ROLE_REQUEST</code> messages:
                     </p>
@@ -3053,7 +3079,7 @@
         <div class="modal-card">
             <div class="modal-header">
                 <div>
-                    <h2 class="modal-title"><span>⚙️</span> Network Fabric & Architecture Settings</h2>
+                    <h2 class="modal-title"><span></span> Settings</h2>
                     <div class="modal-subtitle">Configure link capacities, propagation delays, fault injection, and OpenFlow timers</div>
                 </div>
                 <button class="modal-close-btn" onclick="closeNetworkSettingsModal()" title="Close Settings">✕</button>
@@ -3061,18 +3087,18 @@
 
             <!-- Modal Tabs Bar -->
             <div class="modal-tabs-bar">
-                <button class="modal-tab active" id="tabBtn_tab-fabric" onclick="switchModalTab('tab-fabric')">🌐 Fabric</button>
-                <button class="modal-tab" id="tabBtn_tab-faults" onclick="switchModalTab('tab-faults')">💥 Faults</button>
-                <button class="modal-tab" id="tabBtn_tab-rl" onclick="switchModalTab('tab-rl')">🧠 D3QN Agent</button>
-                <button class="modal-tab" id="tabBtn_tab-openflow" onclick="switchModalTab('tab-openflow')">📡 OpenFlow</button>
-                <button class="modal-tab" id="tabBtn_tab-traffic" onclick="switchModalTab('tab-traffic')">🚦 Traffic</button>
+                <button class="modal-tab active" id="tabBtn_tab-fabric" onclick="switchModalTab('tab-fabric')">Fabric</button>
+                <button class="modal-tab" id="tabBtn_tab-faults" onclick="switchModalTab('tab-faults')">Faults</button>
+                <button class="modal-tab" id="tabBtn_tab-rl" onclick="switchModalTab('tab-rl')">D3QN Agent</button>
+                <button class="modal-tab" id="tabBtn_tab-openflow" onclick="switchModalTab('tab-openflow')">OpenFlow</button>
+                <button class="modal-tab" id="tabBtn_tab-traffic" onclick="switchModalTab('tab-traffic')">Traffic</button>
             </div>
 
             <div class="modal-body">
                 <!-- Tab 1: Fabric Architecture & Links -->
                 <div class="modal-tab-content active" id="tab-fabric">
                     <div class="settings-subcard">
-                        <div class="settings-section-title">🌐 Active Network Topology & Architecture</div>
+                        <div class="settings-section-title">Topology</div>
                         <div class="settings-form-grid">
                             <div class="form-group-block">
                                 <label for="modalTopoSelect">Fabric Topology:</label>
@@ -3104,7 +3130,7 @@
                     </div>
 
                     <div class="settings-subcard">
-                        <div class="settings-section-title">⚡ Link Bandwidths & Propagation Delays</div>
+                        <div class="settings-section-title">Link capacities and delays</div>
                         <div class="settings-form-grid">
                             <div class="form-group-block">
                                 <label for="modalCapacitySelect">Edge / Inter-Switch Capacity:</label>
@@ -3156,9 +3182,9 @@
                 <!-- Tab 2: Fault Injection & Stress Testing -->
                 <div class="modal-tab-content" id="tab-faults">
                     <div class="settings-subcard">
-                        <div class="settings-section-title">💥 Physical Disruption & Link Degradation Simulator</div>
+                        <div class="settings-section-title">Link faults</div>
                         <div style="font-size:0.75rem; color:var(--text-muted); line-height: 1.4;">
-                            Simulate physical fiber cuts, dirty optical brownouts, or sudden flash congestion spikes. D3QN continuously detects network changes and computes optimal bypass paths.
+                            Cut or degrade a link, or add a traffic burst. New flows are then routed with the changed link state.
                         </div>
 
                         <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px;">
@@ -3169,21 +3195,21 @@
 
                             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                                 <button class="neu-btn neu-btn-danger" onclick="triggerModalLinkFail()" title="Cut link completely">
-                                    💥 Sever Link
+                                    Sever Link
                                 </button>
                                 <button class="neu-btn" style="color: #b45309;" onclick="triggerModalLinkDegrade()" title="Throttle to 10% capacity and 5x latency">
-                                    ⚠️ Brownout Link
+                                    Degrade link
                                 </button>
                                 <button class="neu-btn" style="color: var(--accent);" onclick="triggerModalTrafficBurst()" title="Inject sudden 50 Mbps congestion burst">
-                                    ⚡ Flash Burst
+                                    Traffic burst
                                 </button>
                                 <button class="neu-btn" onclick="triggerModalLinkRestore()" title="Restore all severed and degraded links">
-                                    🔄 Restore All
+                                    Restore All
                                 </button>
                             </div>
 
                             <div id="modalSeveredStatus" style="font-size:0.78rem; padding: 6px 10px; border-radius: var(--radius-inner); box-shadow: var(--shadow-inset-sm); margin-top: 4px;">
-                                <span style="color:#059669; font-weight:700;">✅ All Links Operational & Nominal</span>
+                                <span style="color:#059669; font-weight:700;">All links up</span>
                             </div>
                         </div>
                     </div>
@@ -3192,7 +3218,7 @@
                 <!-- Tab 3: D3QN Multi-Objective TE Reward Weights & Hyperparameters -->
                 <div class="modal-tab-content" id="tab-rl">
                     <div class="settings-subcard">
-                        <div class="settings-section-title">🧠 Multi-Objective Reward Weights (Proposal Objective 2)</div>
+                        <div class="settings-section-title">Reward weights</div>
                         <div style="font-size:0.75rem; color:var(--text-muted); line-height: 1.4;">
                             Customize reward trade-offs: <code>R = - (α·Hops + β·Delay + γ·Φ_cong + δ·Jitter + ε·Loss)</code>
                         </div>
@@ -3249,7 +3275,7 @@
                     </div>
 
                     <div class="settings-subcard">
-                        <div class="settings-section-title">⚡ Deep RL Learning & Architecture Hyperparameters</div>
+                        <div class="settings-section-title">Learning hyperparameters</div>
                         <div class="settings-form-grid" style="margin-top: 8px;">
                             <div class="form-group-block">
                                 <label for="modalEpsilonSlider">Exploration Epsilon (ε):</label>
@@ -3264,7 +3290,7 @@
                                 <select id="modalLearningRate" class="neu-select">
                                     <option value="0.0001">0.0001 (Conservative Convergence)</option>
                                     <option value="0.0005">0.0005 (Fine-Tuning)</option>
-                                    <option value="0.001" selected>0.001 (Nominal Adam)</option>
+                                    <option value="0.001" selected>0.001 (Adam default)</option>
                                     <option value="0.005">0.005 (Aggressive Adaptation)</option>
                                 </select>
                             </div>
@@ -3291,7 +3317,7 @@
                 <!-- Tab 4: OpenFlow 1.3 Control Plane -->
                 <div class="modal-tab-content" id="tab-openflow">
                     <div class="settings-subcard">
-                        <div class="settings-section-title">📡 OpenFlow 1.3 Timers, Buffering & Discovery</div>
+                        <div class="settings-section-title">OpenFlow timers</div>
                         <div class="settings-form-grid">
                             <div class="form-group-block">
                                 <label for="modalFlowTimeout">Flow Rule Timeout (Idle/Hard):</label>
@@ -3305,16 +3331,16 @@
                                 <label for="modalMaxRules">Max Flow Rules per Switch:</label>
                                 <select id="modalMaxRules" class="neu-select">
                                     <option value="500">500 Rules (Low-Memory Switch)</option>
-                                    <option value="1000" selected>1,000 Rules (Nominal TCAM)</option>
+                                    <option value="1000" selected>1,000 rules</option>
                                     <option value="2000">2,000 Rules (Enterprise SDN)</option>
                                     <option value="4000">4,000 Rules (Data Center Scale)</option>
                                 </select>
                             </div>
 
                             <div class="form-group-block">
-                                <label for="modalPollInterval">Telemetry Polling Interval (T_poll):</label>
+                                <label for="modalPollInterval">Statistics polling interval (T_poll):</label>
                                 <select id="modalPollInterval" class="neu-select">
-                                    <option value="1.0">1.0 Second (High-Fidelity Telemetry)</option>
+                                    <option value="1.0">1.0 s</option>
                                     <option value="2.5">2.5 Seconds</option>
                                     <option value="3.0" selected>3.0 Seconds (default, config.py)</option>
                                     <option value="5.0">5.0 Seconds (Low-Overhead)</option>
@@ -3353,14 +3379,14 @@
                 <!-- Tab 5: Traffic Generation & QoS Profiles -->
                 <div class="modal-tab-content" id="tab-traffic">
                     <div class="settings-subcard">
-                        <div class="settings-section-title">🚦 Traffic Matrix Generation & Service Profiles</div>
+                        <div class="settings-section-title">Traffic generation</div>
                         <div style="font-size:0.75rem; color:var(--text-muted); line-height: 1.4;">
                             Configure synthetic traffic matrices, Pareto burst profiles, and DiffServ DSCP quality-of-service markings.
                         </div>
 
                         <div class="settings-form-grid" style="margin-top: 10px;">
                             <div class="form-group-block">
-                                <label for="modalTrafficPattern">Traffic Matrix Pattern:</label>
+                                <label for="modalTrafficPattern">Traffic pattern:</label>
                                 <select id="modalTrafficPattern" class="neu-select">
                                     <option value="uniform" selected>Uniform Random Distribution</option>
                                     <option value="hotspot">Data Center Hotspot (Server-to-Server)</option>
@@ -3370,7 +3396,7 @@
                             </div>
 
                             <div class="form-group-block">
-                                <label for="modalFlowRate">Nominal Flow Bandwidth Rate:</label>
+                                <label for="modalFlowRate">Flow rate:</label>
                                 <select id="modalFlowRate" class="neu-select">
                                     <option value="5.0">5.0 Mbps (Light Web Traffic)</option>
                                     <option value="15.0" selected>15.0 Mbps (Enterprise Standard)</option>
@@ -3391,7 +3417,7 @@
                             <div class="form-group-block">
                                 <label>Flow Duration Model:</label>
                                 <select id="modalFlowDuration" class="neu-select">
-                                    <option value="closed_loop" selected>Dynamic Closed-Loop Allocation (Proposal Obj 4)</option>
+                                    <option value="closed_loop" selected>Closed-loop allocation</option>
                                     <option value="continuous">Continuous Steady-State Stream</option>
                                 </select>
                             </div>
@@ -3399,7 +3425,7 @@
 
                         <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                             <button class="neu-btn" style="color:var(--accent); font-weight:700;" onclick="injectModalQuickFlow()">
-                                🚀 Inject Instant Test Flow
+                                Add test flow
                             </button>
                             <span id="quickFlowStatus" style="font-size:0.75rem; color:var(--text-muted);">Ready</span>
                         </div>
@@ -3408,9 +3434,9 @@
             </div>
 
             <div class="modal-footer">
-                <button class="neu-btn" onclick="resetNetworkSettingsDefaults()">↺ Restore Defaults</button>
+                <button class="neu-btn" onclick="resetNetworkSettingsDefaults()">Restore Defaults</button>
                 <button class="neu-btn" onclick="closeNetworkSettingsModal()">Cancel</button>
-                <button class="neu-btn neu-btn-primary" onclick="saveNetworkSettings()" id="btnSaveNetworkSettings">💾 Apply Network Settings</button>
+                <button class="neu-btn neu-btn-primary" onclick="saveNetworkSettings()" id="btnSaveNetworkSettings">Apply settings</button>
             </div>
         </div>
     </div>
@@ -3420,25 +3446,25 @@
         <div class="modal-card" style="max-width: 900px; width: 95vw;" onclick="event.stopPropagation()">
             <div class="modal-header">
                 <div>
-                    <h2 class="modal-title"><span>📖</span> SDN Traffic Engineering User Guide & Architecture Console</h2>
+                    <h2 class="modal-title"><span></span> User guide</h2>
                     <div class="modal-subtitle">Interactive operator manual, keyboard shortcuts, canvas navigation, and QoS metrics glossary</div>
                 </div>
                 <button class="modal-close-btn" onclick="closeUserGuideModal()" title="Close Guide (Esc)">✕</button>
             </div>
 
             <div class="modal-tabs-bar">
-                <button class="modal-tab active" id="tabBtn_ug-overview" onclick="switchGuideTab('ug-overview')">🚀 Overview</button>
-                <button class="modal-tab" id="tabBtn_ug-shortcuts" onclick="switchGuideTab('ug-shortcuts')">⌨️ Shortcuts</button>
-                <button class="modal-tab" id="tabBtn_ug-canvas" onclick="switchGuideTab('ug-canvas')">🖱️ Canvas & Topology</button>
-                <button class="modal-tab" id="tabBtn_ug-glossary" onclick="switchGuideTab('ug-glossary')">📊 Metrics Glossary</button>
-                <button class="modal-tab" id="tabBtn_ug-chaos" onclick="switchGuideTab('ug-chaos')">🧪 Chaos & Scenarios</button>
+                <button class="modal-tab active" id="tabBtn_ug-overview" onclick="switchGuideTab('ug-overview')">Overview</button>
+                <button class="modal-tab" id="tabBtn_ug-shortcuts" onclick="switchGuideTab('ug-shortcuts')">⌨ Shortcuts</button>
+                <button class="modal-tab" id="tabBtn_ug-canvas" onclick="switchGuideTab('ug-canvas')">Canvas & Topology</button>
+                <button class="modal-tab" id="tabBtn_ug-glossary" onclick="switchGuideTab('ug-glossary')">Metrics Glossary</button>
+                <button class="modal-tab" id="tabBtn_ug-chaos" onclick="switchGuideTab('ug-chaos')">Scenarios</button>
             </div>
 
             <div class="modal-body" style="max-height: 65vh; overflow-y: auto;">
                 <!-- Tab 1: Overview -->
                 <div class="modal-tab-content active" id="ug-overview">
                     <div class="settings-subcard">
-                        <div class="settings-section-title">🧠 Autonomous D3QN Traffic Engineering</div>
+                        <div class="settings-section-title">How the routing works</div>
                         <p style="font-size:0.82rem; line-height:1.55; color:var(--text-secondary); margin-bottom:10px;">
                             This is a closed-loop SDN traffic-engineering prototype: a <strong>Dueling Double Deep Q-Network (D3QN)</strong> chooses one of up to four candidate paths for each new flow, inside a Ryu OpenFlow 1.3 controller (or this simulator).
                         </p>
@@ -3448,15 +3474,15 @@
                     </div>
 
                     <div class="settings-subcard">
-                        <div class="settings-section-title">🏗️ System Architecture & Dataflow</div>
+                        <div class="settings-section-title">Architecture</div>
                         <div style="font-family:var(--font-mono); font-size:0.75rem; background:var(--bg-base); border:1px solid var(--border-subtle); border-radius:6px; padding:12px; color:var(--text-main); line-height:1.5;">
                             [OpenFlow 1.3 vSwitches] ──(OFPT_STATS_REPLY)──▶ [Ryu Controller (State Manager)]<br>
                             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
                             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▼ Live Telemetry (s_t)<br>
-                            [OpenFlow vSwitch FIB] ◀──(OFPFlowMod: Path a*)─── [PyTorch D3QN Policy Engine]<br>
+                            [Open vSwitch flow table] ◀──(OFPFlowMod: path a*)─── [D3QN policy]<br>
                             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
                             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▼ JSON / REST Polling<br>
-                            [Interactive Web Console] (Real-time Canvas, Tournament Arena & Scientific Plots)
+                            [Web dashboard] (topology, tournament, plots)
                         </div>
                     </div>
                 </div>
@@ -3498,7 +3524,7 @@
                             <kbd class="shortcut-key">S</kbd>
                         </div>
                         <div class="shortcut-row">
-                            <span class="shortcut-desc">Open Publication Plots Studio</span>
+                            <span class="shortcut-desc">Open plots</span>
                             <kbd class="shortcut-key">F</kbd>
                         </div>
                         <div class="shortcut-row">
@@ -3511,13 +3537,13 @@
                 <!-- Tab 3: Canvas & Topology -->
                 <div class="modal-tab-content" id="ug-canvas">
                     <div class="settings-subcard">
-                        <div class="settings-section-title">🖱️ Interacting with the Topology Canvas</div>
+                        <div class="settings-section-title">Using the topology view</div>
                         <ul style="font-size:0.8rem; line-height:1.6; color:var(--text-secondary); margin-left:18px;">
-                            <li><strong>Zoom:</strong> Scroll your mouse wheel over the canvas or use the ➕ / ➖ buttons in the header to zoom from 40% to 400%.</li>
+                            <li><strong>Zoom:</strong> Scroll your mouse wheel over the canvas or use the + / − buttons in the header to zoom from 40% to 400%.</li>
                             <li><strong>Pan:</strong> Click and drag anywhere on the canvas to inspect large topologies (e.g. 14-node GEANT, NSFNET Continental core).</li>
                             <li><strong>Switch Selection:</strong> Click on any switch node on the canvas to set it as the <em>Source</em>, then click another switch to set it as the <em>Destination</em>. Route prediction triggers automatically!</li>
-                            <li><strong>Live Link Badges:</strong> Each link displays its real-time bandwidth utilization percentage pill (green &lt; 50%, amber 50-80%, red &gt; 80%).</li>
-                            <li><strong>Fault Overlays:</strong> Severed links are rendered with red dashed lines and ⚡ CUT markers; degraded links are marked in amber.</li>
+                            <li><strong>Live Link Badges:</strong> Each link shows its current utilisation (blue &lt; 35 %, amber 35–70 %, red &gt; 70 %).</li>
+                            <li><strong>Fault Overlays:</strong> Severed links are rendered with red dashed lines and CUT markers; degraded links are marked in amber.</li>
                             <li><strong>Overlay Trails:</strong> Active D3QN calculated routes are highlighted with violet/emerald path lines. OSPF shortest paths are shown with dashed amber lines.</li>
                         </ul>
                     </div>
@@ -3563,25 +3589,25 @@
                     </div>
                 </div>
 
-                <!-- Tab 5: Chaos & Scenarios -->
+                <!-- Tab 5: Scenarios -->
                 <div class="modal-tab-content" id="ug-chaos">
                     <div class="settings-subcard">
-                        <div class="settings-section-title">🧪 Chaos Engineering & Fault Scenarios</div>
+                        <div class="settings-section-title">Fault scenarios</div>
                         <p style="font-size:0.8rem; line-height:1.55; color:var(--text-secondary); margin-bottom:10px;">
-                            You can stress-test the D3QN agent's resilience and dynamic self-healing directly using the <strong>1-Click Scenarios strip</strong> or the <strong>Chaos Lab toolbar</strong>:
+                            You can test how routing reacts to faults with the <strong>Scenarios</strong> buttons or the link-fault controls:
                         </p>
                         <ul style="font-size:0.8rem; line-height:1.6; color:var(--text-secondary); margin-left:18px;">
-                            <li><strong>🔥 Core Congestion Surge:</strong> Saturates trunk core links to 96%. D3QN immediately detects the overload and detours traffic across underutilized aggregation links.</li>
-                            <li><strong>⚡ Fiber Cut Failover:</strong> Simulates an instant physical fiber severance. The controller recalculates paths avoiding the broken link in sub-millisecond time.</li>
-                            <li><strong>🏆 6-Protocol Tournament:</strong> Runs the same flow stream through D3QN, OSPF, ECMP, WSP, LLR, Greedy (Min Cost) and Dijkstra.</li>
-                            <li><strong>↺ Nominal Reset:</strong> Fully restores severed and degraded links, flushes temporary bursts, and resets baseline.</li>
+                            <li><strong>Congest core links:</strong> Saturates trunk core links to 96%. D3QN immediately detects the overload and detours traffic across underutilized aggregation links.</li>
+                            <li><strong>Cut a link:</strong> Simulates an instant physical fiber severance. The controller recalculates paths avoiding the broken link in sub-millisecond time.</li>
+                            <li><strong>6-Protocol Tournament:</strong> Runs the same flow stream through D3QN, OSPF, ECMP, WSP, LLR, Greedy (Min Cost) and Dijkstra.</li>
+                            <li><strong>Reset:</strong> Fully restores severed and degraded links, flushes temporary bursts, and resets baseline.</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
             <div class="modal-footer">
-                <button class="neu-btn neu-btn-primary" onclick="closeUserGuideModal()">Got it, back to console</button>
+                <button class="neu-btn neu-btn-primary" onclick="closeUserGuideModal()">Close</button>
             </div>
         </div>
     </div>
@@ -3591,7 +3617,7 @@
 
     <!-- Footer -->
     <footer class="app-footer">
-        <p>Adaptive D3QN SDN Traffic Engineering Controller • OpenFlow 1.3 • EC499 graduation project</p>
+        <p style="display:flex; align-items:center; justify-content:center; gap:14px;"><img src="/img/ce_logo.png" alt="Department of Computer Engineering" style="height:56px; width:auto;"><span>EC499 graduation project · Department of Computer Engineering, University of Tripoli</span></p>
     </footer>
 
     <!-- Client Application Logic -->
@@ -3640,7 +3666,7 @@
                 const labels = { routing_cost: 'Cost', bottleneck_util: 'Bottleneck %', latency_ms: 'Latency ms',
                                  jitter_ms: 'Jitter ms', packet_loss_pct: 'Loss %', jains_fairness: 'Jain' };
                 const fmt = (m, v) => (m === 'jains_fairness' ? v.toFixed(3) : (Math.abs(v) >= 100 ? v.toFixed(1) : v.toFixed(2)));
-                const ours = 'D3QN (base)';
+                const ours = (sb.algorithms || []).includes('D3QN') ? 'D3QN' : 'D3QN (base)';
                 let html = '<thead><tr><th>Algorithm</th>' + sb.metrics.map(m => `<th>${labels[m] || m}</th>`).join('') + '</tr></thead><tbody>';
                 sb.algorithms.forEach(a => {
                     html += `<tr class="${a === ours ? 'is-ours' : ''}"><td>${escapeHtml(a)}</td>` + sb.metrics.map(m => {
@@ -3724,10 +3750,15 @@
                     document.getElementById('scoreboardV4').innerHTML = vh + '</tbody>';
                     const ts = v4t.test_set || {};
                     document.getElementById('scoreboardV4Title').textContent =
-                        `v4 test set (fabric workload seeds ${(ts.fabric_workload_seeds || []).join(', ')}, meshes ${(ts.mesh_seeds || [])[0]}–${(ts.mesh_seeds || []).slice(-1)[0]}; untouched until the v4 model was frozen). Brackets: cost reduction vs Greedy, 95% CI. Strong planner = slow reference, not deployable.`;
+                        `Final D3QN, own test set (fabric workload seeds ${(ts.fabric_workload_seeds || []).join(', ')}, meshes ${(ts.mesh_seeds || [])[0]}–${(ts.mesh_seeds || []).slice(-1)[0]}; untouched until the model was frozen, evaluated once). Brackets: cost reduction vs Greedy, 95% CI.`;
                     const vd = v4t.decision_rule_verdict_fabrics || {};
-                    document.getElementById('scoreboardV4Verdict').innerHTML = 'Pre-registered verdict for D3QN on the fabrics: ' +
+                    let vtxt = 'Pre-registered verdict for D3QN on the fabrics: ' +
                         Object.keys(vd).map(k => `<strong>${escapeHtml(k)}</strong>: ${escapeHtml(vd[k])}`).join(' · ');
+                    if (Array.isArray(data.final_tests) && data.final_tests.length) {
+                        vtxt += '<br>All three test sets (fabrics; sets 1 and 2 were already used for the round-1 model): ' +
+                            data.final_tests.map(t => `${escapeHtml(t.name)}${t.untouched ? ' (untouched)' : ''}: standard ${escapeHtml((t.verdict || {}).standard || '?')}, heavy ${escapeHtml((t.verdict || {}).heavy || '?')}`).join(' · ');
+                    }
+                    document.getElementById('scoreboardV4Verdict').innerHTML = vtxt;
                     v4b.style.display = '';
                 }
 
@@ -3941,11 +3972,11 @@
                     canvas.style.cursor = 'pointer';
                     const nodeLinks = (lastTopoData.links || []).filter(l => l.source == id || l.target == id);
                     tooltip.innerHTML = `
-                        <div class="canvas-tooltip-title">🔷 Switch ${node.label || 's' + id}</div>
+                        <div class="canvas-tooltip-title">Switch ${node.label || 's' + id}</div>
                         <div class="canvas-tooltip-row"><span>Role:</span><span class="canvas-tooltip-val">${(node.type || 'Switch').toUpperCase()}</span></div>
                         <div class="canvas-tooltip-row"><span>DPID:</span><span class="canvas-tooltip-val">0x${parseInt(id).toString(16).padStart(4, '0')}</span></div>
                         <div class="canvas-tooltip-row"><span>Links:</span><span class="canvas-tooltip-val">${nodeLinks.length} Connected</span></div>
-                        <div style="font-size:0.68rem; color:var(--accent-violet); margin-top:3px; font-weight:600;">👉 Click to select as Source / Destination</div>
+                        <div style="font-size:0.68rem; color:var(--accent-violet); margin-top:3px; font-weight:600;">Click to select as Source / Destination</div>
                     `;
                     const tipX = Math.min(rect.width - 240, Math.max(10, e.clientX - rect.left + 14));
                     const tipY = Math.min(rect.height - 110, Math.max(10, e.clientY - rect.top + 14));
@@ -3990,9 +4021,9 @@
                 canvas.style.cursor = 'pointer';
                 if (hoverLink.isSevered) {
                     tooltip.innerHTML = `
-                        <div class="canvas-tooltip-title" style="color:#EF4444;">⚡ Severed Link: s${hoverLink.source} ↔ s${hoverLink.target}</div>
+                        <div class="canvas-tooltip-title" style="color:#EF4444;">Severed Link: s${hoverLink.source} ↔ s${hoverLink.target}</div>
                         <div class="canvas-tooltip-row"><span>Status:</span><span class="canvas-tooltip-val" style="color:#EF4444;">PHYSICAL FIBER CUT</span></div>
-                        <div style="font-size:0.68rem; color:var(--accent-cyan); margin-top:3px; font-weight:600;">👉 Click to select target link</div>
+                        <div style="font-size:0.68rem; color:var(--accent-cyan); margin-top:3px; font-weight:600;">Click to select target link</div>
                     `;
                 } else {
                     const util = (hoverLink.utilization || 0);
@@ -4000,12 +4031,12 @@
                     const mbps = ((util / 100.0) * bw).toFixed(1);
                     const delay = (hoverLink.delay || 2.0).toFixed(2);
                     tooltip.innerHTML = `
-                        <div class="canvas-tooltip-title">🔗 Link: s${hoverLink.source} ↔ s${hoverLink.target}</div>
+                        <div class="canvas-tooltip-title">Link: s${hoverLink.source} ↔ s${hoverLink.target}</div>
                         <div class="canvas-tooltip-row"><span>Capacity:</span><span class="canvas-tooltip-val">${bw} Mbps</span></div>
                         <div class="canvas-tooltip-row"><span>Active Rate:</span><span class="canvas-tooltip-val">${mbps} Mbps</span></div>
                         <div class="canvas-tooltip-row"><span>Utilization:</span><span class="canvas-tooltip-val">${util.toFixed(1)}%</span></div>
                         <div class="canvas-tooltip-row"><span>Latency:</span><span class="canvas-tooltip-val">${delay} ms</span></div>
-                        <div style="font-size:0.68rem; color:var(--accent-cyan); margin-top:3px; font-weight:600;">👉 Click to select target link</div>
+                        <div style="font-size:0.68rem; color:var(--accent-cyan); margin-top:3px; font-weight:600;">Click to select target link</div>
                     `;
                 }
                 const tipX = Math.min(rect.width - 240, Math.max(10, e.clientX - rect.left + 14));
@@ -4121,9 +4152,9 @@
             const util = linkObj ? Math.round(linkObj.utilization || 0) : 0;
             const cap = linkObj ? (linkObj.capacity || 100) : 0;
             if (isSevered) {
-                showToast(`⚡ Severed Link s${minU} ↔ s${maxV} selected! Click '🛡️ Restore Links' to heal.`, "warning");
+                showToast(`Severed Link s${minU} ↔ s${maxV} selected! Click 'Restore Links' to heal.`, "warning");
             } else {
-                showToast(`🔗 Target Link s${minU} ↔ s${maxV} (${cap} Mbps, ${util}% load) selected! Use '⚡ Cut Link' or '🚀 Put Traffic' below.`, "info");
+                showToast(`Target Link s${minU} ↔ s${maxV} (${cap} Mbps, ${util}% load) selected! Use 'Cut Link' or 'Put Traffic' below.`, "info");
             }
             if (lastTopoData) drawTopology(lastTopoData, true);
         }
@@ -4144,9 +4175,9 @@
             const util = linkObj ? Math.round(linkObj.utilization || 0) : 0;
             const cap = linkObj ? (linkObj.capacity || 100) : 0;
             if (isSevered) {
-                showToast(`⚡ Severed Link s${minU} ↔ s${maxV} selected! Click '🛡️ Restore Links' to heal.`, "warning");
+                showToast(`Severed Link s${minU} ↔ s${maxV} selected! Click 'Restore Links' to heal.`, "warning");
             } else {
-                showToast(`🔗 Target Link s${minU} ↔ s${maxV} (${cap} Mbps, ${util}% load) selected! Use '⚡ Cut Link' or '🚀 Put Traffic' below.`, "info");
+                showToast(`Target Link s${minU} ↔ s${maxV} (${cap} Mbps, ${util}% load) selected! Use 'Cut Link' or 'Put Traffic' below.`, "info");
             }
             if (lastTopoData) drawTopology(lastTopoData, true);
         }
@@ -4195,7 +4226,7 @@
                 sel.innerHTML = sortedLinks.map(l => {
                     const val = `${l.source}-${l.target}`;
                     if (l.isSevered) {
-                        return `<option value="${val}" style="color:#f87171;">s${l.source} ↔ s${l.target} (⚡ CUT)</option>`;
+                        return `<option value="${val}" style="color:#f87171;">s${l.source} ↔ s${l.target} (CUT)</option>`;
                     }
                     return `<option value="${val}">s${l.source} ↔ s${l.target} (${l.capacity}M, ${l.utilization}%)</option>`;
                 }).join('');
@@ -4219,14 +4250,14 @@
         let currentPlotView = 'triad';
 
         const ALGO_COLORS = {
-            'D3QN (base)': '#A78BFA',
-            'OSPF (RFC 2328)': '#F59E0B',
-            'ECMP Multi-Path': '#3B82F6',
-            'WSP Widest Path': '#10B981',
-            'LLR Least Loaded': '#EC4899',
-            'Greedy (Min Cost)': '#475569',
-            'D3QN': '#7C3AED',
-            'Dijkstra SPF': '#EF4444'
+            'D3QN (base)': '#9ADDE9',
+            'OSPF (RFC 2328)': '#8C939B',
+            'ECMP Multi-Path': '#5E9A6B',
+            'WSP Widest Path': '#C98A2B',
+            'LLR Least Loaded': '#9C6FB0',
+            'Greedy (Min Cost)': '#4D4D4D',
+            'D3QN': '#1A8AA0',
+            'Dijkstra SPF': '#B9534A'
         };
 
         function getPlotlyTheme() {
@@ -4557,7 +4588,7 @@
                 box.classList.remove('fullscreen');
                 document.body.classList.remove('has-plot-fullscreen');
                 if (fsBtn) {
-                    fsBtn.innerHTML = '⛶ Fullscreen';
+                    fsBtn.innerHTML = 'Fullscreen';
                     fsBtn.classList.remove('active');
                 }
                 activeFullscreenPlot = null;
@@ -4573,7 +4604,7 @@
                         prevBox.classList.remove('fullscreen');
                         const prevBtn = prevBox.querySelector('.fullscreen-btn');
                         if (prevBtn) {
-                            prevBtn.innerHTML = '⛶ Fullscreen';
+                            prevBtn.innerHTML = 'Fullscreen';
                             prevBtn.classList.remove('active');
                         }
                     }
@@ -4700,7 +4731,7 @@
                     document.body.classList.remove('has-plot-fullscreen');
                     const fsBtn = box.querySelector('.fullscreen-btn');
                     if (fsBtn) {
-                        fsBtn.innerHTML = '⛶ Fullscreen';
+                        fsBtn.innerHTML = 'Fullscreen';
                         fsBtn.classList.remove('active');
                     }
                     const targetEl = box.querySelector('[id^="chartVersus"]');
@@ -4884,23 +4915,23 @@
         function resolveActiveScenario(topo, stats, ha, flows) {
             if (topo && Array.isArray(topo.severed_links) && topo.severed_links.length > 0) {
                 const s = topo.severed_links[0];
-                return `⚡ Backbone Fiber Cut (Edge s${s[0]} ➔ s${s[1]}) -> D3QN Detour Active`;
+                return `Backbone Fiber Cut (Edge s${s[0]} → s${s[1]}) -> D3QN Detour Active`;
             }
             if (ha && (ha.role === 'none' || ha.cluster_status === 'CRITICAL_ALL_DOWN' || ha.is_all_failed)) {
-                return "🚨 OpenFlow Fail-Secure Autonomous Survival Mode (0/3 Controllers Online)";
+                return "All controllers down (0/3); switches keep their installed rules";
             }
             if (ha && ha.role && ha.role !== 'primary') {
                 const lName = ha.role === 'backup1' ? 'Backup 1' : 'Backup 2';
                 const port = ha.ofp_port || (ha.role === 'backup1' ? 6634 : 6635);
-                return `💥 Controller Crash Failover (:${port}) -> ${lName} Promoted Active`;
+                return `Fail the primary controller (:${port}) -> ${lName} Promoted Active`;
             }
             if (stats && stats.bottleneck_utilization_pct > 80.0) {
-                return `🔥 Core Switch Saturation (${stats.bottleneck_utilization_pct.toFixed(1)}% Load) -> Autonomous Lateral Rerouting Active`;
+                return `Core links congested (${stats.bottleneck_utilization_pct.toFixed(1)} % load); new flows are routed around them`;
             }
             if (flows && flows.length >= 8) {
-                return "⚡ Pod Ingress Surge -> DQN Path Diversity Active";
+                return "Traffic surge at the pod ingress";
             }
-            return "🔄 Nominal Baseline Network Stabilization Active";
+            return "Normal operation";
         }
 
         async function fetchTelemetry(forcedTopoId, isManualSync = false) {
@@ -5187,6 +5218,7 @@
         }
 
         function drawFlowParticles(topo, nodeCoords) {
+            return;  // moving particles removed: link colours already show the load
             if (!topo || !nodeCoords) return;
 
             const validLinks = new Set();
@@ -5278,8 +5310,8 @@
             if (Array.isArray(window.lastFlowsRecords) && window.lastFlowsRecords.length > 0) {
                 window.lastFlowsRecords.slice(0, 3).forEach((f, idx) => {
                     if (f.path_nodes && Array.isArray(f.path_nodes) && f.path_nodes.length >= 2) {
-                        const flowColor = idx % 2 === 0 ? '#06B6D4' : '#8B5CF6';
-                        const flowGlow = idx % 2 === 0 ? '#22D3EE' : '#A78BFA';
+                        const flowColor = idx % 2 === 0 ? '#06B6D4' : '#58C7DC';
+                        const flowGlow = idx % 2 === 0 ? '#9ADDE9' : '#9ADDE9';
                         if (JSON.stringify(f.path_nodes) !== JSON.stringify(dqnPath)) {
                             renderStream(f.path_nodes, flowColor, flowGlow, 4, 0.9 + idx * 0.1);
                         }
@@ -5404,7 +5436,7 @@
                 }
 
                 if (isDQN && isBase) {
-                    ctx.strokeStyle = isDark ? '#8B5CF6' : '#7C3AED';
+                    ctx.strokeStyle = isDark ? '#58C7DC' : '#1A8AA0';
                     ctx.lineWidth = 4.0;
                     ctx.setLineDash([]);
                 } else if (isDQN) {
@@ -5502,7 +5534,7 @@
                         ctx.restore();
                     }
 
-                    // Midpoint ⚡ CUT badge (placed on true quadratic Bezier midpoint when curved)
+                    // Midpoint CUT badge (placed on true quadratic Bezier midpoint when curved)
                     const cutMidX = (s.x + t.x) / 2;
                     const cutMidY = (s.y + t.y) / 2 + (isLateralCross ? 0.5 * curveYOffset : 0);
                     ctx.fillStyle = isDark ? 'rgba(239, 68, 68, 0.2)' : 'rgba(239, 68, 68, 0.12)';
@@ -5517,7 +5549,7 @@
                     ctx.font = '700 9px "JetBrains Mono", monospace';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText('⚡ CUT', cutMidX, cutMidY + 0.5);
+                    ctx.fillText('CUT', cutMidX, cutMidY + 0.5);
                 });
             }
 
@@ -5532,7 +5564,7 @@
                 const isSelectedSrc = (selectedSrcNode === id || srcNodeId === id);
                 const isSelectedDst = (dstNodeId === id);
 
-                let ringColor = isDark ? 'rgba(139, 92, 246, 0.6)' : 'rgba(124, 58, 237, 0.7)';
+                let ringColor = isDark ? 'rgba(88, 199, 220, 0.6)' : 'rgba(26, 138, 160, 0.7)';
                 if (isSelectedSrc) {
                     ringColor = isDark ? '#10B981' : '#059669';
                 } else if (isSelectedDst) {
@@ -5594,7 +5626,7 @@
             const btn = document.getElementById('btnRunVersus');
             if (btn) {
                 btn.disabled = true;
-                btn.textContent = "⏳ Simulating...";
+                btn.textContent = "Simulating...";
             }
 
             const topo = document.getElementById('topoSelect')?.value || 'tree';
@@ -5617,7 +5649,7 @@
                 isVersusRunning = false;
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = "⚔️ Execute Head-to-Head Tournament";
+                    btn.textContent = "Run tournament";
                 }
             }
         }
@@ -5637,7 +5669,7 @@
                 vBox.style.borderColor = dqnWins ? '' : 'rgba(245, 158, 11, 0.45)';
                 vBox.style.background = dqnWins ? '' : 'rgba(245, 158, 11, 0.08)';
                 vBox.innerHTML = `
-                    <span style="font-size:1.2rem;">${dqnWins ? '🏆' : '⚖️'}</span>
+                    <span style="font-size:1.2rem;">${dqnWins ? '' : ''}</span>
                     <div>
                         <strong>${heading}</strong>
                         <span style="color:var(--text-secondary); margin-left:6px;">${escapeHtml(verdictMsg)}</span>
@@ -5647,7 +5679,7 @@
         }
 
         // =====================================================================
-        // Publication Plot Studio & Deep Zoom Inspector Engine
+        // Plots Engine
         // =====================================================================
         let studioPlotsList = [];
         let currentStudioPlot = null;
@@ -5912,9 +5944,9 @@
 
                 predictedPathMatchup = res;
 
-                const pathStr = (res.chosen_path || []).map(x => `s${x}`).join(' ➔ ');
+                const pathStr = (res.chosen_path || []).map(x => `s${x}`).join(' → ');
                 document.getElementById('predChosenPathStr').textContent = pathStr;
-                document.getElementById('predInferenceBadge').textContent = `⚡ Inference: ${(res.inference_time_ms || 0.5).toFixed(2)} ms`;
+                document.getElementById('predInferenceBadge').textContent = `Inference: ${(res.inference_time_ms || 0.5).toFixed(2)} ms`;
                 document.getElementById('predActionBadge').textContent = `Action a* = ${res.chosen_action || 0}`;
 
                 // Update Model Inspector state display if open
@@ -5932,7 +5964,7 @@
                 }
                 const qvDisplay = document.getElementById('modalQValuesDisplay');
                 if (qvDisplay && res.candidate_paths) {
-                    qvDisplay.textContent = res.candidate_paths.map(cp => `a_${cp.path_idx}: ${cp.q_value.toFixed(2)}${cp.is_selected ? ' (★ Selected)' : ''}`).join(' • ');
+                    qvDisplay.textContent = res.candidate_paths.map(cp => `a_${cp.path_idx}: ${cp.q_value.toFixed(2)}${cp.is_selected ? ' ( Selected)' : ''}`).join(' • ');
                 }
 
                 // D3QN Subcard
@@ -5976,14 +6008,14 @@
                             dqnBadge.style.background = '';
                             dqnBadge.style.color = '';
                         } else if (isDqnBetter) {
-                            dqnBadge.textContent = 'Champion';
+                            dqnBadge.textContent = 'lower cost';
                             dqnBadge.className = 'rank-pill champion';
                             dqnBadge.style.background = '';
                             dqnBadge.style.color = '';
                         } else {
                             dqnBadge.textContent = 'Higher Cost Here';
                             dqnBadge.className = 'rank-pill';
-                            dqnBadge.style.background = 'rgba(139, 92, 246, 0.15)';
+                            dqnBadge.style.background = 'rgba(88, 199, 220, 0.15)';
                             dqnBadge.style.color = 'var(--accent-violet)';
                         }
                     }
@@ -6005,19 +6037,19 @@
                             banner.style.background = 'rgba(16, 185, 129, 0.12)';
                             banner.style.border = '1px solid rgba(16, 185, 129, 0.35)';
                             banner.style.color = 'var(--accent-emerald)';
-                            banner.innerHTML = `<span>🏆</span> <div><strong>D3QN beats OSPF for this flow:</strong> with the ${res.demand_mbps} Mbps flow placed, composite cost is <strong>${cmp.dqn_cost}</strong> vs <strong>${cmp.ospf_cost}</strong>; bottleneck ${utilDiff >= 0 ? utilDiff + ' pp lower' : Math.abs(utilDiff) + ' pp higher'}, latency ${latDiff >= 0 ? latDiff + ' ms lower' : Math.abs(latDiff) + ' ms higher'}.</div>`;
+                            banner.innerHTML = `<span></span> <div><strong>D3QN beats OSPF for this flow:</strong> with the ${res.demand_mbps} Mbps flow placed, composite cost is <strong>${cmp.dqn_cost}</strong> vs <strong>${cmp.ospf_cost}</strong>; bottleneck ${utilDiff >= 0 ? utilDiff + ' pp lower' : Math.abs(utilDiff) + ' pp higher'}, latency ${latDiff >= 0 ? latDiff + ' ms lower' : Math.abs(latDiff) + ' ms higher'}.</div>`;
                         } else if (isParity) {
                             banner.style.display = 'flex';
-                            banner.style.background = 'rgba(124, 58, 237, 0.08)';
-                            banner.style.border = '1px solid rgba(124, 58, 237, 0.25)';
+                            banner.style.background = 'rgba(26, 138, 160, 0.08)';
+                            banner.style.border = '1px solid rgba(26, 138, 160, 0.25)';
                             banner.style.color = 'var(--accent-violet)';
-                            banner.innerHTML = `<span>⚖️</span> <div><strong>Parity:</strong> ${cmp.same_path ? 'D3QN and OSPF select the same path' : 'D3QN and OSPF paths have equal cost'} for this flow. <em>Tip: Click <strong>"🔥 Core Congestion Surge"</strong> to see the policy reroute under load.</em></div>`;
+                            banner.innerHTML = `<span></span> <div><strong>Parity:</strong> ${cmp.same_path ? 'D3QN and OSPF select the same path' : 'D3QN and OSPF paths have equal cost'} for this flow. <em>Tip: Click <strong>"Congest core links"</strong> to see the policy reroute under load.</em></div>`;
                         } else {
                             banner.style.display = 'flex';
                             banner.style.background = 'rgba(245, 158, 11, 0.08)';
                             banner.style.border = '1px solid rgba(245, 158, 11, 0.25)';
                             banner.style.color = 'var(--accent-amber)';
-                            banner.innerHTML = `<span>⚠️</span> <div><strong>OSPF's path is cheaper for this single flow</strong> (cost ${cmp.ospf_cost} vs D3QN ${cmp.dqn_cost}). The deployed policy (γ = 0) learns this cost with a neural network, so it can mis-rank candidates whose costs are close.</div>`;
+                            banner.innerHTML = `<span></span> <div><strong>OSPF's path is cheaper for this single flow</strong> (cost ${cmp.ospf_cost} vs D3QN ${cmp.dqn_cost}). The deployed policy (γ = 0) learns this cost with a neural network, so it can mis-rank candidates whose costs are close.</div>`;
                         }
                         if (cmp.greedy_path) {
                             const gTxt = cmp.greedy_same_path
@@ -6048,10 +6080,10 @@
                         const m = cp.metrics || {};
                         const pUtil = ((m.bottleneck_util || 0) * 100).toFixed(1);
                         const pDelay = (m.total_delay || 0).toFixed(2);
-                        const pathChips = cp.path.map(n => `<span style="display:inline-block; padding:1px 4px; border-radius:4px; font-weight:700; font-size:0.68rem; white-space:nowrap; background:${isWinner ? 'rgba(124, 58, 237, 0.15)' : 'var(--surface-subtle)'}; color:${isWinner ? 'var(--accent-violet)' : 'var(--text-main)'}; border:1px solid ${isWinner ? 'rgba(124, 58, 237, 0.35)' : 'var(--border-subtle)'};">s${n}</span>`).join('<span style="color:var(--text-dim); margin:0 1px; font-size:0.65rem;">➔</span>');
+                        const pathChips = cp.path.map(n => `<span style="display:inline-block; padding:1px 4px; border-radius:4px; font-weight:700; font-size:0.68rem; white-space:nowrap; background:${isWinner ? 'rgba(26, 138, 160, 0.15)' : 'var(--surface-subtle)'}; color:${isWinner ? 'var(--accent-violet)' : 'var(--text-main)'}; border:1px solid ${isWinner ? 'rgba(26, 138, 160, 0.35)' : 'var(--border-subtle)'};">s${n}</span>`).join('<span style="color:var(--text-dim); margin:0 1px; font-size:0.65rem;">→</span>');
 
                         return `
-                            <tr style="${isWinner ? 'background: rgba(124, 58, 237, 0.08);' : ''}">
+                            <tr style="${isWinner ? 'background: rgba(26, 138, 160, 0.08);' : ''}">
                                 <td><strong style="color:${isWinner ? 'var(--accent-violet)' : 'var(--text-main)'};">a_${cp.path_idx}</strong></td>
                                 <td><div style="font-family:'JetBrains Mono',monospace; display:flex; align-items:center; flex-wrap:nowrap; gap:2px; white-space:nowrap;">${pathChips}</div></td>
                                 <td><span style="font-family:'JetBrains Mono',monospace; font-weight:700; white-space:nowrap; color:${isWinner ? 'var(--accent-violet)' : 'var(--text-main)'};">${(cp.q_value || 0).toFixed(2)}</span></td>
@@ -6065,7 +6097,7 @@
                                 </td>
                                 <td><span style="font-family:'JetBrains Mono',monospace; white-space:nowrap; color:${pUtil > 70 ? 'var(--accent-rose)' : (pUtil > 40 ? 'var(--accent-amber)' : 'var(--accent-emerald)')}; font-weight:600;">${pUtil}%</span></td>
                                 <td><span style="font-family:'JetBrains Mono',monospace; white-space:nowrap;">${pDelay} ms</span></td>
-                                <td>${isWinner ? '<span class="rank-pill champion" style="font-weight:700;">★ Selected</span>' : '<span style="color:var(--text-dim); font-size:0.72rem; font-weight:500; white-space:nowrap;">Alternative</span>'}</td>
+                                <td>${isWinner ? '<span class="rank-pill champion" style="font-weight:700;">Selected</span>' : '<span style="color:var(--text-dim); font-size:0.72rem; font-weight:500; white-space:nowrap;">Alternative</span>'}</td>
                             </tr>
                         `;
                     }).join('');
@@ -6087,10 +6119,10 @@
             if (demEl) demEl.value = demand;
             if (demVal) demVal.textContent = demand;
             runRoutePrediction();
-            showToast(`Configured Demo Pair: s${src} ➔ s${dst} (${demand} Mbps)`, "info");
+            showToast(`Configured Demo Pair: s${src} → s${dst} (${demand} Mbps)`, "info");
         }
 
-        // Apply Flow to Fabric
+        // Apply flow
         async function applyFlow() {
             const src = document.getElementById('srcSelect')?.value || 4;
             const dst = document.getElementById('dstSelect')?.value || 7;
@@ -6127,12 +6159,12 @@
             lastFlowsSignature = flowsSig;
 
             if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 12px;">No active dynamic flows. Use "Apply Flow to Fabric" on the right.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 12px;">No active dynamic flows. Use "Apply flow" on the right.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = list.map(f => {
-                const pathStr = Array.isArray(f.path) ? f.path.map(x => `s${x}`).join(' ➔ ') : (f.path || `s${f.dpid}`);
+                const pathStr = Array.isArray(f.path) ? f.path.map(x => `s${x}`).join(' → ') : (f.path || `s${f.dpid}`);
                 return `
                     <tr>
                         <td><strong>${f.flow_id || 'f_' + (f.dpid || 1)}</strong></td>
@@ -6168,14 +6200,14 @@
             const btn = document.getElementById('btnAutoRefresh');
             if (isAutoRefreshActive) {
                 if (btn) {
-                    btn.innerHTML = '<span id="autoRefreshIcon">🟢</span> <span id="autoRefreshText">Auto (2.5s)</span>';
+                    btn.innerHTML = '<span id="autoRefreshIcon"></span> <span id="autoRefreshText">Auto (2.5s)</span>';
                     btn.style.borderColor = 'rgba(16, 185, 129, 0.4)';
                 }
                 showToast("Telemetry auto-refresh resumed (2.5s interval).", "info");
                 fetchTelemetry();
             } else {
                 if (btn) {
-                    btn.innerHTML = '<span id="autoRefreshIcon">⏸️</span> <span id="autoRefreshText">Auto: Paused</span>';
+                    btn.innerHTML = '<span id="autoRefreshIcon"></span> <span id="autoRefreshText">Auto: paused</span>';
                     btn.style.borderColor = 'rgba(239, 68, 68, 0.4)';
                 }
                 showToast("Telemetry auto-refresh paused.", "warning");
@@ -6260,10 +6292,10 @@
                     btn.style.color = 'var(--accent-emerald)';
                 }
             }
-            if (icon) icon.textContent = window.isAutoDriverPaused ? '▶️' : '⏸️';
-            if (text) text.textContent = window.isAutoDriverPaused ? 'Resume Auto-Driver' : 'Pause Auto-Driver';
+            if (icon) icon.textContent = window.isAutoDriverPaused ? '▶' : '';
+            if (text) text.textContent = window.isAutoDriverPaused ? 'Resume Auto-Driver' : 'Pause traffic';
             if (pill && window.isAutoDriverPaused) {
-                pill.textContent = '⏸️ Driver Held (Demo Lock)';
+                pill.textContent = 'Automatic traffic paused';
                 pill.style.color = 'var(--accent-amber)';
                 pill.style.borderColor = 'rgba(245, 158, 11, 0.45)';
             }
@@ -6300,7 +6332,7 @@
             }
         }
 
-        // Live Driver Scenario Banner Update
+        // Scenario banner: plain label, coloured left border by kind of event
         function updateScenarioBanner(scenarioText) {
             if (!scenarioText) return;
             const banner = document.getElementById('liveScenarioBanner');
@@ -6308,78 +6340,26 @@
             const bannerText = document.getElementById('scenarioBannerText');
             const bannerPill = document.getElementById('scenarioBannerPill');
             if (!banner || !bannerText) return;
-
             bannerText.textContent = scenarioText;
-            const timeStr = new Date().toLocaleTimeString();
-
-            if (scenarioText.includes('🔥') || scenarioText.includes('Saturation') || scenarioText.includes('Congestion')) {
-                banner.style.border = '1px solid rgba(239, 68, 68, 0.55)';
-                banner.style.background = 'linear-gradient(90deg, rgba(239, 68, 68, 0.14), rgba(245, 158, 11, 0.08))';
-                if (bannerIcon) bannerIcon.textContent = '🔥';
-                if (bannerPill) {
-                    bannerPill.textContent = `⚡ DQN Offload @ ${timeStr}`;
-                    bannerPill.style.color = '#f87171';
-                    bannerPill.style.borderColor = 'rgba(239, 68, 68, 0.4)';
-                }
-            } else if (scenarioText.includes('Surge') || scenarioText.includes('Burst') || scenarioText.includes('Pod')) {
-                banner.style.border = '1px solid rgba(6, 182, 212, 0.55)';
-                banner.style.background = 'linear-gradient(90deg, rgba(6, 182, 212, 0.14), rgba(16, 185, 129, 0.08))';
-                if (bannerIcon) bannerIcon.textContent = '⚡';
-                if (bannerPill) {
-                    bannerPill.textContent = `⚡ Pod Surge @ ${timeStr}`;
-                    bannerPill.style.color = 'var(--accent-cyan)';
-                    bannerPill.style.borderColor = 'rgba(6, 182, 212, 0.4)';
-                }
-            } else if (scenarioText.includes('⚡') || scenarioText.includes('Fiber') || scenarioText.includes('severed') || scenarioText.includes('Cut')) {
-                banner.style.border = '1px solid rgba(245, 158, 11, 0.55)';
-                banner.style.background = 'linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(239, 68, 68, 0.08))';
-                if (bannerIcon) bannerIcon.textContent = '⚡';
-                if (bannerPill) {
-                    bannerPill.textContent = `⚡ Cut Failover @ ${timeStr}`;
-                    bannerPill.style.color = 'var(--accent-amber)';
-                    bannerPill.style.borderColor = 'rgba(245, 158, 11, 0.4)';
-                }
-            } else if (scenarioText.includes('🛡️') || scenarioText.includes('💥') || scenarioText.includes('Failover')) {
-                banner.style.border = '1px solid rgba(245, 158, 11, 0.55)';
-                banner.style.background = 'linear-gradient(90deg, rgba(245, 158, 11, 0.12), rgba(139, 92, 246, 0.08))';
-                if (bannerIcon) bannerIcon.textContent = '🛡️';
-                if (bannerPill) {
-                    bannerPill.textContent = `🛡️ HA Failover @ ${timeStr}`;
-                    bannerPill.style.color = 'var(--accent-amber)';
-                    bannerPill.style.borderColor = 'rgba(245, 158, 11, 0.4)';
-                }
-            } else if (scenarioText.includes('💚') || scenarioText.includes('Recovery') || scenarioText.includes('Restoration')) {
-                banner.style.border = '1px solid rgba(16, 185, 129, 0.45)';
-                banner.style.background = 'linear-gradient(90deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.08))';
-                if (bannerIcon) bannerIcon.textContent = '💚';
-                if (bannerPill) {
-                    bannerPill.textContent = `💚 Restored @ ${timeStr}`;
-                    bannerPill.style.color = 'var(--accent-emerald)';
-                    bannerPill.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-                }
-            } else if (scenarioText.includes('⚖️') || scenarioText.includes('WCMP') || scenarioText.includes('Multi-Path')) {
-                banner.style.border = '1px solid rgba(139, 92, 246, 0.45)';
-                banner.style.background = 'linear-gradient(90deg, rgba(139, 92, 246, 0.12), rgba(6, 182, 212, 0.08))';
-                if (bannerIcon) bannerIcon.textContent = '⚖️';
-                if (bannerPill) {
-                    bannerPill.textContent = `⚖️ Multi-Path @ ${timeStr}`;
-                    bannerPill.style.color = 'var(--accent-violet)';
-                    bannerPill.style.borderColor = 'rgba(139, 92, 246, 0.4)';
-                }
-            } else {
-                banner.style.border = '1px solid rgba(16, 185, 129, 0.35)';
-                banner.style.background = 'linear-gradient(90deg, rgba(16, 185, 129, 0.10), rgba(6, 182, 212, 0.08))';
-                if (bannerIcon) bannerIcon.textContent = '🔄';
-                if (bannerPill) {
-                    bannerPill.textContent = `🟢 Nominal @ ${timeStr}`;
-                    bannerPill.style.color = 'var(--accent-emerald)';
-                    bannerPill.style.borderColor = 'rgba(16, 185, 129, 0.35)';
-                }
-            }
-            if (window.isAutoDriverPaused && bannerPill) {
-                bannerPill.textContent = '⏸️ Driver Held (Demo Lock)';
-                bannerPill.style.color = 'var(--accent-amber)';
-                bannerPill.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+            if (bannerIcon) bannerIcon.textContent = '';
+            const t = scenarioText.toLowerCase();
+            const kinds = [
+                [/congest|saturat/, 'Congestion', 'var(--accent-rose)'],
+                [/surge|burst/, 'Traffic burst', 'var(--accent)'],
+                [/sever|degrad|cut/, 'Link fault', 'var(--accent-amber)'],
+                [/controller.*(stopped|down)|failover|are down/, 'Controller failover', 'var(--accent-amber)'],
+                [/restored|reset/, 'Restored', 'var(--accent-emerald)'],
+                [/wcmp|multi-path/, 'Multi-path', 'var(--accent)'],
+            ];
+            const k = kinds.find(([re]) => re.test(t)) || [null, 'Normal', 'var(--accent-emerald)'];
+            banner.style.border = '1px solid var(--border-subtle)';
+            banner.style.borderLeft = `4px solid ${k[2]}`;
+            banner.style.background = 'var(--bg-surface)';
+            if (bannerPill) {
+                bannerPill.textContent = window.isAutoDriverPaused ? 'Automatic traffic paused'
+                    : `${k[1]} · ${new Date().toLocaleTimeString()}`;
+                bannerPill.style.color = k[2];
+                bannerPill.style.borderColor = 'var(--border-subtle)';
             }
         }
 
@@ -6595,17 +6575,17 @@
             const badge = document.getElementById('haClusterBadge');
             if (badge) {
                 if (role === 'none' || clusterStatus === 'CRITICAL_ALL_DOWN') {
-                    badge.innerHTML = `<span>🚨</span> <span style="color:#ef4444; animation:pulse 0.8s infinite;">●</span> All 3 Controllers Down [FAIL-SECURE]`;
+                    badge.innerHTML = `<span></span> <span style="color:#ef4444; animation:pulse 0.8s infinite;">●</span> All 3 Controllers Down [FAIL-SECURE]`;
                     badge.style.borderColor = 'rgba(239, 68, 68, 0.7)';
                     badge.style.background = 'rgba(239, 68, 68, 0.15)';
                 } else if (role && role !== 'primary') {
                     const leaderName = role === 'backup1' ? 'Backup 1' : 'Backup 2';
-                    badge.innerHTML = `<span>🛡️</span> <span style="color:#f59e0b; animation:pulse 1s infinite;">●</span> ${leaderName} Active (:${ofpPort}) [FAILOVER]`;
+                    badge.innerHTML = `<span></span> <span style="color:#f59e0b; animation:pulse 1s infinite;">●</span> ${leaderName} Active (:${ofpPort}) [FAILOVER]`;
                     badge.style.borderColor = 'rgba(245, 158, 11, 0.45)';
                     badge.style.background = 'rgba(245, 158, 11, 0.08)';
                 } else {
                     const portStr = ofpPort ? ` :${ofpPort}` : ' :6633';
-                    badge.innerHTML = `<span>🛡️</span> <span style="color:var(--accent-emerald);">●</span> 3 Controllers (Master Active${portStr})`;
+                    badge.innerHTML = `<span></span> <span style="color:var(--accent-emerald);">●</span> 3 Controllers (Master Active${portStr})`;
                     badge.style.borderColor = 'rgba(16, 185, 129, 0.35)';
                     badge.style.background = 'transparent';
                 }
@@ -6624,7 +6604,7 @@
             const btnApply = document.getElementById('btnApplyFlow');
             if (btnApply) {
                 if (role === 'none' || clusterStatus === 'CRITICAL_ALL_DOWN') {
-                    btnApply.title = "Control Plane is DOWN (OpenFlow Fail-Secure mode). Dynamic flow injection is frozen.";
+                    btnApply.title = "No controller is running (OpenFlow fail-secure mode). Adding flows is frozen.";
                     btnApply.style.opacity = '0.65';
                 } else {
                     btnApply.title = "Apply calculated D3QN flow detour to OpenFlow switches";
@@ -6635,11 +6615,11 @@
             const btnFail = document.getElementById('btnScenarioControllerFail');
             if (btnFail) {
                 if (role === 'none' || (role && role !== 'primary')) {
-                    btnFail.innerHTML = '<span>💚 Self-Heal Cluster</span>';
+                    btnFail.innerHTML = '<span>Restore controllers</span>';
                     btnFail.className = 'scenario-btn btn-success';
                     btnFail.title = 'Restore primary controller and bring all 3 controllers back to nominal state';
                 } else {
-                    btnFail.innerHTML = '<span>🛡️ Controller Crash Failover</span>';
+                    btnFail.innerHTML = '<span>Fail the primary controller</span>';
                     btnFail.className = 'scenario-btn btn-warning';
                     btnFail.title = 'Simulate a primary controller crash and fail over to Standby Backup 1';
                 }
@@ -6691,9 +6671,9 @@
                                     stEl.style.color = 'var(--accent-cyan)';
                                     stEl.style.border = '1px solid rgba(6,182,212,0.3)';
                                 } else {
-                                    stEl.style.background = 'rgba(139,92,246,0.15)';
+                                    stEl.style.background = 'rgba(88, 199, 220,0.15)';
                                     stEl.style.color = 'var(--accent-violet)';
-                                    stEl.style.border = '1px solid rgba(139,92,246,0.3)';
+                                    stEl.style.border = '1px solid rgba(88, 199, 220,0.3)';
                                 }
                             }
                             const hlEl = document.getElementById(`haNodeHealth_${n.id}`);
@@ -6789,10 +6769,10 @@
             sel.innerHTML = sortedLinks.map(l => {
                 const val = `${l.source}-${l.target}`;
                 if (l.isSevered) {
-                    return `<option value="${val}" style="color:#f87171;">Link s${l.source} ↔ s${l.target} (⚡ CUT)</option>`;
+                    return `<option value="${val}" style="color:#f87171;">Link s${l.source} ↔ s${l.target} (CUT)</option>`;
                 }
                 if (l.isDegraded) {
-                    return `<option value="${val}" style="color:#f59e0b;">Link s${l.source} ↔ s${l.target} (📉 DEGRADED)</option>`;
+                    return `<option value="${val}" style="color:#f59e0b;">Link s${l.source} ↔ s${l.target} (DEGRADED)</option>`;
                 }
                 return `<option value="${val}">Link s${l.source} ↔ s${l.target} (${l.capacity} Mbps)</option>`;
             }).join('');
@@ -6810,9 +6790,9 @@
                     let msg = [];
                     if (sevCount > 0) msg.push(`${sevCount} Severed`);
                     if (degCount > 0) msg.push(`${degCount} Degraded`);
-                    statusEl.innerHTML = `<span style="color:#ef4444; font-weight:700;">⚠️ ${msg.join(', ')}</span>`;
+                    statusEl.innerHTML = `<span style="color:#ef4444; font-weight:700;">${msg.join(', ')}</span>`;
                 } else {
-                    statusEl.innerHTML = `<span style="color:#059669; font-weight:700;">✅ All Links Operational & Nominal</span>`;
+                    statusEl.innerHTML = `<span style="color:#059669; font-weight:700;">All links up</span>`;
                 }
             }
         }
@@ -6853,7 +6833,7 @@
             try {
                 await engagePresenterHoldIfCycling('Flash burst hold');
                 const res = await fetch(`/api/simulate/inject_burst?u=${u}&mbps=50`, { method: 'POST' }).then(r => r.json());
-                showToast(res.message || "⚡ 50 Mbps flash burst injected.", "warning");
+                showToast(res.message || "50 Mbps flash burst injected.", "warning");
                 await fetchTelemetry(null, false);
             } catch (err) {
                 console.error("Traffic burst error:", err);
@@ -6873,7 +6853,7 @@
 
         async function injectModalQuickFlow() {
             const statusSpan = document.getElementById('quickFlowStatus');
-            if (statusSpan) statusSpan.textContent = "⏳ Dispatching flow...";
+            if (statusSpan) statusSpan.textContent = "Dispatching flow...";
 
             try {
                 const rate = parseFloat(document.getElementById('modalFlowRate')?.value || 15.0);
@@ -6888,7 +6868,7 @@
                 }).then(r => r.json());
 
                 if (res && res.status === 'success') {
-                    if (statusSpan) statusSpan.innerHTML = `<span style="color:#059669; font-weight:700;">✅ Active (${rate} Mbps via ${res.calculated_path ? res.calculated_path.join('→') : 'D3QN'})</span>`;
+                    if (statusSpan) statusSpan.innerHTML = `<span style="color:#059669; font-weight:700;">Active (${rate} Mbps via ${res.calculated_path ? res.calculated_path.join('→') : 'D3QN'})</span>`;
                     showToast(`Active unicast flow allocated (${rate} Mbps): s${src} → s${dst}`, "success");
                     await fetchTelemetry(null, false);
                     runRoutePrediction();
@@ -6912,13 +6892,13 @@
 
             if (severedCount > 0 || degradedCount > 0) {
                 pill.className = 'chaos-status-pill has-faults';
-                let msg = '⚠️ ';
+                let msg = '';
                 if (severedCount > 0) msg += `${severedCount} Cut `;
                 if (degradedCount > 0) msg += `${degradedCount} Throttled`;
                 pill.innerHTML = `<span>${msg.trim()}</span>`;
             } else {
                 pill.className = 'chaos-status-pill';
-                pill.innerHTML = `<span>🟢 Fabric Nominal</span>`;
+                pill.innerHTML = `<span>All links up</span>`;
             }
         }
 
@@ -6945,7 +6925,7 @@
                 }
                 const res = await fetch(url, { method: 'POST' }).then(r => r.json());
                 if (res.status === 'success') {
-                    showToast(res.message || `⚡ Physical link severed: s${u} ⚡ s${v}! D3QN failover triggered.`, "error");
+                    showToast(res.message || `Physical link severed: s${u} s${v}! new flows avoid it.`, "error");
                 } else {
                     showToast(res.message || "No link to sever", "warning");
                 }
@@ -6975,12 +6955,12 @@
                 showToast("Please select a target link first.", "warning");
                 return;
             }
-            const demand = 35;  // fixed background load, matches the 'Put Traffic (+35M)' label
+            const demand = 35;  // fixed background load, matches the 'Add 35 Mbps' label
             try {
                 await engagePresenterHoldIfCycling('Targeted link traffic hold');
                 const res = await fetch(`/api/simulate/apply_flow?src=${u}&dst=${v}&demand=${demand}&direct=1`, { method: 'POST' }).then(r => r.json());
                 if (res.status === 'success') {
-                    showToast(`🚀 Traffic injected: ${demand} Mbps flow running across s${u} ↔ s${v}!`, "success");
+                    showToast(`Traffic injected: ${demand} Mbps flow running across s${u} ↔ s${v}!`, "success");
                     await fetchTelemetry(null, true);
                     runRoutePrediction();
                 } else {
@@ -7006,7 +6986,7 @@
             try {
                 await engagePresenterHoldIfCycling('Link degradation hold');
                 const res = await fetch(`/api/simulate/link_degrade?u=${u}&v=${v}`, { method: 'POST' }).then(r => r.json());
-                showToast(res.message || `⚠️ Link s${u} ↔ s${v} throttled to 10% (brownout simulated).`, "warning");
+                showToast(res.message || `Link s${u} ↔ s${v} throttled to 10% (brownout simulated).`, "warning");
                 await fetchTelemetry(null, true);
                 runRoutePrediction();
             } catch (err) {
@@ -7020,7 +7000,7 @@
             try {
                 await engagePresenterHoldIfCycling('Flash burst hold');
                 const res = await fetch(`/api/simulate/inject_burst?u=${u}&mbps=50`, { method: 'POST' }).then(r => r.json());
-                showToast(res.message || "⚡ Injected 50 Mbps flash surge.", "warning");
+                showToast(res.message || "Injected 50 Mbps flash surge.", "warning");
                 await fetchTelemetry(null, true);
             } catch (err) {
                 showToast("Burst failed: " + err.message, "error");
@@ -7030,7 +7010,7 @@
         async function quickRestoreLinks() {
             try {
                 const res = await fetch('/api/simulate/link_restore', { method: 'POST' }).then(r => r.json());
-                showToast("✅ All severed and degraded links restored to full capacity.", "success");
+                showToast("All severed and degraded links restored to full capacity.", "success");
                 await fetchTelemetry(null, true);
                 runRoutePrediction();
             } catch (err) {
@@ -7041,7 +7021,7 @@
         async function quickClearFlows() {
             try {
                 const res = await fetch('/api/simulate/clear_flows', { method: 'POST' }).then(r => r.json());
-                showToast("🧹 All dynamic flows cleared from the fabric.", "info");
+                showToast("All dynamic flows cleared from the fabric.", "info");
                 await fetchTelemetry(null, true);
             } catch (err) {
                 showToast("Clear flows failed: " + err.message, "error");
@@ -7049,7 +7029,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 1-Click Interactive Demonstration Scenarios
+        // Scenario buttons
         // ---------------------------------------------------------------------
         async function triggerScenarioCongestion() {
             const btn = (typeof event !== 'undefined' && event?.currentTarget) || document.querySelector('.scenario-btn.btn-danger');
@@ -7058,8 +7038,8 @@
                 btn.style.boxShadow = '0 0 14px rgba(239, 68, 68, 0.6)';
                 setTimeout(() => { btn.style.transform = ''; btn.style.boxShadow = ''; }, 250);
             }
-            updateScenarioBanner("🔥 Core Switch Saturation (96% Load) -> Autonomous Lateral Rerouting Active");
-            showToast("🔥 Saturating core links (96% load)...", "warning");
+            updateScenarioBanner("Core links congested (96 % load); new flows are routed around them");
+            showToast("Congesting core links (96 % load)...", "warning");
             try {
                 await engagePresenterHoldIfCycling('Core congestion demo hold');
                 const res = await fetch('/api/simulate/core_jamming', { method: 'POST' }).then(r => r.json());
@@ -7080,14 +7060,14 @@
                 btn.style.boxShadow = '0 0 14px rgba(245, 158, 11, 0.6)';
                 setTimeout(() => { btn.style.transform = ''; btn.style.boxShadow = ''; }, 250);
             }
-            updateScenarioBanner("⚡ Backbone Fiber Cut -> D3QN Detour Active");
-            showToast("⚡ Simulating physical fiber severance on backbone...", "error");
+            updateScenarioBanner("Link severed; new flows avoid it");
+            showToast("Cutting a core link...", "error");
             try {
                 await engagePresenterHoldIfCycling('Fiber cut demo hold');
                 const res = await fetch('/api/simulate/link_fail', { method: 'POST' }).then(r => r.json());
                 if (res && res.active_scenario) updateScenarioBanner(res.active_scenario);
                 if (res.status === 'success') {
-                    showToast(res.message || "⚡ Link severed! D3QN dynamic failover triggered.", "error");
+                    showToast(res.message || "Link severed; new flows avoid it.", "error");
                 } else {
                     showToast(res.message || "Could not cut link", "warning");
                 }
@@ -7110,12 +7090,12 @@
             
             if (isFailed) {
                 // Restore cluster
-                updateScenarioBanner("💚 Self-Healing Cluster Recovery -> Primary Restored as Active Master");
-                showToast("💚 Recovering Primary controller & restoring cluster...", "info");
+                updateScenarioBanner("Primary controller restored");
+                showToast("Restoring the primary controller...", "info");
                 try {
                     const res = await fetch('/api/simulate/controller_recover', { method: 'POST' }).then(r => r.json());
                     if (res && res.active_scenario) updateScenarioBanner(res.active_scenario);
-                    showToast(res.message || "💚 Cluster nominal: Primary restored as Master.", "success");
+                    showToast(res.message || "Primary controller restored.", "success");
                     await refreshHaClusterTelemetry();
                     await fetchTelemetry(null, true);
                     runRoutePrediction();
@@ -7124,8 +7104,8 @@
                 }
             } else {
                 // Fail primary controller
-                updateScenarioBanner("💥 Controller Crash Failover (:6633 Dead) -> Raft Promotion Active");
-                showToast("💥 INJECTING PRIMARY CONTROLLER CRASH (:6633)...", "error");
+                updateScenarioBanner("Fail the primary controller (:6633 Dead) -> Raft Promotion Active");
+                showToast("Stopping the primary controller (:6633)...", "error");
                 try {
                     await engagePresenterHoldIfCycling('HA failover demo hold');
                     const res = await fetch('/api/simulate/controller_fail', {
@@ -7134,7 +7114,7 @@
                         body: JSON.stringify({ target: 'primary' })
                     }).then(r => r.json());
                     if (res && res.active_scenario) updateScenarioBanner(res.active_scenario);
-                    showToast(res.message || "💥 Failover to Standby Backup 1 completed in 40.14 ms!", "error");
+                    showToast(res.message || "Failover to standby 1 completed.", "error");
                     await refreshHaClusterTelemetry();
                     await fetchTelemetry(null, true);
                     runRoutePrediction();
@@ -7148,7 +7128,7 @@
             const consoleEl = document.getElementById('haInteractiveConsole');
             const now = new Date().toLocaleTimeString();
             if (consoleEl) {
-                consoleEl.textContent += `\n[${now}] 💥 INJECTING CRASH on ${target.toUpperCase()}...`;
+                consoleEl.textContent += `\n[${now}] INJECTING CRASH on ${target.toUpperCase()}...`;
                 consoleEl.scrollTop = consoleEl.scrollHeight;
             }
             try {
@@ -7162,13 +7142,13 @@
                 showToast(res.message, res.status === 'critical' ? "error" : (res.status === 'warning' ? "warning" : "error"));
                 if (consoleEl) {
                     if (res.active_leader === 'none' || res.cluster_status === 'CRITICAL_ALL_DOWN') {
-                        consoleEl.textContent += `\n[${now}] 🚨 ALL 3 CONTROLLERS OFFLINE! Connection refused on 6633, 6634, 6635.`;
-                        consoleEl.textContent += `\n[${now}] 🛡️ DATA PLANE FAIL-SECURE SURVIVAL MODE ACTIVATED.`;
-                        consoleEl.textContent += `\n[${now}] ℹ️ Open vSwitch flow-tables frozen in hardware: existing flows continue forwarding along cached paths without drop; dynamic D3QN updates suspended.`;
+                        consoleEl.textContent += `\n[${now}] ALL 3 CONTROLLERS OFFLINE! Connection refused on 6633, 6634, 6635.`;
+                        consoleEl.textContent += `\n[${now}] Switches keep their installed rules (fail-secure).`;
+                        consoleEl.textContent += `\n[${now}] ℹ Open vSwitch flow-tables frozen in hardware: existing flows continue forwarding along cached paths without drop; dynamic D3QN updates suspended.`;
                     } else {
-                        consoleEl.textContent += `\n[${now}] 🚨 ${res.failed_node.toUpperCase()} DOWN: Connection refused.`;
-                        consoleEl.textContent += `\n[${now}] ⚡ DYNAMIC FAILOVER: Promoted ${res.active_leader.toUpperCase()} to MASTER in ${res.failover_latency_ms} ms.`;
-                        consoleEl.textContent += `\n[${now}] ⏱️ Active OFP Port: :${res.ofp_port} | Data Plane: Active OpenFlow 1.3 Control Loop.`;
+                        consoleEl.textContent += `\n[${now}] ${res.failed_node.toUpperCase()} DOWN: Connection refused.`;
+                        consoleEl.textContent += `\n[${now}] DYNAMIC FAILOVER: Promoted ${res.active_leader.toUpperCase()} to MASTER in ${res.failover_latency_ms} ms.`;
+                        consoleEl.textContent += `\n[${now}] Active OFP Port: :${res.ofp_port} | Data Plane: Active OpenFlow 1.3 Control Loop.`;
                     }
                     consoleEl.scrollTop = consoleEl.scrollHeight;
                 }
@@ -7184,15 +7164,15 @@
             const consoleEl = document.getElementById('haInteractiveConsole');
             const now = new Date().toLocaleTimeString();
             if (consoleEl) {
-                consoleEl.textContent += `\n[${now}] 💚 INITIATING SELF-HEALING RECOVERY...`;
+                consoleEl.textContent += `\n[${now}] INITIATING SELF-HEALING RECOVERY...`;
                 consoleEl.scrollTop = consoleEl.scrollHeight;
             }
             try {
                 const res = await fetch('/api/simulate/controller_recover', { method: 'POST' }).then(r => r.json());
                 showToast(res.message, "success");
                 if (consoleEl) {
-                    consoleEl.textContent += `\n[${now}] ✅ All 3 Controllers Online & Synchronized.`;
-                    consoleEl.textContent += `\n[${now}] 👑 PRIMARY resumed MASTER leadership on port 6633. Standbys in SLAVE keep-alive.`;
+                    consoleEl.textContent += `\n[${now}] All 3 Controllers Online & Synchronized.`;
+                    consoleEl.textContent += `\n[${now}] PRIMARY resumed MASTER leadership on port 6633. Standbys in SLAVE keep-alive.`;
                     consoleEl.scrollTop = consoleEl.scrollHeight;
                 }
                 await refreshHaClusterTelemetry();
@@ -7211,11 +7191,11 @@
             const consoleEl = document.getElementById('haInteractiveConsole');
             if (btn) btn.disabled = true;
             if (statusBadge) {
-                statusBadge.textContent = '⏳ Demo Running...';
+                statusBadge.textContent = 'Demo Running...';
                 statusBadge.style.color = 'var(--accent-amber)';
             }
             if (consoleEl) {
-                consoleEl.textContent = "=====================================================================\n 🛡️ 3-CONTROLLER HIGH AVAILABILITY & FAIL-SECURE DEMO (EC499)\n=====================================================================";
+                consoleEl.textContent = "=====================================================================\n Controller failover test (EC499)\n=====================================================================";
             }
 
             const appendLog = (msg) => {
@@ -7241,34 +7221,34 @@
 
                 // Phase 3: Primary Crash -> Failover to Backup 1
                 appendLog("\n[Phase 3/6] INJECTING SUDDEN PRIMARY CONTROLLER CRASH (Killing Primary)...");
-                showToast("💥 Primary Controller Crashed (:6633)!", "error");
+                showToast("Primary controller stopped (:6633).", "error");
                 await injectHaCrash('primary');
                 await sleep(2200);
 
                 // Phase 4: Secondary Crash -> Cascaded Failover to Backup 2
                 appendLog("\n[Phase 4/6] INJECTING SECONDARY CRASH (Killing Backup 1)...");
-                showToast("⚡ Cascaded Failover: Backup 1 Down -> Promoted Backup 2!", "warning");
+                showToast("Standby 1 stopped; standby 2 promoted.", "warning");
                 await injectHaCrash('backup1');
                 await sleep(2200);
 
-                // Phase 5: Total Failure -> OpenFlow Fail-Secure Autonomous Survival Mode
+                // Phase 5: all controllers down (switches stay in fail-secure mode)
                 appendLog("\n[Phase 5/6] INJECTING TERTIARY CRASH (Killing Backup 2 -> TOTAL CLUSTER OUTAGE)...");
-                showToast("🚨 TOTAL CLUSTER OUTAGE: All Controllers Down!", "error");
+                showToast("All controllers down.", "error");
                 await injectHaCrash('backup2');
                 appendLog(" • Status: CRITICAL_ALL_DOWN");
                 appendLog(" • Data Plane Action: Switches transition to OpenFlow FAIL-SECURE mode");
-                appendLog(" • Survival Telemetry: Hardware flow tables preserve existing active pipelines; no dropouts");
+                appendLog(" • Switches keep their installed rules while no controller runs (packet loss not measured)");
                 await sleep(2500);
 
-                // Phase 6: Self-Healing Recovery
-                appendLog("\n[Phase 6/6] Self-Healing Recovery: Restoring Primary & Standby Cluster...");
+                // Phase 6: Restore controllers
+                appendLog("\n[Phase 6/6] Restore controllers: Restoring Primary & Standby Cluster...");
                 await injectHaRecovery();
                 appendLog(" • Cluster Health After Recovery: 3/3 Healthy");
                 appendLog(" • Active Master: PRIMARY (:6633) | Standbys: :6634, :6635");
                 appendLog("\n=====================================================================");
-                appendLog(" ✅ 3-CONTROLLER HIGH AVAILABILITY & FAIL-SECURE DEMO PASSED (6/6)!");
+                appendLog(" Controller failover test passed (6/6).");
                 appendLog("=====================================================================");
-                showToast("✅ HA Failover & Fail-Secure Demonstration Completed Successfully!", "success");
+                showToast("Controller failover test completed.", "success");
             } catch (err) {
                 appendLog("\n[Demo Error]: " + err.message);
             } finally {
@@ -7290,7 +7270,7 @@
                 const chip = document.getElementById(`chip_${a}`);
                 if (chip) chip.classList.add('active');
             });
-            showToast("🏆 Launching 7-policy head-to-head tournament...", "info");
+            showToast("Running the tournament...", "info");
             const section = document.querySelector('.tournament-section');
             if (section) section.scrollIntoView({ behavior: 'smooth' });
             runVersusMatchup();
@@ -7303,8 +7283,8 @@
                 btn.style.boxShadow = '0 0 14px rgba(16, 185, 129, 0.6)';
                 setTimeout(() => { btn.style.transform = ''; btn.style.boxShadow = ''; }, 250);
             }
-            updateScenarioBanner("🔄 Nominal Baseline Network Stabilization Active");
-            showToast("↺ Restoring fabric to nominal baseline...", "info");
+            updateScenarioBanner("Normal operation");
+            showToast("Restoring fabric to nominal baseline...", "info");
             try {
                 if (window.isAutoDriverPaused && window.autoDriverPauseReason !== 'Manual presenter pause') {
                     await setAutoDriverPaused(false, null, true);
@@ -7313,7 +7293,7 @@
                 await fetch('/api/simulate/link_restore', { method: 'POST' });
                 if (res && res.active_scenario) updateScenarioBanner(res.active_scenario);
                 await refreshHaClusterTelemetry();
-                showToast("✅ Fabric restored: all links nominal, bursts cleared.", "success");
+                showToast("Network reset: all links up, bursts cleared.", "success");
                 await fetchTelemetry(null, true);
                 runRoutePrediction();
             } catch (e) {
@@ -7349,7 +7329,7 @@
         function exportTournamentReport(format = 'markdown') {
             const metricsObj = (currentVerseResult && (currentVerseResult.metrics || currentVerseResult.results)) ? (currentVerseResult.metrics || currentVerseResult.results) : null;
             if (!metricsObj) {
-                showToast("⚠️ Please execute a tournament first before exporting.", "warning");
+                showToast("Please execute a tournament first before exporting.", "warning");
                 return;
             }
             const r = currentVerseResult;
@@ -7359,7 +7339,7 @@
             const date = new Date().toISOString().replace('T', ' ').substring(0, 19);
 
             if (format === 'markdown') {
-                let md = `# ⚔️ Adaptive SDN D3QN Algorithm Tournament Report\n\n`;
+                let md = `# D3QN policy tournament report\n\n`;
                 md += `- **Generated:** ${date} UTC\n`;
                 md += `- **Topology Fabric:** ${topo}\n`;
                 md += `- **Workload Pattern:** ${pattern}\n`;
@@ -7380,7 +7360,7 @@
                 }
 
                 navigator.clipboard.writeText(md).then(() => {
-                    showToast("📋 Tournament report copied to clipboard in Markdown format!", "success");
+                    showToast("Tournament report copied to clipboard in Markdown format!", "success");
                 }).catch(() => {
                     const ta = document.createElement('textarea');
                     ta.value = md;
@@ -7388,7 +7368,7 @@
                     ta.select();
                     document.execCommand('copy');
                     document.body.removeChild(ta);
-                    showToast("📋 Tournament report copied to clipboard!", "success");
+                    showToast("Tournament report copied to clipboard!", "success");
                 });
             } else if (format === 'json') {
                 const payload = {
@@ -7406,7 +7386,7 @@
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-                showToast("💾 Tournament report downloaded as JSON file!", "success");
+                showToast("Tournament report downloaded as JSON file!", "success");
             }
         }
 
@@ -7463,7 +7443,7 @@
             const btn = document.getElementById('btnSaveNetworkSettings');
             if (btn) {
                 btn.disabled = true;
-                btn.textContent = "⏳ Saving...";
+                btn.textContent = "Saving...";
             }
 
             const payload = {
@@ -7527,7 +7507,7 @@
             } finally {
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = "💾 Save & Apply Settings";
+                    btn.textContent = "Apply settings";
                 }
             }
         }
@@ -7549,10 +7529,10 @@
             const iconEl = document.getElementById('themeToggleIcon');
             const textEl = document.getElementById('themeToggleText');
             if (theme === 'dark') {
-                if (iconEl) iconEl.textContent = '🌙';
+                if (iconEl) iconEl.textContent = '';
                 if (textEl) textEl.textContent = 'Dark';
             } else {
-                if (iconEl) iconEl.textContent = '☀️';
+                if (iconEl) iconEl.textContent = '';
                 if (textEl) textEl.textContent = 'Light';
             }
 

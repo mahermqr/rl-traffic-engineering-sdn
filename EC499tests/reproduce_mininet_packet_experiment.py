@@ -38,7 +38,7 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 DEFAULT_RAW_ROOT = BASE_DIR / "logs" / "mininet_trials"
 DEFAULT_SUMMARY = BASE_DIR / "EC499report" / "report_artifacts" / "data" / "mininet_measured_trials.json"
-POLICIES = ("d3qn", "llr", "spf", "greedy")
+POLICIES = ("d3qn", "llr", "spf", "greedy", "d3qn_final")
 PROTOCOLS = ("udp", "tcp")
 TOPOLOGIES = ("tree", "fattree")
 DECISION_RE = re.compile(r"Decision:\s*([0-9.]+)\s*ms")

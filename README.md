@@ -67,25 +67,28 @@ measured after the flow is placed (its own load included). "Cost" is the composi
 `controller/reward.py`, applied identically to every algorithm.
 
 **Naming.** **D3QN** is the final model: the same dueling network trained to learn, from a look-ahead planner, when
-to override the Greedy minimum-cost choice (`agent/v4_policy.py`, `models/dqn_router_v4.pth`; its study is called
-"v4" in file names). **D3QN (base)** is the original model (`models/dqn_router.pth`). Sections 1–5 below report
-the base model; the final model's results follow them. After its own one-shot test, the frozen final model was run
-once on the earlier test sets (`EC499tests/evaluate_improved_existing_tests.py`, `logs/improved_existing_tests.json`;
-the runner first reproduces the saved base-model results exactly). These sets had been looked at during the
-base-model study, so this is an additional check, not an untouched test. Mean routing cost:
+to override the Greedy minimum-cost choice (`agent/v4_policy.py`, `models/dqn_router_v5.pth`; the study is called
+"v4" in file names, and the final model is its retrained version "v5"). **D3QN (round 1)** is the first version
+(`models/dqn_router_v4.pth`, trained on 61 of the 160 teacher instances), which the final model replaced on validation
+score (`EC499tests/V4_PROTOCOL.md`, amendment 4). **D3QN (base)** is the original model (`models/dqn_router.pth`).
+Sections 1–5 below report the base model; the final model's results follow them. The frozen final model was also run
+once on the earlier test sets (`EC499tests/evaluate_improved_existing_tests.py --model models/dqn_router_v5.pth`,
+`logs/final_v5_existing_tests.json`; the runner first reproduces the saved base-model results exactly). These sets
+had been looked at during the base-model study, so this is an additional check, not an untouched test. Mean routing cost:
 
 | Test set | D3QN | D3QN (base) | Greedy | Best classical |
 |---|---|---|---|---|
-| Standard, 5 fabrics (seed 42) | **24.08** | 25.25 | 24.14 | 32.41 (WSP) |
-| Heavy, 5 fabrics (seed 42) | **127.68** | 129.35 | 127.35 | 164.52 (WSP) |
-| Standard, 10 unseen meshes | **2.388** | 2.467 | 2.389 | 2.668 (WSP) |
-| Standard, 5 fabrics (fresh, seed 2031) | **20.79** | 20.93 | 21.94 | 27.57 (WSP) |
+| Standard, 5 fabrics (seed 42) | **23.54** | 25.25 | 24.14 | 32.41 (WSP) |
+| Heavy, 5 fabrics (seed 42) | **125.59** | 129.35 | 127.35 | 164.52 (WSP) |
+| Standard, 10 unseen meshes | **2.389** | 2.467 | 2.389 | 2.668 (WSP) |
+| Standard, 5 fabrics (fresh, seed 2031) | **19.73** | 20.93 | 21.94 | 27.57 (WSP) |
 | Standard, 10 meshes (fresh, seed 2031) | **2.002** | 2.088 | 2.002 | 2.373 (WSP) |
-| Heavy, 5 fabrics (fresh, seed 2031) | **139.73** | 140.64 | 142.12 | 170.44 (WSP) |
-| Heavy, 10 meshes (fresh, seed 2031) | **35.06** | 36.80 | 36.91 | 48.22 (WSP) |
+| Heavy, 5 fabrics (fresh, seed 2031) | **136.20** | 140.64 | 142.12 | 170.44 (WSP) |
+| Heavy, 10 meshes (fresh, seed 2031) | **36.86** | 36.80 | 36.91 | 48.22 (WSP) |
 
-The final D3QN is cheaper than D3QN (base) on all seven and costs no more than Greedy on six of seven (+0.3 % on
-heavy flows, seed 42). The live controller and the Mininet trials use D3QN (base); the dashboard's route predictor
+The final D3QN is cheaper than D3QN (base) on 6 of 7 and costs no more than Greedy on 5 of 7: it is
+cheaper than Greedy on all 4 fabric sets and within 0.14 % of it on the mesh sets. The live controller
+uses D3QN (base) by default (`SDN_ROUTING_POLICY=d3qn_final` selects the final model); the dashboard's route predictor
 and tournament use the final D3QN when its model file is present.
 
 <!-- RESULTS:START -->
@@ -101,11 +104,11 @@ Mean over the five reference topologies (Tree, Fat-Tree, NSFNet, Spine-Leaf, Abi
 | WSP | 32.41 | 71.1 | 386.64 | 7.47 | 8.295 | 0.906 |
 | LLR | 36.98 | 72.5 | 444.90 | 7.63 | 9.669 | **0.908** |
 | Greedy | **24.14** | **68.9** | **279.08** | **7.37** | **5.506** | 0.903 |
-| **D3QN (ours)** | 25.25 | 70.2 | 289.47 | 7.39 | 5.907 | 0.895 |
+| **D3QN (base)** | 25.25 | 70.2 | 289.47 | 7.39 | 5.907 | 0.895 |
 
 Routing cost per topology (D3QN lowest on **0/5**):
 
-| Topology | OSPF | Dijkstra SPF | ECMP | WSP | LLR | Greedy | D3QN (ours) | Winner |
+| Topology | OSPF | Dijkstra SPF | ECMP | WSP | LLR | Greedy | D3QN (base) | Winner |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Hierarchical Tree (7 Nodes) | **86.82** | 107.78 | 103.35 | 125.83 | 145.80 | 89.62 | 93.84 | OSPF |
 | Fat-Tree Clos Fabric (20 Nodes) | 59.40 | 59.40 | 18.72 | **2.69** | 2.69 | 2.70 | 2.69 | WSP |
@@ -126,11 +129,11 @@ Mean over 10 random meshes (topology seeds 1–10, 10–20 switches, workload se
 | WSP | 2.67 | **34.8** | 20.83 | **1.70** | **0.000** | 0.913 |
 | LLR | 2.83 | 35.3 | 22.25 | 1.79 | **0.000** | **0.916** |
 | Greedy | **2.39** | 36.3 | **17.76** | 1.71 | **0.000** | 0.899 |
-| **D3QN (ours)** | 2.47 | 36.9 | 18.27 | 1.87 | **0.000** | 0.893 |
+| **D3QN (base)** | 2.47 | 36.9 | 18.27 | 1.87 | **0.000** | 0.893 |
 
 Routing cost per mesh (D3QN lowest on **0/10**):
 
-| Topology | OSPF | Dijkstra SPF | ECMP | WSP | LLR | Greedy | D3QN (ours) | Winner |
+| Topology | OSPF | Dijkstra SPF | ECMP | WSP | LLR | Greedy | D3QN (base) | Winner |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Random mesh seed 1 (N=17) | 10.15 | 11.84 | 7.20 | 2.75 | 2.82 | **2.32** | 2.44 | Greedy |
 | Random mesh seed 2 (N=13) | 9.23 | 9.23 | 5.53 | 2.30 | 2.55 | **1.97** | 2.04 | Greedy |
@@ -211,21 +214,39 @@ Workload seed 2031, unseen meshes 11–20; mean routing cost, lower is better.
   candidates, 75-flow horizon, deviates from Greedy only on a significant paired advantage;
   `EC499tests/dev_strong_rollout_check.py`, development seeds 3001–3003, not test data) is 4.1 % [1.8, 6.8]
   cheaper than Greedy on standard flows and 0.9 % [−0.9, 2.5] on heavy flows. So a realisable policy *can* beat
-  Greedy with ordinary traffic, but it needs about a second of simulation per decision; it is the teacher for the
+  Greedy with ordinary traffic, but it needs a few seconds of simulation per decision (median 2.6 s for the teacher planner on the project VM); it is the teacher for the
   v4 study (`EC499tests/V4_PROTOCOL.md`).
-* **The final D3QN: Greedy plus learned look-ahead corrections** (`agent/v4_policy.py`, `models/dqn_router_v4.pth`,
-  `logs/v4_test_results.json`). The strong planner labelled 5,300 decisions on training topologies (61 of 160
-  planned instances; generation stopped at a cutoff fixed and disclosed before training) with each candidate's
-  long-run advantage over Greedy's choice. A dueling network (22 features + Greedy's choice) learned to predict it;
-  the policy overrides Greedy only when the predicted advantage exceeds τ. Five seeds × τ ∈ {0, 0.25, 0.5, 1} were
-  selected on validation only (seed 2, τ = 1; 1 of 20 configurations beat Greedy on validation). On a new test set
-  fixed before training and evaluated once (workload seeds 2041–2045 × 5 fabrics, meshes 21–30), the cost advantage
-  over Greedy on the fabrics is **+0.58 % [+0.04, +1.38] on standard flows** (pre-registered verdict: beats Greedy,
-  narrowly: better on 4, worse on 1, identical on 20 of 25 instances) and +0.87 % [−0.64, +2.31] on heavy flows
-  (tie). On the meshes: −0.20 % [−0.61, 0.00] standard, +2.12 % [−3.09, +7.88] heavy (both ties). The final D3QN is cheaper
-  than D3QN (base) by 2.1 % [0.9, 3.5] on standard fabrics. The strong planner itself gets +2.2 % (standard) and +2.7 %
-  (heavy) on the same fabrics, so the final D3QN keeps about a quarter of the teacher's gain at one forward pass per flow.
-  This is a small, single-test-set result and should be confirmed on further workloads.
+* **The final D3QN: Greedy plus learned look-ahead corrections** (`agent/v4_policy.py`, `models/dqn_router_v5.pth`,
+  `EC499tests/V4_PROTOCOL.md`). The strong planner (24 shared futures, 75-flow horizon) labelled decisions on
+  training-only topologies with each candidate's long-run advantage over Greedy's choice. A dueling network
+  (22 features + Greedy's choice) learned to predict it; the policy overrides Greedy only when the predicted advantage
+  exceeds τ. Five seeds × τ ∈ {0, 0.25, 0.5, 1} are selected on validation only. Round 1 used 5,300 decisions
+  (61 of 160 instances; seed 2, τ = 1, validation 0.8563). The final model used all
+  15,200 decisions (160 instances; seed 2, τ = 0.5, validation 0.8480; Greedy 0.8622) and replaced
+  round 1 on validation score before its test was run. Each test set is five new workload seeds on the five fabrics
+  plus ten new meshes; "beats Greedy" needs the fabric 95 % interval to exclude zero. Cost advantage over Greedy
+  on the fabrics:
+
+  | Test set | Model | Standard | Heavy |
+  |---|---|---|---|
+  | Test set 1 (2041–2045, meshes 21–30) | D3QN | +0.91 % [-0.91, +2.78] tie with Greedy | +1.89 % [+0.05, +3.81] beats Greedy |
+  | Test set 1 (2041–2045, meshes 21–30) | round 1 (untouched) | +0.58 % [+0.04, +1.38] beats Greedy | +0.87 % [-0.64, +2.31] tie with Greedy |
+  | Test set 2 (2051–2055, meshes 31–40) | D3QN | +1.53 % [+0.46, +2.65] beats Greedy | +3.10 % [+1.40, +4.80] beats Greedy |
+  | Test set 2 (2051–2055, meshes 31–40) | round 1 (untouched) | +0.49 % [+0.12, +0.97] beats Greedy | +0.98 % [-1.12, +3.02] tie with Greedy |
+  | Test set 3 (2061–2065, meshes 41–50) | D3QN (untouched) | +0.96 % [-1.07, +2.94] tie with Greedy | +4.15 % [+2.02, +6.25] beats Greedy |
+
+  On its own untouched test the final D3QN beats Greedy on heavy flows and ties on standard flows; across the three
+  sets it is never significantly worse. On the meshes all intervals include zero. On test set 1 the strong planner
+  itself gets +2.2 % (standard) and +2.7 % (heavy). Logs: `logs/v5_test_results.json`, `logs/final_v5_on_v4_test_set.json`,
+  `logs/final_v5_on_confirmation_set.json`, `logs/v4_test_results.json`, `logs/confirmation_test_results.json`.
+* **Mininet with the final model** (run `mininet_20261130T230648Z_seed2031`, 200 of 200 trials, `logs/mininet_v5/`).
+  On the Tree the final D3QN gets 30.6 Mbps (TCP) and 33.2 Mbps (UDP, 50 % loss) against Greedy's 45.5 and 48.6
+  (paired −14.9 [−16.7, −13.1] and −15.5 [−18.5, −12.2] Mbps). On the empty network it overrides Greedy for the
+  short path over a 30 Mbps bypass link (predicted advantage 3.1 > τ = 0.5; `EC499tests/check_mininet_first_decision.py`).
+  On the Fat-Tree it is slightly better than Greedy for TCP (+0.7 [+0.3, +1.2] Mbps) and level for UDP.
+  The earlier round-1 run (`mininet_20261129T235822Z_seed2031`, 199 trials, `logs/mininet_final/`) showed the same
+  Tree loss (35.7 / 29.8 Mbps against 45.8 / 48.6). The learned corrections do not transfer to capacity tiers unlike
+  the training topologies.
 * Heavy-flow test (40 flows of 15–60 Mbps per fabric, test seed 42, `logs/heavy_load_tournament_results.json`):
   D3QN 129.35, Greedy 127.35, WSP 164.52 (best classical). D3QN is cheapest on 1 of the 5 fabrics
   (Spine-Leaf); OSPF is cheapest on the Tree, Greedy on Fat-Tree and Abilene, and ECMP on NSFNET.
@@ -320,9 +341,10 @@ python -m pip install -r requirements.txt
 | Paired workload-seed statistics (routing cost and QoS, cluster bootstrap) | `cd EC499tests && python evaluate_multiseed.py` |
 | Foresight headroom over Greedy (clairvoyant rollout and sampled-future planners, ~1 h) | `cd EC499tests && python evaluate_foresight_headroom.py` |
 | Final D3QN: teacher data (strong planner, several hours; resumable) | `cd EC499tests && python v4_generate_planner_data.py` |
-| Final D3QN: training + validation-only selection (~1 min) | `cd EC499tests && python v4_train.py` |
+| Final D3QN: training + validation-only selection (~1 min; `--tag v5` for the retrained model) | `cd EC499tests && python v4_train.py` |
 | Final D3QN: one-shot test (~45 min; refuses to run if `logs/v4_test_results.json` exists) | `cd EC499tests && python evaluate_v4_test.py` |
-| Final D3QN on the earlier test sets (once; refuses to rerun) | `cd EC499tests && python evaluate_improved_existing_tests.py` |
+| Final D3QN on the earlier test sets (once; refuses to rerun) | `cd EC499tests && python evaluate_improved_existing_tests.py --model ../models/dqn_router_v5.pth --out ../logs/final_v5_existing_tests.json` |
+| Confirmation / retrained-model tests (once each; amendment 3) | `cd EC499tests && python evaluate_confirmation_test.py` (see `run_followup_studies.sh`) |
 | Dashboard only (simulation mode) | `python controller/web_dashboard.py --port 8080` → http://localhost:8080 |
 | Controller + live traffic + dashboard | `./run_system.sh` |
 | Rebuild the thesis PDF (needs tectonic) | `python EC499report/report_builder/build_report.py` |

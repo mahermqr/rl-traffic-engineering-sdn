@@ -45,7 +45,7 @@ Dashboard controls that manipulate software-model state are distinct from operat
 
 
 \subsection{Top-Level Closed-Loop Control Architecture}
-The proposed platform operates as an autonomous closed-loop control system structured across three functional planes: the \textbf{Data Plane}, the \textbf{Control Plane}, and the \textbf{Intelligence Plane}. Figure~\ref{fig:closed_loop_arch} illustrates the top-level architectural layout and the continuous interaction cycle.
+The prototype is a closed-loop control system structured across three functional planes: the \textbf{Data Plane}, the \textbf{Control Plane}, and the \textbf{Intelligence Plane}. Figure~\ref{fig:closed_loop_arch} illustrates the top-level architectural layout and the continuous interaction cycle.
 
 \begin{figure}[htbp]
 \centering
@@ -227,7 +227,7 @@ The 4-tier candidate routing pipeline computes selectable paths as follows:
     \begin{equation}
     P_2 = \arg\min_{P \in \mathcal{P}_{\text{simple}} \setminus \{P_0, P_1\}} |E(P) \cap E(P_0)|,
     \end{equation}
-    breaking ties by path hop length. This guarantees an alternate detour path when primary links experience localized bottlenecks.
+    breaking ties by path hop length. This gives an alternative that shares as few links as possible with the shortest path.
     \item \textbf{Tier 3 ($P_3$ --- Dynamic Load-Aware Path):} Recomputed on each routing invocation using Dijkstra's algorithm parameterized by a non-linear congestion cost function $c_{\text{dynamic}}(e)$:
     \begin{equation}
     \label{eq:dynamic_cost}
@@ -566,11 +566,11 @@ The multi-controller pool operates as follows:
 
 \subsection{OpenFlow 1.3 Group Tables and Data-Plane Protection}
 \label{sec:group_tables}
-While standard OpenFlow flow entries forward packets to a single output port, OpenFlow 1.3 Group Tables (ONF TS-025 \S5.6) enable advanced multi-path forwarding, multicast replication, and autonomous data-plane link protection \cite{onf2012openflow}. A group table entry consists of a 32-bit \code{group_id}, a group type, and an ordered list of action buckets (\code{OFPBucket}), each with optional parameters such as \code{weight}, \code{watch_port}, and \code{watch_group}.
+While standard OpenFlow flow entries forward packets to a single output port, OpenFlow 1.3 Group Tables (ONF TS-025 \S5.6) enable advanced multi-path forwarding, multicast replication, and data-plane link protection \cite{onf2012openflow}. A group table entry consists of a 32-bit \code{group_id}, a group type, and an ordered list of action buckets (\code{OFPBucket}), each with optional parameters such as \code{weight}, \code{watch_port}, and \code{watch_group}.
 
 The prototype controller (\code{controller/routing_module.py}) configures three distinct OpenFlow 1.3 group types:
 \begin{enumerate}
-    \item \textbf{Fast Failover (\code{OFPGT_FF}):} Deployed for sub-millisecond link protection without invoking controller round-trips. Each bucket monitors an egress switch port via \code{watch_port}. The switch hardware/OVS evaluates bucket liveness in hardware; as long as the primary \code{watch_port} link state is UP, all traffic traverses Bucket 0. The instant the primary port drops, the datapath automatically shifts traffic to Bucket 1 (the backup path) without control-plane intervention.
+    \item \textbf{Fast Failover (\code{OFPGT_FF}):} Used to keep a backup path in the switch, so that a link failure is handled without a controller round-trip (the switch-over time was not measured). Each bucket monitors an egress switch port via \code{watch_port}. Open vSwitch checks the liveness of each bucket; as long as the primary \code{watch_port} link state is UP, all traffic traverses Bucket 0. When the primary port goes down, the datapath shifts traffic to Bucket 1 (the backup path) without control-plane intervention.
     \item \textbf{Select (\code{OFPGT_SELECT}):} Deployed for Weighted Cost Multi-Path (WCMP) load balancing. Actions are distributed across buckets proportionally to their assigned 16-bit integer weights $W(p) \in [1, 100]$ computed via the Softmax distribution in (\ref{eq:wcmp_bucket_weights}). The switch hashes packet 5-tuples (IP source/destination, protocol, transport ports) to select a bucket, preserving per-flow packet ordering.
     \item \textbf{All (\code{OFPGT_ALL}):} Deployed for broadcast, multicast, and flood-tree distribution, duplicating packets to all active buckets (e.g., for LLDP link discovery and ARP resolution).
 \end{enumerate}

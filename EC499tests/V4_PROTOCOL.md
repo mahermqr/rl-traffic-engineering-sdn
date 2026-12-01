@@ -55,3 +55,48 @@ tested captured it. v4 tries improved learning methods (chosen after a literatur
    14 fabric + 12 mesh). Jobs ran in a fixed shuffled order (random.Random(0)), so the finished set is a
    random subset, not a selection. v4 is trained on exactly these 61 files; nothing about the validation
    or test sets was looked at before this cutoff.
+3. (2026-11-30, written before any of the runs below.) Confirmation and retraining.
+   a. Confirmation test of the frozen final D3QN (`models/dqn_router_v4.pth`, seed 2, tau 1, unchanged): a second
+      untouched test set, workload seeds 2051-2055 on the five fabrics and random meshes 31-40 (workload seed 2051),
+      standard and heavy protocol. Policies: final D3QN, D3QN (base), Greedy, WSP, LLR (no planner). Same
+      statistics and decision rule as above (fabric 95 % CI of the gain over Greedy must exclude zero). Run once
+      by `EC499tests/evaluate_confirmation_test.py` (output `logs/confirmation_test_results.json`); the result is
+      reported whatever it is, next to the first test, and does not replace it.
+   b. Packet-level trials with the final D3QN: the same Mininet matrix and analysis as the 160-trial base run
+      (2 topologies x TCP/UDP x policies x 10 replicates, random order, seed 2031), with the final D3QN added as a
+      policy. Reported next to the base run.
+   c. Retraining: the teacher-data generator is resumed with unchanged settings until all 160 planned instances
+      exist; then `v4_train.py` is rerun unchanged (seeds 1-5, tau grid {0, 0.25, 0.5, 1}, selection on validation
+      only) and saved separately (`models/v5/`, `models/dqn_router_v5.pth`). The retrained model is tested once on
+      a third untouched set, workload seeds 2061-2065 on the fabrics and meshes 41-50 (workload seed 2061), both
+      protocols, with the same decision rule. Whether it replaces the current final D3QN is decided by the
+      validation score only, before its test is run.
+4. (2026-11-30, after the amendment-3 runs, before any evaluation listed in this amendment.) Outcome and reporting.
+   - Replacement (3c): the retrained model (`models/dqn_router_v5.pth`, seed 2, tau 0.5) has validation score
+     0.848 against 0.856 for the current final D3QN (`models/dqn_router_v4.pth`; lower is better), so by the rule
+     fixed in 3c it replaces it and becomes the final D3QN. This was decided from `logs/v4_dev/v5_training.json`
+     before its test was read. The earlier model is kept and reported as "D3QN, 61-instance model".
+   - The Mininet run of 3b used the 61-instance model (it ran before the retrained model existed); 199 of 200
+     trials succeeded. Its result is reported for that model; the retrained model was run later under amendment 5.
+   - Additional evaluation, reporting only: the retrained model is run once on the earlier test sets (the
+     amendment-1 test set, the 3a confirmation set and the seven earlier test sets of the base model) so it can be
+     compared with the other models on the same instances. These sets were already looked at, so this is not an
+     untouched test; nothing about any model is changed after it. Outputs `logs/final_v5_on_v4_test_set.json`,
+     `logs/final_v5_on_confirmation_set.json`, `logs/final_v5_existing_tests.json`.
+5. (2026-12-01, before the run.) Packet-level trials with the final D3QN (`models/dqn_router_v5.pth`, selected by
+   `agent/v4_policy.default_model_path()`): the same Mininet matrix and analysis as 3b (2 topologies x TCP/UDP x
+   SPF, LLR, Greedy, D3QN (base), final D3QN x 10 replicates, random order, seed 2031), output
+   `logs/mininet_v5/`. Run once and reported whatever it shows, next to the base and round-1 runs; nothing about
+   any model is changed afterwards.
+   Outcome (2026-12-01): the run was stopped at the author's request after 36 of 200 trials
+   (`logs/mininet_trials/mininet_20261130T222724Z_seed2031`), before any result was looked at. The partial run is
+   not analysed or reported; the final D3QN remains untested in Mininet.
+   Restart (2026-12-01, before any result was looked at): at the author's request the amendment-5 run is started
+   again from the beginning with the unchanged design and seed; this complete run is the one reported. The stopped
+   partial run stays unanalysed.
+   Result (2026-12-01): run `mininet_20261130T230648Z_seed2031`, 200 of 200 trials, analysis
+   `logs/mininet_v5/mininet_measured_analysis_v5.json`. Final D3QN against Greedy, paired throughput difference
+   (95 % bootstrap CI): Tree TCP -14.9 [-16.7, -13.1] Mbps, Tree UDP -15.5 [-18.5, -12.2] Mbps (UDP loss +22.6
+   points); Fat-Tree TCP +0.7 [+0.3, +1.2] Mbps, Fat-Tree UDP +0.6 [-0.1, +1.3] Mbps. The Tree loss repeats the
+   round-1 result and the offline first-decision check (advantage 3.1 > tau = 0.5 for the 30 Mbps bypass path).
+   Reported as is; no model was changed.

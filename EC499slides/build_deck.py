@@ -44,9 +44,10 @@ TITLE = 'Reinforcement Learning for Adaptive Traffic Engineering in Software-Def
 AUTHOR, AUTHOR_ID, SUPERVISOR = 'Maher Abdulnasir Alqadhi', '2210249576', 'Dr. Suad El-Geder'
 
 # Dashboard algorithm colours (controller/static/index.html ALGO_COLORS)
-C = {'D3QN': '#7C3AED', 'D3QN (base)': '#A78BFA', 'Greedy': '#475569', 'WSP': '#10B981', 'LLR': '#EC4899',
-     'OSPF': '#F59E0B', 'ECMP': '#3B82F6', 'Dijkstra': '#EF4444', 'SPF': '#EF4444', 'Planner': '#0284C7'}
-GOOD, BAD, UNCLEAR = '#059669', '#E11D48', '#CBD5E1'
+# Same colours as the dashboard: department cyan for D3QN, muted colours for the baselines
+C = {'D3QN': '#1A8AA0', 'D3QN (base)': '#9ADDE9', 'Greedy': '#4D4D4D', 'WSP': '#C98A2B', 'LLR': '#9C6FB0',
+     'OSPF': '#8C939B', 'ECMP': '#5E9A6B', 'Dijkstra': '#B9534A', 'SPF': '#B9534A', 'Planner': '#2F6E8E'}
+GOOD, BAD, UNCLEAR = '#2E8B57', '#C0392B', '#D5DADF'
 
 SECTIONS = [('01', 'Problem and approach'), ('02', 'Method and training'), ('03', 'Results'),
             ('04', 'Beating Greedy'), ('05', 'System and conclusion')]
@@ -80,13 +81,13 @@ class Deck:
 
 
 def _chrome(section):
-    out = [rect(0, 0, 1920, 76, fill='#FFFFFF'), rect(0, 76, 1920, 1.5, fill=LINE),
-           oval(48, 31, 14, 14, fill=VIOLET), text(72, 18, 300, 40, 'Adaptive SDN', size=26, bold=True, valign='m'),
-           text(250, 18, 300, 40, '// D3QN TE', size=17, color=DIM, mono=True, valign='m', spacing=2)]
-    out += pill(1690, 19, 'EC499 · 2026', color=INK2, size=16, w=190)
+    """Plain header: university crest, department line, thin cyan rule; section name on the right."""
+    out = [image(48, 17, 66, 44, 'assets/uot_logo.png'), image(124, 16, 46, 46, 'assets/ce_mark.png'),
+           text(186, 17, 1000, 44, 'EC499 Graduation Project · Department of Computer Engineering, University of Tripoli',
+                size=18, color=DIM, valign='m'),
+           rect(0, 76, 1920, 3, fill=CYAN)]
     if section:
-        w = len(section) * 16 * 0.72 + 44
-        out += pill(1690 - 16 - w, 19, section.upper(), color=VIOLET, size=16, w=w)
+        out.append(text(1200, 17, 672, 44, section, size=18, color=INK2, bold=True, align='r', valign='m'))
     return out
 
 
@@ -94,6 +95,11 @@ def footer(s, n, total):
     s.add(rect(96, 1022, 1728, 1.5, fill=LINE),
           text(96, 1034, 1300, 28, s.source, size=15, color=MUTED, mono=True),
           text(1224, 1034, 600, 28, f'{AUTHOR} · {n} / {total}', size=15, color=MUTED, mono=True, align='r'))
+
+
+def legend(x, y, label, color, g=1, delay=0, size=21, w=260):
+    return [rect(x, y + size * 0.3, size * 0.9, size * 0.9, fill=color, radius=3, g=g, delay=delay),
+            text(x + size * 1.5, y, w - size * 1.5, size * 1.5, label, size=size, g=g, delay=delay, valign='m')]
 
 
 def bullets(x, y, w, items, g=1, size=28, gap=22, stagger=150, color=INK):
@@ -175,7 +181,7 @@ def table(x, y, cols, header, rows, g=1, row_h=56, size=22, stagger=90, bold_row
         for c, val in enumerate(row):
             cx = x + sum(cols[:c])
             if (r, c) in hl_cells:
-                out.append(rect(cx + 8, yy + 8, cols[c] - 10, row_h - 16, fill='#D1FAE5', radius=8, g=g, delay=d))
+                out.append(rect(cx + 8, yy + 8, cols[c] - 10, row_h - 16, fill='#DFF1E6', radius=6, g=g, delay=d))
             out.append(text(cx + 14, yy, cols[c] - 28, row_h, val, size=size, mono=c > 0,
                             bold=(r in bold_rows) or (c == 0 and first_bold and False), align='l' if c == 0 else 'r',
                             valign='m', color=VIOLET if r in bold_rows else INK, g=g, delay=d))
@@ -214,6 +220,9 @@ def data():
     d['final_rows'] = rd.final_model_table_rows()
     d['v4'] = rd.v4_results()
     d['v4train'] = rd.v4_training()
+    d['v4train1'] = rd.v4_training('v4')
+    d['final_tests'] = rd.final_tests()
+    d['mn_final'] = rd.mininet_final()
     d['foresight'] = rd.foresight()
     d['strong'] = rd.strong_planner_dev()
     return d
@@ -266,8 +275,8 @@ def build(d):
                     'controller, compared fairly with the strongest baseline.', title='Title')
     s.section, s.source = '', ''
     s.add(_chrome(''))
-    s.add(image(96, 130, 96, 96, 'assets/uot_logo.png'), image(206, 130, 96, 96, 'assets/engineering_logo.png'),
-          text(322, 138, 700, 80, 'University of Tripoli\nFaculty of Engineering · Department of Computer Engineering',
+    s.add(image(96, 126, 144, 96, 'assets/uot_logo.png'), image(256, 114, 91, 120, 'assets/ce_logo.png'),
+          text(372, 138, 700, 80, 'University of Tripoli\nFaculty of Engineering · Department of Computer Engineering',
                size=20, color=DIM, line_h=1.45))
     s.add(text(96, 290, 980, 30, 'Graduation project · EC499 · Spring 2026', size=20, color=VIOLET, bold=True, mono=True,
                spacing=3, upper=True))
@@ -302,7 +311,7 @@ def build(d):
         s.section, s.source = f'{n} · {t}', ''
         s.add(_chrome(f'{n} · {t}'),
               rect(96, 300, 12, 420, fill=VIOLET, radius=6, g=0),
-              text(150, 290, 900, 260, n, size=240, bold=True, mono=True, color='#DDD6FE', line_h=1.0),
+              text(150, 290, 900, 260, n, size=240, bold=True, mono=True, color='#CDEEF4', line_h=1.0),
               text(150, 560, 1500, 110, t, size=84, bold=True, line_h=1.1),
               text(152, 680, 1500, 40, f'Part {n} of 05 · {line2}', size=26, color=DIM, mono=True))
         D.slides.append(s)
@@ -331,7 +340,7 @@ def build(d):
                                    '**Greedy** places the flow on each candidate and takes the cheapest: the '
                                    'strongest baseline.'], g=2, size=27)
     s.add(b)
-    s.add(card(920, 850, 900, 120, g=3, fill=VIOLET_BG, stroke='#DDD6FE', accent=VIOLET),
+    s.add(card(920, 850, 900, 120, g=3, fill=VIOLET_BG, stroke='#CDEEF4', accent=VIOLET),
           text(956, 868, 840, 90, '**Goal:** for every new flow, pick the path that keeps hops, delay, jitter, loss and '
                                   'congestion low over a whole stream of flows.', size=24, g=3, line_h=1.35))
 
@@ -371,9 +380,9 @@ def build(d):
             s.add(rect(250 + c * 128, 372 + r * 86, 116, 64, fill=VIOLET_BG if hl else SURFACE,
                        stroke=VIOLET if hl else LINE, stroke_w=1.5, radius=10, g=1, delay=r * 120))
     s.add(text(96, 726, 140, 60, 'global', size=22, bold=True, valign='m', g=1, delay=500),
-          rect(250, 726, 244, 64, fill='#FEF3C7', stroke=AMBER, stroke_w=1.5, radius=10, g=1, delay=500),
+          rect(250, 726, 244, 64, fill='#FBF3E2', stroke=AMBER, stroke_w=1.5, radius=10, g=1, delay=500),
           text(250, 726, 244, 64, 'peak network load', size=18, align='c', valign='m', g=1, delay=500),
-          rect(506, 726, 244, 64, fill='#FEF3C7', stroke=AMBER, stroke_w=1.5, radius=10, g=1, delay=500),
+          rect(506, 726, 244, 64, fill='#FBF3E2', stroke=AMBER, stroke_w=1.5, radius=10, g=1, delay=500),
           text(506, 726, 244, 64, 'demand of this flow', size=18, align='c', valign='m', g=1, delay=500),
           text(96, 820, 800, 40, '4 paths × 5 numbers + 2 global = **22 numbers**', size=24, g=1, delay=600))
     s.add(card(960, 316, 864, 300, g=2, accent=VIOLET),
@@ -443,7 +452,7 @@ def build(d):
     s.add(card(96, 320, 560, 560, g=1), text(130, 344, 500, 30, 'Policies', size=18, color=VIOLET, bold=True, mono=True,
                                               spacing=2, upper=True, g=1))
     for k, a in enumerate(['D3QN', 'D3QN (base)', 'Greedy', 'WSP', 'LLR', 'ECMP', 'OSPF', 'Dijkstra']):
-        s.add(pill(130 + (k % 2) * 250, 396 + (k // 2) * 66, a, color=C[a], size=20, g=1, delay=k * 70, w=230))
+        s.add(legend(130 + (k % 2) * 250, 396 + (k // 2) * 62, a, C[a], g=1, delay=k * 70, w=240))
     s.add(text(130, 680, 500, 180, 'Greedy places the flow on every candidate and takes the one with the lowest cost: '
                                    'the strongest baseline.', size=21, color=INK2, g=1, line_h=1.4))
     s.add(card(684, 320, 560, 560, g=2), text(718, 344, 500, 30, 'Networks', size=18, color=VIOLET, bold=True, mono=True,
@@ -471,10 +480,11 @@ def build(d):
     red = 100 * (base_means['D3QN'] - K['base_cost']) / K['base_cost']
     vsg = 100 * (base_means['D3QN'] - base_means['Greedy']) / base_means['Greedy']
     s = D.new('03 · Results', 'Results · 5 fabrics', f'D3QN is {abs(red):.0f} % cheaper than the best classical method '
-              f'and level with Greedy ({vsg:+.1f} %)',
-              'Both halves: much cheaper than classical routing, and level with Greedy, which optimises the same cost '
-              'directly. The base model was 4.6 % dearer than Greedy; the final model closes that gap.',
-              'Source: logs/routing_tournament_results.json · logs/improved_existing_tests.json (test seed 42)')
+              + (f'and {abs(vsg):.1f} % cheaper than Greedy' if vsg < -0.5 else f'and level with Greedy ({vsg:+.1f} %)'),
+              'Both halves: much cheaper than classical routing, and cheaper than Greedy, which optimises the same cost '
+              'directly, on this test set. The base model was 4.6 % dearer than Greedy; the final model closes that gap. '
+              'On its own untouched test set the standard-traffic gain is not significant (later slide).',
+              'Source: logs/routing_tournament_results.json · logs/final_v5_existing_tests.json (test seed 42)')
     s.add(text(96, 300, 900, 30, 'mean routing cost, test seed 42 (lower is better)', size=19, color=DIM, mono=True, g=1))
     s.add(hbar_chart(96, 344, 1020, [(a, base_means[a], C[a], a == 'D3QN') for a in order], g=1, row_h=74))
     for k, (v, l, col) in enumerate(((f'{red:+.1f} %', f'vs WSP, the best classical method ({base_means["D3QN"]:.2f} vs '
@@ -499,7 +509,7 @@ def build(d):
     s = D.new('03 · Results', 'Results · per fabric', 'Each classical method fails badly somewhere; D3QN and Greedy '
               'stay close to the best everywhere',
               'Green cells are within 0.5 % of the cheapest on that fabric. On the Tree, OSPF happens to be cheapest; '
-              'WSP and LLR fail there.', 'Source: logs/routing_tournament_results.json · logs/improved_existing_tests.json')
+              'WSP and LLR fail there.', 'Source: logs/routing_tournament_results.json · logs/final_v5_existing_tests.json')
     s.add(table(96, 320, [300] + [238] * len(cols_), ['fabric'] + [c[0] for c in cols_], rows, g=1, row_h=88, size=25,
                 hl_cells=hl, stagger=130))
     s.add(text(96, 880, 1700, 80, 'Routing cost per fabric, test seed 42 · green = within 0.5 % of the cheapest', size=20,
@@ -519,29 +529,32 @@ def build(d):
               f'method on {wins} of 10',
               'The meshes come from the same random-graph family as part of the training data: this is generalisation to '
               'unseen instances, not to arbitrary network classes.',
-              'Source: logs/unseen_topologies_results.json · logs/improved_existing_tests.json (topology seeds 1–10)')
+              'Source: logs/unseen_topologies_results.json · logs/final_v5_existing_tests.json (topology seeds 1–10)')
     s.add(text(96, 300, 900, 30, 'mean routing cost over 10 unseen meshes', size=19, color=DIM, mono=True, g=1))
     s.add(hbar_chart(96, 344, 1020, [(a, um[a], C[a], a == 'D3QN') for a in order], g=1, row_h=74, fmt='{:.3f}'))
     s.add(kpi(1200, 330, 624, 200, f'{wins} / 10', 'meshes where D3QN beats every classical method', VIOLET, g=2),
           kpi(1200, 556, 624, 200, f'{um["D3QN"]:.3f}', f'D3QN mean cost · Greedy {um["Greedy"]:.3f} · '
                                                         f'base {um["D3QN (base)"]:.3f}', INK, g=2, delay=150))
-    s.add(card(1200, 782, 624, 170, g=3, fill='#FFFBEB', stroke='#FDE68A', accent=AMBER),
+    s.add(card(1200, 782, 624, 170, g=3, fill='#FBF6EC', stroke='#E8D3A9', accent=AMBER),
           text(1230, 800, 570, 140, 'Same random-graph family as part of the training data: unseen **instances**, not '
                                     'arbitrary network types.', size=21, g=3, line_h=1.4))
 
     # heavy + fresh
-    s = D.new('03 · Results', 'Results · more test sets', 'Heavy flows and a fresh test set: D3QN is cheaper than the '
-              'base model everywhere and never more than 0.3 % above Greedy',
+    _more = fr[1:] if fr else []
+    _nb = sum(f < b - 1e-9 for _, f, b, *_ in _more)
+    _worst = max((100 * (f - g) / g for _, f, _, g, *_ in _more), default=0)
+    s = D.new('03 · Results', 'Results · more test sets', f'Heavy flows and a fresh test set: D3QN is cheaper than the '
+              f'base model on {_nb} of {len(_more)} and never more than {max(_worst, 0.05):.1f} % above Greedy',
               'The fresh test set was fixed in writing before the base model was trained; the final model was run on '
-              'it once afterwards. Bold violet = D3QN.',
-              'Source: logs/heavy_load_tournament_results.json · logs/fresh_test_results.json · logs/improved_existing_tests.json')
+              'it once afterwards. Highlighted = D3QN cheapest or tied with Greedy.',
+              'Source: logs/heavy_load_tournament_results.json · logs/fresh_test_results.json · logs/final_v5_existing_tests.json')
     rows = [[lab.replace(' (fresh, seed 2031)', ' · fresh').replace(' (seed 42)', ' · seed 42'),
              f'{fin:.3f}' if fin < 10 else f'{fin:.2f}', f'{base:.3f}' if base < 10 else f'{base:.2f}',
              f'{gr:.3f}' if gr < 10 else f'{gr:.2f}', f'{bc:.2f} ({bn})'] for lab, fin, base, gr, bn, bc in fr[1:]]
     hl = {(i, 1) for i, r in enumerate(fr[1:]) if r[1] <= min(r[2], r[3]) + 1e-9}
     s.add(table(96, 320, [620, 250, 280, 250, 328], ['test set', 'D3QN', 'D3QN (base)', 'Greedy', 'best classical'],
-                rows, g=1, row_h=84, size=24, hl_cells=hl, stagger=140))
-    s.add(text(96, 900, 1728, 60, 'Mean routing cost (lower is better) · green = D3QN cheapest or tied with Greedy',
+                rows, g=1, row_h=78, size=24, hl_cells=hl, stagger=140))
+    s.add(text(96, 920, 1728, 60, 'Mean routing cost (lower is better) · green = D3QN cheaper than both D3QN (base) and Greedy (mesh rows differ after the third decimal)',
                size=20, color=DIM, mono=True, g=1, delay=1000))
 
     # robustness
@@ -637,8 +650,8 @@ def build(d):
                       text(bx - 10, y0 + h - bh - 30, bw + 20, 26, f'{v:.1f}', size=16, mono=True, align='c', g=1,
                            delay=gi * 200 + pi * 60 + 300))
         for pi, p in enumerate(pol):
-            s.add(pill(1320, 380 + pi * 62, 'D3QN (base)' if p == 'D3QN' else p,
-                       color=C['D3QN (base)'] if p == 'D3QN' else C[p], size=19, w=260, g=1))
+            s.add(legend(1320, 380 + pi * 56, 'D3QN (base)' if p == 'D3QN' else p,
+                         C['D3QN (base)'] if p == 'D3QN' else C[p], g=1))
         b, _ = bullets(1320, 660, 500, ['mean throughput of the measured flow, Mbps, 10 replicates',
                                         '2 topologies × TCP/UDP × 4 policies × 10 runs, random order'], g=2, size=21)
         s.add(b)
@@ -700,62 +713,113 @@ def build(d):
             xx = 96 + pi * 880
             s.add(text(xx, 310, 820, 30, wname, size=22, bold=True, g=1 + pi))
             s.add(gain_chart(xx, 360, 840, rows, g=1 + pi, row_h=82, label_w=280))
-        s.add(card(96, 860, 1728, 110, g=3, fill='#FFFBEB', stroke='#FDE68A', accent=AMBER),
+        s.add(card(96, 860, 1728, 110, g=3, fill='#FBF6EC', stroke='#E8D3A9', accent=AMBER),
               text(130, 878, 1660, 80, 'A planner that simulates 32 possible futures per decision does beat Greedy on '
-                                       'standard traffic, but needs about a second per flow: far too slow for a '
+                                       'standard traffic, but needs a few seconds per flow: far too slow for a '
                                        'controller that receives a flow every 0.4 s.', size=22, g=3, line_h=1.4))
 
     v4, tr = d['v4'], d['v4train']
+    own = None
     if v4:
         s = D.new('04 · Beating Greedy', 'The final model', 'D3QN learns the planner\'s corrections, so it plans ahead in '
                   'one forward pass',
                   'Approximate policy iteration: Monte-Carlo evaluation of Greedy by the planner, then one improvement '
                   'step learned by the network. It keeps Greedy\'s choice unless the predicted advantage is large.',
-                  'Source: EC499tests/V4_PROTOCOL.md · logs/v4_dev/v4_training.json')
+                  f'Source: EC499tests/V4_PROTOCOL.md · logs/v4_dev/{"v5" if rd.final_replaced() else "v4"}_training.json')
         n_dec = tr['data']['decisions'] if tr else 5300
-        s.add(flow_boxes(96, 340, 1728, 230, [('Look-ahead planner', '32 imagined futures per decision on training '
+        n_inst = tr['data']['instances'] if tr else 61
+        tau = (tr or {}).get('selected', {}).get('tau', v4['v4_model']['tau'])
+        s.add(flow_boxes(96, 340, 1728, 230, [('Look-ahead planner', '24 imagined futures per decision on training '
                                                                      'topologies'),
                                               (f'{n_dec:,} labels', 'how much cheaper each path is than Greedy\'s, '
                                                                     'in the long run'),
                                               ('Advantage network', 'same dueling network; input = 22 numbers + '
                                                                     'Greedy\'s choice'),
                                               ('D3QN decision', f'take Greedy\'s path unless another path\'s predicted '
-                                                                f'advantage > τ = {v4["v4_model"]["tau"]:g}')],
+                                                                f'advantage > τ = {tau:g}')],
                          g=1, hl=3, size=23))
         sel = tr['selected'] if tr else {}
         refs = tr['references'] if tr else {}
-        for k, (v, l, col) in enumerate(((f'{n_dec:,}', 'planner-labelled decisions (61 training instances)', VIOLET),
+        for k, (v, l, col) in enumerate(((f'{n_dec:,}', f'planner-labelled decisions ({n_inst} training instances)', VIOLET),
                                          (f'{sel.get("validation_score", 0):.4f}',
                                           f'validation score (Greedy {refs.get("Greedy (Min Cost)", {}).get("validation_score", 0):.4f})',
                                           INK),
-                                         ('< 1 ms', 'per decision, like the base model; the planner needs ~1 s', INK))):
+                                         ('< 1 ms', 'per decision (median 0.5 ms); the planner needs a few seconds', INK))):
             s.add(kpi(96 + k * 590, 640, 548, 200, v, l, color=col, g=2, delay=k * 150))
-        s.add(text(96, 880, 1728, 80, 'Method, threshold grid and a new test set were written down before training; '
-                                      'the model was chosen on validation data only.', size=22, color=DIM, g=3))
+        r1 = d['v4train1'] or {}
+        s.add(text(96, 880, 1728, 80, 'Method, threshold grid and test sets were written down before training; the model '
+                                      'was chosen on validation data only. '
+                                      + (f'A first version trained on {r1["data"]["instances"]} instances (round 1) was '
+                                         'replaced by this one on validation score, before its test.' if rd.final_replaced() and r1 else ''),
+                   size=22, color=DIM, g=3, line_h=1.4))
 
-        s = D.new('04 · Beating Greedy', 'The final model · one-shot test', 'On a new test set fixed in advance, D3QN '
-                  'beats Greedy on standard traffic and ties on heavy traffic',
-                  'Test run once after the model was frozen. "Beats Greedy" needed the 95 % interval to exclude zero on '
-                  'the fabrics: it does, narrowly (+0.04 % at the lower end).', 'Source: logs/v4_test_results.json')
-        vd = v4['decision_rule_verdict_fabrics']
-        for pi, w_ in enumerate(('standard', 'heavy')):
-            b_ = v4['summary'][f'{w_}/fabric']
-            rows = []
-            for key, lab, col in (('Strong planner', 'Planner (slow)', C['Planner']), ('D3QN-v4', 'D3QN', C['D3QN']),
-                                  ('D3QN v3', 'D3QN (base)', C['D3QN (base)']), ('WSP (Widest Path)', 'WSP', C['WSP'])):
-                x = b_.get(f'gain_vs_greedy_pct::{key}')
-                if x:
-                    rows.append((lab, x['mean'], x['ci95'][0], x['ci95'][1], col))
-            xx = 96 + pi * 880
-            s.add(text(xx, 310, 820, 30, f'{w_.capitalize()} traffic · 25 fabric instances', size=22, bold=True, g=1 + pi))
-            s.add(gain_chart(xx, 370, 840, rows, g=1 + pi, row_h=92, label_w=240))
-            ok = vd[w_] == 'beats Greedy'
-            s.add(pill(xx + 240, 790, {'beats Greedy': 'beats Greedy', 'tie with Greedy': 'tie with Greedy',
-                                       'worse than Greedy': 'worse than Greedy'}[vd[w_]],
-                       color=GOOD if ok else INK2, size=22, solid=ok, g=1 + pi, delay=900))
-        s.add(text(96, 880, 1728, 80, 'Bars: mean cost saved versus Greedy; whiskers: 95 % bootstrap interval. '
-                                      'Workload seeds 2041–2045 on the five fabrics, decided by a rule written before '
-                                      'training.', size=20, color=DIM, g=3))
+        ft = d['final_tests']
+        own = next((t for t in ft if t['untouched_for'] == 'final' and t['final']), None)
+        if own:
+            vd = own['final']['verdict']
+            word = {'beats Greedy': 'beats Greedy', 'tie with Greedy': 'ties', 'worse than Greedy': 'is worse'}
+            s = D.new('04 · Beating Greedy', 'The final model · three test sets',
+                      f'On its own untouched test set D3QN {word[vd["heavy"]]} under heavy traffic '
+                      f'({own["final"]["gain"]["heavy/fabric"]["mean"]:+.1f} %) and {word[vd["standard"]]} under standard traffic',
+                      'Test set 3 was fixed before the retraining and run once. Sets 1 and 2 had been the round-1 model\'s '
+                      'untouched tests; the final model was run on them once afterwards, for reporting only. "Beats '
+                      'Greedy" needs the 95 % interval on the fabrics to exclude zero.',
+                      'Source: logs/v5_test_results.json · logs/final_v5_on_*.json · logs/v4_test_results.json · '
+                      'logs/confirmation_test_results.json')
+            for pi, w_ in enumerate(('standard', 'heavy')):
+                rows = []
+                for t in sorted(ft, key=lambda t: t['untouched_for'] != 'final'):
+                    tag = t['name'].replace('Test set ', 'Set ')
+                    for m, lab, col in (('final', 'D3QN', C['D3QN']), ('round1', 'Round 1', C['D3QN (base)'])):
+                        if t[m] and t[m]['gain'].get(f'{w_}/fabric'):
+                            x = t[m]['gain'][f'{w_}/fabric']
+                            star = ' *' if t['untouched_for'] == ('final' if m == 'final' else 'round1') else ''
+                            rows.append((f'{tag} · {lab}{star}', x['mean'], x['ci95'][0], x['ci95'][1], col))
+                xx = 96 + pi * 880
+                s.add(text(xx, 310, 820, 30, f'{w_.capitalize()} traffic · 25 fabric instances per set', size=22, bold=True,
+                           g=1 + pi))
+                s.add(gain_chart(xx, 360, 840, rows, g=1 + pi, row_h=78, label_w=270))
+                ok = vd[w_] == 'beats Greedy'
+                s.add(pill(xx + 270, 820, ('own test: ' + vd[w_]), color=GOOD if ok else INK2, size=21, solid=ok,
+                           g=1 + pi, delay=900))
+            s.add(text(96, 900, 1728, 70, '* untouched test of that model. Bars: mean cost saved versus Greedy; whiskers: '
+                                          '95 % bootstrap interval. Meshes: all intervals include zero (see the thesis).',
+                       size=20, color=DIM, g=3))
+
+        mf = d['mn_final']
+        if mf:
+            S = mf['summ']
+            fin = mf['model'] == 'final'
+            r1p = (mf.get('round1') or {}).get('pairs', {})
+            r1t = r1p.get(('tree', 'tcp', 'd3qn_final_vs_greedy'), {}).get('throughput_mbps', {})
+            s = D.new('04 · Beating Greedy', 'The final model · Mininet',
+                      ('In Mininet the final model loses to Greedy on the Tree: its corrections do not transfer'
+                       if fin else 'In Mininet the planner-taught model loses to Greedy on the Tree: its corrections do not transfer'),
+                      ('Re-creating its first decision offline: on the empty Tree the final model predicts an advantage of '
+                       '3.1 > τ = 0.5 for the short path over a 30 Mbps bypass link, and overrides Greedy. '
+                       + (f'The round-1 model did the same ({r1t["mean_improvement"]:+.1f} Mbps TCP against Greedy).' if r1t else '')
+                       if fin else
+                       'This run used the round-1 model (it ran before the retraining). Re-creating its first decision '
+                       'offline: on the empty Tree it predicts an advantage of 1.33 > τ = 1 for the short path over a 30 Mbps '
+                       'bypass link. The final model predicts 3.1 for the same path, so it would very likely do the same.'),
+                      f'Source: run {mf["run_id"]} · {mf["path"]} · '
+                      'EC499tests/check_mininet_first_decision.py')
+            pol = [('spf', 'SPF', C['Dijkstra']), ('llr', 'LLR', C['LLR']), ('greedy', 'Greedy', C['Greedy']),
+                   ('d3qn', 'D3QN (base)', C['D3QN (base)']), ('d3qn_final', mf['name'], C['D3QN'])]
+            for gi, (topo, proto, lab) in enumerate((('tree', 'tcp', 'Tree · TCP'), ('tree', 'udp', 'Tree · UDP'))):
+                rows = [(pl, S[(topo, proto, k)]['throughput_mbps']['mean'], col, k in ('greedy', 'd3qn_final'))
+                        for k, pl, col in pol
+                        if (topo, proto, k) in S]
+                xx = 96 + gi * 880
+                s.add(text(xx, 310, 820, 30, f'{lab} · mean throughput, Mbps', size=22, bold=True, g=1 + gi))
+                s.add(hbar_chart(xx, 370, 820, rows, g=1 + gi, row_h=78, label_w=230, fmt='{:.1f}', vmax=50))
+            s.add(card(96, 820, 1728, 140, g=3, fill='#FBF6EC', stroke='#E8D3A9', accent=AMBER),
+                  text(130, 840, 1660, 110, ('On the Fat-Tree the policies are within about 1 Mbps. The Tree\'s ' if fin
+                                             else 'On the Fat-Tree all five policies are within 0.5 Mbps. The Tree\'s ')
+                                            + 
+                                            '100/50/30 Mbps tiers are unlike the training topologies, so the gain shown '
+                                            'above holds only for the kinds of network D3QN was trained on.',
+                       size=22, g=3, line_h=1.4))
 
     # 7 · part 5 --------------------------------------------------------------------------------
     divider(4, 'the working controller, the limits and the answer')
@@ -774,8 +838,10 @@ def build(d):
     if ha and ha[0]:
         s.add(kpi(1200, 320, 624, 190, f'{ha[0]:.1f} ms', 'client recovery after the primary controller crashed', VIOLET,
                   g=2))
-    s.add(kpi(1200, 536, 624, 190, f'{d["tests"]}' + (f' + {e2e}' if e2e else ''), 'unit + end-to-end tests, all '
-                                                                                     'passing', INK, g=2, delay=150))
+    from deck_content import _all_tests
+    tests_txt = _all_tests()
+    s.add(kpi(1200, 536, 624, 190, tests_txt.split(' ')[0] + ' tests', tests_txt.split(': ', 1)[1] + '; all passing',
+              INK, g=2, delay=150))
     b, _ = bullets(1200, 760, 624, ['Standbys do not replicate controller state.',
                                     'OpenFlow reconnection was not measured.'], g=3, size=22, gap=10)
     s.add(b)
@@ -785,8 +851,10 @@ def build(d):
     lims = [('Model, not hardware', 'The main results come from an analytical queue model.'),
             ('Packet tests are small', 'Two topologies on one virtual machine; least-loaded routing and Greedy are '
                                        'better on Tree UDP.'),
-            ('Small gain over Greedy', 'D3QN beats Greedy narrowly and on one new test set; elsewhere it is level.'),
-            ('Base model in Mininet', 'The packet-level trials and the robustness study used the base model.'),
+            ('Small gain over Greedy', 'D3QN beats Greedy by a few per cent under heavy traffic; under standard '
+                                       'traffic it is level on its own test.'),
+            ('Does not transfer', 'In Mininet the final model, like its first version, lost clearly to Greedy on '
+                                  'the Tree, whose link tiers are unlike the training networks.'),
             ('Four candidate paths', 'The agent cannot choose a path outside the candidate set.'),
             ('No replicated control plane', 'The controller pool is active/standby only.')]
     for k, (h, t) in enumerate(lims):
@@ -796,16 +864,17 @@ def build(d):
               text(x + 34, y + 110, 490, 160, t, size=22, color=INK2, g=1 + k // 3, delay=(k % 3) * 150, line_h=1.45))
 
     s = D.new('05 · System and conclusion', 'Conclusion', 'Cheaper than classical routing, and a planner-taught D3QN '
-              'that edges ahead of Greedy',
+              'that beats Greedy under heavy load',
               'Close with the result and the main caveat together.')
     concl = [('Model results', f'{std[1]:.2f}' if std else '',
               f'mean cost on the five fabrics, against {std[5]:.2f} for {std[4]}; cheaper than every classical method on '
               f'{wins} of 10 unseen meshes.' if std else ''),
-             ('vs Greedy', '+0.58 %' if v4 else '',
-              'cost saved on a new test set (95 % CI 0.04 to 1.38); level on heavy traffic and on earlier test sets.'),
+             ('vs Greedy', (f'{own["final"]["gain"]["heavy/fabric"]["mean"]:+.1f} %' if own else ''),
+              (f'cost saved under heavy traffic on its own test set (95 % CI {own["final"]["gain"]["heavy/fabric"]["ci95"][0]:.1f} '
+               f'to {own["final"]["gain"]["heavy/fabric"]["ci95"][1]:.1f}); level under standard traffic.' if own else '')),
              ('Packet level', f'{mn["n"]} trials' if mn else '',
               'base model better than shortest path in 5 of 6 comparisons; not better than LLR or Greedy.'),
-             ('Next steps', 'Look ahead', 'more planner data, demand forecasts, more candidate paths, hardware tests.')]
+             ('Next steps', 'Transfer', 'teacher data from more varied networks, a Greedy fallback on unfamiliar links, hardware tests.')]
     for k, (h, big, t) in enumerate(concl):
         x = 96 + k * 440
         s.add(card(x, 320, 412, 560, g=1, delay=k * 180, accent=VIOLET if k < 2 else None),
@@ -885,7 +954,7 @@ def main():
     bg = background()
     slides = build(data())
     E.ASSET_BASE = SLIDES_DIR
-    E.write_pptx(slides, PPTX, background=bg)
+    E.write_pptx(slides, PPTX)
     E.write_html(slides, INDEX, title=f'EC499 Defense — {TITLE}')
     export(slides)
     clicks = sum(max([e.g for e in s.elements] + [0]) for s in slides)

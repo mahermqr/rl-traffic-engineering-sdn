@@ -24,11 +24,11 @@ import results_data as rd  # noqa: E402
 DQN = 'DQN (Ours)'
 NAME = {'OSPF (RFC 2328)': 'OSPF', 'Dijkstra SPF': 'Dijkstra', 'ECMP': 'ECMP',
         'WSP (Widest Path)': 'WSP', 'LLR (Least Loaded)': 'LLR', 'Greedy (Min Cost)': 'Greedy', DQN: 'D3QN'}
-# Dashboard palette (controller/static/index.html ALGO_COLORS): D3QN violet, D3QN (base) light violet
-COLOR = {'D3QN': '#7C3AED', 'D3QN (base)': '#A78BFA', 'WSP': '#10B981', 'LLR': '#EC4899', 'OSPF': '#F59E0B',
-         'Dijkstra': '#EF4444', 'ECMP': '#3B82F6', 'SPF': '#EF4444', 'Greedy': '#475569', 'GREEDY': '#475569',
-         'Planner': '#0284C7'}
-INK, MUTED, GRID, GOOD, BAD, NEUTRAL = '#0F172A', '#64748B', '#E2E8F0', '#15803D', '#B91C1C', '#94A3B8'
+# Computer Engineering department palette, shared with the dashboard and the deck
+COLOR = {'D3QN': '#1A8AA0', 'D3QN (base)': '#9ADDE9', 'WSP': '#C98A2B', 'LLR': '#9C6FB0', 'OSPF': '#8C939B',
+         'Dijkstra': '#B9534A', 'ECMP': '#5E9A6B', 'SPF': '#B9534A', 'Greedy': '#4D4D4D', 'GREEDY': '#4D4D4D',
+         'Planner': '#2F6E8E'}
+INK, MUTED, GRID, GOOD, BAD, NEUTRAL = '#1F2328', '#646B73', '#DCE1E6', '#2E8B57', '#C0392B', '#9AA1A9'
 FABRIC = {'Hierarchical Tree (7 Nodes)': 'Tree', 'Fat-Tree Clos Fabric (20 Nodes)': 'Fat-Tree',
           'Abilene US Backbone (12 Nodes)': 'Abilene', 'NSFNET Continental Mesh (14 Nodes)': 'NSFNET',
           'Spine-Leaf Fabric (12 Nodes)': 'Spine-Leaf'}
@@ -491,7 +491,7 @@ def loop_diagram(decision_ms, w=1740, h=400):
         x = 10 + i * (bw + gap)
         hl = title == 'Decide'
         out.append(f'<g class="pop" style="--i:{i * 2}"><rect x="{x}" y="{top}" width="{bw}" height="{bh}" rx="20" '
-                   f'fill="{"#F5F3FF" if hl else "white"}" stroke="{COLOR["D3QN"] if hl else "#CBD5E1"}" stroke-width="4"/>'
+                   f'fill="{"#EAF7FA" if hl else "white"}" stroke="{COLOR["D3QN"] if hl else "#CBD5E1"}" stroke-width="4"/>'
                    f'<text x="{x + bw / 2}" y="{top + 62}" text-anchor="middle" font-size="32" font-weight="800" '
                    f'fill="{COLOR["D3QN"] if hl else INK}" {TEXT}>{esc(title)}</text>')
         for j, line in enumerate(body.split('\n')):
@@ -531,7 +531,7 @@ def state_diagram(w=900, h=520):
         for j in range(4):
             hl = j == 1
             out.append(f'<rect class="pop" style="--i:{i}" x="{left + j * (cw + gx)}" y="{y}" width="{cw}" height="{ch}" rx="12" '
-                       f'fill="{"#DDD6FE" if hl else "#F5F3FF"}" stroke="{COLOR["D3QN"] if hl else "#DDD6FE"}" stroke-width="3"/>'
+                       f'fill="{"#CDEEF4" if hl else "#EAF7FA"}" stroke="{COLOR["D3QN"] if hl else "#CDEEF4"}" stroke-width="3"/>'
                        f'<text class="pop" style="--i:{i}" x="{left + j * (cw + gx) + cw / 2}" y="{y + ch / 2 + 9}" text-anchor="middle" '
                        f'font-size="26" font-style="italic" fill="{COLOR["D3QN"]}" {TEXT}>{["u", "û", "d", "h"][j]}<tspan font-size="18" dy="6">{r + 1}</tspan></text>')
             i += 1
@@ -583,7 +583,7 @@ def loop_vertical(decision_ms, w=900, h=570):
     for i, (title, body) in enumerate(steps):
         y = top + i * (bh + gap)
         hl = title == 'Decide'
-        out.append(f'<rect x="{bx}" y="{y}" width="{bw}" height="{bh}" rx="18" fill="{"#F5F3FF" if hl else "white"}" '
+        out.append(f'<rect x="{bx}" y="{y}" width="{bw}" height="{bh}" rx="18" fill="{"#EAF7FA" if hl else "white"}" '
                    f'stroke="{COLOR["D3QN"] if hl else "#CBD5E1"}" stroke-width="4"/>'
                    f'<text x="{bx + 30}" y="{y + 48}" font-size="36" font-weight="800" fill="{COLOR["D3QN"] if hl else INK}" {TEXT}>'
                    f'{i + 1}. {esc(title)}</text>'

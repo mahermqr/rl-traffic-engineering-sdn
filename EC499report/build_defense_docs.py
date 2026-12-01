@@ -26,13 +26,14 @@ sys.path.insert(0, str(PROJECT_DIR / "EC499slides"))
 sys.path.insert(0, str(REPORT_DIR / "report_builder"))
 
 import results_data as rd  # noqa: E402
-from deck_content import DQN, SHORT, build_slides_data  # noqa: E402
+from deck_content import DQN, SHORT, build_slides_data, final_model_bullets  # noqa: E402
 
 TITLE = "Reinforcement Learning for Adaptive Traffic Engineering in Software-Defined Networks"
 AUTHOR = "Maher Abdulnasir Alqadhi (ID 2210249576)"
 SUPERVISOR = "Dr. Suad El-Geder"
 INSTITUTION = "Department of Computer Engineering, Faculty of Engineering, University of Tripoli — Spring 2026"
 ORDER = rd.ORDER
+NAMING = "Naming: D3QN = final planner-taught model; D3QN (base) = original model. Unless a section says otherwise, results are for D3QN (base)."
 
 # ----------------------------------------------------------------------------- data
 
@@ -48,6 +49,12 @@ def results_rows():
         rows.append([SHORT[a], f"{mean(t['routing_cost'][a]):.2f}", f"{mean(t['latency_ms'][a]):.1f}",
                      f"{mean(t['packet_loss_pct'][a]):.2f}", f"{mean(t['bottleneck_util'][a]):.1f}",
                      f"{mean(t['jains_fairness'][a]):.3f}", f"{mean(u['routing_cost'][a]):.3f}"])
+    fin = rd.improved_existing()
+    if fin:
+        f, fu = fin['results']['standard_seed42_fabrics'], fin['results']['unseen_meshes_1_10']['routing_cost']
+        rows.append(['D3QN', f"{mean(f['routing_cost']):.2f}", f"{mean(f['latency_ms']):.1f}",
+                     f"{mean(f['packet_loss_pct']):.2f}", f"{mean(f['bottleneck_util']):.1f}",
+                     f"{mean(f['jains_fairness']):.3f}", f"{mean(fu):.3f}"])
     return ["Algorithm", "Cost", "Delay (ms)", "Loss (%)", "Bottleneck (%)", "Jain", "Unseen cost"], rows
 
 
@@ -69,7 +76,8 @@ def sections():
          ("Unseen random meshes", pick("Generalisation: Ten Unseen Random Meshes"))],
         [("Robustness across training seeds", pick("Robustness Across Training Seeds")),
          ("Ablation and held-out topologies", pick("Ablation and Held-Out Topologies")),
-         ("Reward sensitivity and MILP reference", pick("Reward Sensitivity and the MILP Reference"))],
+         ("Reward sensitivity and MILP reference", pick("Reward Sensitivity and the MILP Reference")),
+         ("The final D3QN (planner-taught)", final_model_bullets())],
         [("Packet-level Mininet trials", next(v['bullets'] for k, v in s.items() if k.startswith("Packet-Level Mininet"))),
          ("Controller availability and dashboard", pick("Controller Availability and Dashboard")),
          ("Limitations", pick("Limitations")),
@@ -138,7 +146,8 @@ def build_tex():
 \begin{document}
 {\centering{\large\bfseries\color{uotblue} """ + tex(TITLE) + r"""}\\[2pt]
 {\small Examination committee handout --- """ + tex(AUTHOR) + r""" --- Supervisor: """ + tex(SUPERVISOR) + r"""}\\
-{\footnotesize """ + tex(INSTITUTION) + r"""}\par}
+{\footnotesize """ + tex(INSTITUTION) + r"""}\\[2pt]
+{\footnotesize\itshape """ + tex(NAMING) + r"""}\par}
 \vspace{4pt}\hrule\vspace{2pt}
 """ + '\n\\clearpage\n'.join(pages) + r"""
 \vfill{\footnotesize All numbers are read from the saved result files (logs/*.json) by EC499report/build\_defense\_docs.py;
@@ -159,7 +168,7 @@ def compile_tex(tex_path):
 def build_md():
     head, rows = results_rows()
     out = [f"# {TITLE}", "", f"**Examination committee handout** — {AUTHOR} — Supervisor: {SUPERVISOR}  ",
-           INSTITUTION, ""]
+           INSTITUTION, "", f"*{NAMING}*", ""]
     for p_idx, group in enumerate(sections()):
         for title, items in group:
             out += [f"## {title}", ""] + [f"- {re.sub(r'^[•]\s*', '', b.strip())}".replace('\n', ' ')
@@ -177,7 +186,7 @@ def build_docx(path):
     d = docx.Document()
     d.styles['Normal'].font.size = Pt(10)
     d.add_heading(TITLE, level=1)
-    d.add_paragraph(f"Examination committee handout — {AUTHOR} — Supervisor: {SUPERVISOR}\n{INSTITUTION}")
+    d.add_paragraph(f"Examination committee handout — {AUTHOR} — Supervisor: {SUPERVISOR}\n{INSTITUTION}\n{NAMING}")
     head, rows = results_rows()
     for p_idx, group in enumerate(sections()):
         for title, items in group:

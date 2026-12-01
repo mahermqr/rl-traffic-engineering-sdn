@@ -39,9 +39,9 @@ class RoutingModule:
         self.k_candidate_paths = min(action_size, getattr(config, 'K_CANDIDATE_PATHS', action_size))
         self.policy_mode = getattr(config, 'POLICY_MODE', 'pure')
         self.routing_policy = os.environ.get('SDN_ROUTING_POLICY', 'd3qn').strip().lower()
-        if self.routing_policy not in {'d3qn', 'llr', 'spf', 'greedy'}:
+        if self.routing_policy not in {'d3qn', 'd3qn_final', 'llr', 'spf', 'greedy'}:
             raise ValueError(
-                "SDN_ROUTING_POLICY must be one of: d3qn, llr, spf, greedy "
+                "SDN_ROUTING_POLICY must be one of: d3qn, d3qn_final, llr, spf, greedy "
                 f"(received {self.routing_policy!r})"
             )
 
@@ -73,6 +73,20 @@ class RoutingModule:
                 else:
                     self.logger.warning("[RoutingModule] Checkpoint is incompatible; using fresh weights: %s", ckpt_path)
             self.start_training_worker()
+
+        # Final D3QN (planner-taught): Greedy's path unless the learned advantage of another path exceeds tau.
+        # Frozen during operation (no online training), so packet-level trials test exactly the evaluated model.
+        self.final_policy = None
+        if self.routing_policy == 'd3qn_final':
+            try:
+                from v4_policy import V4Policy, default_model_path
+            except ImportError:
+                from agent.v4_policy import V4Policy, default_model_path
+            self.final_policy = V4Policy(os.environ.get('SDN_V4_MODEL_PATH', default_model_path()))
+            # Warm-up pass so the first routed flow does not pay PyTorch's lazy initialisation.
+            import numpy as _np
+            self.final_policy.advantages(_np.zeros(22, dtype=_np.float32), 0, 4)
+            self.logger.info("[RoutingModule] Loaded final D3QN (tau=%.2f)", self.final_policy.tau)
 
         self.logger.info(
             "[RoutingModule] Initialized policy=%s, D3QN mode=%s, device=%s",
@@ -251,6 +265,10 @@ class RoutingModule:
                     self.agent, self.state_manager, dpid, dst_dpid,
                     candidate_paths=candidate_paths, demand_mbps=demand_mbps, mode=self.policy_mode,
                 )
+        if self.routing_policy == 'd3qn_final':
+            d = self.final_policy.select(self.state_manager, dpid, dst_dpid, candidate_paths=candidate_paths,
+                                         demand_mbps=demand_mbps)
+            return {'status': d['status'], 'path': d.get('path'), 'action': d.get('action', -1), 'state': None}
         if self.routing_policy == 'greedy':
             # Greedy baseline: lowest routing cost after placement (the D3QN reward's cost).
             selected = self.state_manager.greedy_min_cost_path(candidate_paths, demand_mbps)

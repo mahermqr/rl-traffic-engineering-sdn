@@ -22,7 +22,7 @@ CLASSICAL = ['OSPF (RFC 2328)', 'Dijkstra SPF', 'ECMP', 'WSP (Widest Path)', 'LL
 ORDER = CLASSICAL + ['Greedy (Min Cost)', 'DQN (Ours)']
 SHORT = {'OSPF (RFC 2328)': 'OSPF', 'Dijkstra SPF': 'Dijkstra SPF', 'ECMP': 'ECMP',
          'WSP (Widest Path)': 'WSP', 'LLR (Least Loaded)': 'LLR', 'Greedy (Min Cost)': 'Greedy',
-         'DQN (Ours)': '**D3QN (ours)**'}
+         'DQN (Ours)': '**D3QN (base)**'}
 # (key, header, lower_is_better, format)
 METRICS = [('routing_cost', 'Cost ↓', True, '{:.2f}'),
            ('bottleneck_util', 'Bottleneck util % ↓', True, '{:.1f}'),

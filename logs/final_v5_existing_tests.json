@@ -1,0 +1,477 @@
+{
+  "note": "Additional evaluation (disclosed, 2026-11-29): the improved D3QN (planner-taught, models/dqn_router_v4.pth,\nfrozen on 2026-11-27 and first tested on its own untouched test set, see V4_PROTOCOL.md) is run ONCE on the\ntest sets that were already used for the base D3QN, so both models can be compared on the same instances:",
+  "model": {
+    "path": "models/dqn_router_v5.pth",
+    "tau": 0.5,
+    "seed": 2
+  },
+  "harness_check_base_model_reproduces_saved": {
+    "standard_seed42_fabrics": true,
+    "heavy_seed42_fabrics": true,
+    "unseen_meshes_1_10": true
+  },
+  "results": {
+    "standard_seed42_fabrics": {
+      "topologies": [
+        "Hierarchical Tree (7 Nodes)",
+        "Fat-Tree Clos Fabric (20 Nodes)",
+        "Abilene US Backbone (12 Nodes)",
+        "NSFNET Continental Mesh (14 Nodes)",
+        "Spine-Leaf Fabric (12 Nodes)"
+      ],
+      "routing_cost": [
+        85.9934,
+        2.6962,
+        17.7093,
+        10.1244,
+        1.1678
+      ],
+      "latency_ms": [
+        1047.22,
+        8.64,
+        211.87,
+        98.72,
+        3.02
+      ],
+      "jitter_ms": [
+        13.927,
+        2.517,
+        10.847,
+        8.746,
+        0.6
+      ],
+      "packet_loss_pct": [
+        25.346,
+        0.0,
+        0.643,
+        0.28,
+        0.0
+      ],
+      "bottleneck_util": [
+        118.22,
+        46.88,
+        73.94,
+        65.72,
+        36.13
+      ],
+      "jains_fairness": [
+        0.894,
+        0.9108,
+        0.9033,
+        0.8526,
+        0.9549
+      ]
+    },
+    "heavy_seed42_fabrics": {
+      "topologies": [
+        "Hierarchical Tree (7 Nodes)",
+        "Fat-Tree Clos Fabric (20 Nodes)",
+        "Abilene US Backbone (12 Nodes)",
+        "NSFNET Continental Mesh (14 Nodes)",
+        "Spine-Leaf Fabric (12 Nodes)"
+      ],
+      "routing_cost": [
+        281.1747,
+        65.4143,
+        150.2591,
+        100.5309,
+        30.5891
+      ],
+      "latency_ms": [
+        1523.82,
+        553.6,
+        1665.51,
+        1166.74,
+        231.47
+      ],
+      "jitter_ms": [
+        15.544,
+        14.142,
+        15.515,
+        13.208,
+        12.766
+      ],
+      "packet_loss_pct": [
+        72.656,
+        36.165,
+        45.083,
+        31.129,
+        17.136
+      ],
+      "bottleneck_util": [
+        348.46,
+        130.19,
+        175.41,
+        130.7,
+        105.83
+      ],
+      "jains_fairness": [
+        0.7836,
+        0.8687,
+        0.8607,
+        0.8249,
+        0.8974
+      ]
+    },
+    "unseen_meshes_1_10": {
+      "topologies": [
+        "Random mesh seed 1 (N=17)",
+        "Random mesh seed 2 (N=13)",
+        "Random mesh seed 3 (N=20)",
+        "Random mesh seed 4 (N=16)",
+        "Random mesh seed 5 (N=12)",
+        "Random mesh seed 6 (N=19)",
+        "Random mesh seed 7 (N=15)",
+        "Random mesh seed 8 (N=11)",
+        "Random mesh seed 9 (N=18)",
+        "Random mesh seed 10 (N=14)"
+      ],
+      "routing_cost": [
+        2.323,
+        1.9746,
+        2.361,
+        3.7597,
+        1.8823,
+        1.9599,
+        2.3779,
+        2.0539,
+        2.9254,
+        2.2753
+      ],
+      "latency_ms": [
+        18.82,
+        17.07,
+        17.18,
+        26.83,
+        14.55,
+        15.38,
+        16.71,
+        15.6,
+        17.95,
+        17.47
+      ],
+      "jitter_ms": [
+        1.326,
+        0.758,
+        1.607,
+        4.069,
+        1.044,
+        0.762,
+        1.775,
+        1.18,
+        3.069,
+        1.557
+      ],
+      "packet_loss_pct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bottleneck_util": [
+        34.45,
+        29.68,
+        35.0,
+        43.42,
+        36.03,
+        29.19,
+        37.86,
+        37.11,
+        43.27,
+        36.51
+      ],
+      "jains_fairness": [
+        0.9009,
+        0.9385,
+        0.8918,
+        0.8652,
+        0.9171,
+        0.9159,
+        0.8846,
+        0.927,
+        0.8565,
+        0.8905
+      ]
+    },
+    "fresh_standard_fabrics": {
+      "topologies": [
+        "Hierarchical Tree (7 Nodes)",
+        "Fat-Tree Clos Fabric (20 Nodes)",
+        "Abilene US Backbone (12 Nodes)",
+        "NSFNET Continental Mesh (14 Nodes)",
+        "Spine-Leaf Fabric (12 Nodes)"
+      ],
+      "routing_cost": [
+        74.8182,
+        2.518,
+        9.6363,
+        10.5323,
+        1.1541
+      ],
+      "latency_ms": [
+        923.42,
+        8.33,
+        91.41,
+        107.11,
+        2.98
+      ],
+      "jitter_ms": [
+        13.953,
+        1.949,
+        9.778,
+        8.471,
+        0.588
+      ],
+      "packet_loss_pct": [
+        19.959,
+        0.0,
+        0.023,
+        0.16,
+        0.0
+      ],
+      "bottleneck_util": [
+        113.69,
+        44.99,
+        67.06,
+        63.97,
+        34.84
+      ],
+      "jains_fairness": [
+        0.9032,
+        0.9207,
+        0.8953,
+        0.8382,
+        0.949
+      ]
+    },
+    "fresh_standard_meshes": {
+      "topologies": [
+        "Random mesh seed 11 (N=10)",
+        "Random mesh seed 12 (N=17)",
+        "Random mesh seed 13 (N=13)",
+        "Random mesh seed 14 (N=20)",
+        "Random mesh seed 15 (N=16)",
+        "Random mesh seed 16 (N=12)",
+        "Random mesh seed 17 (N=19)",
+        "Random mesh seed 18 (N=15)",
+        "Random mesh seed 19 (N=11)",
+        "Random mesh seed 20 (N=18)"
+      ],
+      "routing_cost": [
+        1.6941,
+        1.6456,
+        2.3293,
+        2.4157,
+        2.1616,
+        1.7021,
+        2.1086,
+        1.799,
+        1.9684,
+        2.1971
+      ],
+      "latency_ms": [
+        13.29,
+        11.52,
+        17.66,
+        18.31,
+        16.7,
+        13.51,
+        16.78,
+        14.41,
+        14.75,
+        17.04
+      ],
+      "jitter_ms": [
+        0.927,
+        0.777,
+        1.718,
+        1.33,
+        1.052,
+        0.789,
+        1.131,
+        0.745,
+        1.238,
+        1.228
+      ],
+      "packet_loss_pct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bottleneck_util": [
+        32.89,
+        31.23,
+        35.0,
+        34.27,
+        34.08,
+        31.67,
+        31.43,
+        29.57,
+        34.31,
+        35.8
+      ],
+      "jains_fairness": [
+        0.9069,
+        0.9134,
+        0.8784,
+        0.8984,
+        0.9349,
+        0.9241,
+        0.8996,
+        0.9228,
+        0.8891,
+        0.901
+      ]
+    },
+    "fresh_heavy_fabrics": {
+      "topologies": [
+        "Hierarchical Tree (7 Nodes)",
+        "Fat-Tree Clos Fabric (20 Nodes)",
+        "Abilene US Backbone (12 Nodes)",
+        "NSFNET Continental Mesh (14 Nodes)",
+        "Spine-Leaf Fabric (12 Nodes)"
+      ],
+      "routing_cost": [
+        341.7736,
+        57.8541,
+        152.1258,
+        107.7408,
+        21.4858
+      ],
+      "latency_ms": [
+        1464.46,
+        517.22,
+        1609.12,
+        1264.04,
+        150.33
+      ],
+      "jitter_ms": [
+        15.256,
+        13.317,
+        14.239,
+        13.213,
+        9.448
+      ],
+      "packet_loss_pct": [
+        72.186,
+        31.281,
+        45.663,
+        32.631,
+        12.672
+      ],
+      "bottleneck_util": [
+        399.6,
+        118.39,
+        177.85,
+        130.34,
+        89.37
+      ],
+      "jains_fairness": [
+        0.7561,
+        0.8812,
+        0.7856,
+        0.8056,
+        0.8318
+      ]
+    },
+    "fresh_heavy_meshes": {
+      "topologies": [
+        "Random mesh seed 11 (N=10)",
+        "Random mesh seed 12 (N=17)",
+        "Random mesh seed 13 (N=13)",
+        "Random mesh seed 14 (N=20)",
+        "Random mesh seed 15 (N=16)",
+        "Random mesh seed 16 (N=12)",
+        "Random mesh seed 17 (N=19)",
+        "Random mesh seed 18 (N=15)",
+        "Random mesh seed 19 (N=11)",
+        "Random mesh seed 20 (N=18)"
+      ],
+      "routing_cost": [
+        48.2039,
+        14.3805,
+        42.564,
+        35.1854,
+        48.5371,
+        47.7456,
+        35.9354,
+        14.2751,
+        32.3429,
+        49.4151
+      ],
+      "latency_ms": [
+        477.57,
+        152.6,
+        499.02,
+        450.09,
+        563.63,
+        575.36,
+        385.63,
+        155.25,
+        368.12,
+        574.22
+      ],
+      "jitter_ms": [
+        12.682,
+        9.177,
+        10.422,
+        12.111,
+        11.892,
+        11.245,
+        11.08,
+        8.931,
+        10.856,
+        11.283
+      ],
+      "packet_loss_pct": [
+        14.558,
+        2.103,
+        11.125,
+        4.746,
+        13.204,
+        11.079,
+        8.686,
+        2.084,
+        7.228,
+        12.404
+      ],
+      "bottleneck_util": [
+        110.44,
+        71.05,
+        87.94,
+        82.13,
+        98.39,
+        93.2,
+        89.04,
+        67.81,
+        86.23,
+        97.46
+      ],
+      "jains_fairness": [
+        0.747,
+        0.8801,
+        0.7709,
+        0.8796,
+        0.8306,
+        0.801,
+        0.7178,
+        0.8708,
+        0.8009,
+        0.7839
+      ]
+    }
+  }
+}

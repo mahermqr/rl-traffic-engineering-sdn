@@ -63,7 +63,12 @@ for _tok, _val in {
     '@@UNSEEN_CLS_WINS@@': str(_K['unseen_classical_wins']), '@@GREEDY_SENTENCE@@': _rd.greedy_sentence(),
     '@@FRESH_SENTENCE@@': _rd.fresh_sentence(),
     '@@CONSISTENCY_SENTENCE@@': _rd.consistency_sentence(),
-    '@@FORESIGHT_SENTENCE@@': (_rd.foresight_sentence() + ' ' + _rd.v4_sentence() + ' ' + _rd.final_existing_sentence()).strip(),
+    '@@FORESIGHT_SENTENCE@@': (_rd.foresight_sentence() + ' ' + _rd.v4_sentence() + ' ' + _rd.final_existing_sentence()
+                               + ((' In Mininet, however, the final model (like its first-round version) was clearly worse than Greedy on the Tree '
+                                  if _rd.mininet_final()['model'] == 'final' else
+                                  ' In Mininet, however, the planner-taught model (first-round version) was clearly worse than Greedy on the Tree ')
+                                  + 'topology, whose link capacities differ from the training topologies (Section~\\ref{sec:mininet_final}), so its '
+                                  'gain is shown only for the kinds of network it was trained on.' if _rd.mininet_final() else '')).strip(),
 }.items():
     CHAPTER_5_CONCLUSION = CHAPTER_5_CONCLUSION.replace(_tok, _val)
 

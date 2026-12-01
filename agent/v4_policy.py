@@ -72,5 +72,7 @@ class V4Policy:
 
 
 def default_model_path():
+    """The final D3QN: the retrained model (dqn_router_v5.pth, V4_PROTOCOL.md amendment 4) if present, else v4."""
     base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    return os.path.join(base, 'models', 'dqn_router_v4.pth')
+    v5 = os.path.join(base, 'models', 'dqn_router_v5.pth')
+    return v5 if os.path.exists(v5) else os.path.join(base, 'models', 'dqn_router_v4.pth')

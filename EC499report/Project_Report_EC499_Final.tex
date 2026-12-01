@@ -260,7 +260,7 @@ Date: \makebox[7cm]{\dotfill}
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 
-Uneven traffic loads congest some network links while other routes stay idle. This project builds a software-defined networking (SDN) prototype in which a reinforcement-learning agent chooses the route of every new flow. A Ryu OpenFlow~1.3 controller, a network-state manager, a web dashboard, an active/standby controller pool and an automated test suite were implemented in Python and tested in a closed-loop network model and in Mininet with Open vSwitch. The agent, a dueling double deep Q-network (D3QN), picks one of up to four candidate paths from a 22-feature state that includes the load and routing cost each path would have with the flow placed; a single reward combines utilisation, delay, jitter, loss and hop count. A first version, D3QN (base), has a mean routing cost of 25.25 on five reference topologies versus 32.41 for the best of five classical methods (WSP) and beats all five on 9 of 10 unseen random topologies, but it does not reliably beat a greedy rule that takes the path with the lowest cost after placement (4.6\% dearer on the original test set, 4.6\% cheaper on a fresh one). A rollout analysis shows that knowing the future flows would beat that rule by 5.3--8.2\%. The final D3QN therefore learns from a slower look-ahead planner when to override the greedy rule. On a new test set fixed in advance and evaluated once it is 0.58\% cheaper than that rule on standard traffic (95\% interval 0.04 to 1.38), a small but statistically reliable gain, and level on heavy traffic. On the original test set it costs 24.08, against 24.14 for the greedy rule and 32.41 for WSP. In 160 packet-level Mininet trials the base agent is better than shortest-path routing in 5 of 6 paired comparisons, but not better than least-loaded or greedy routing. The main limitations are model-based evaluation, a small candidate-path set and the absence of hardware tests.
+Uneven traffic loads congest some network links while other routes stay idle. This project builds a software-defined networking (SDN) prototype in which a reinforcement-learning agent chooses the route of every new flow. A Ryu OpenFlow~1.3 controller, a network-state manager, a web dashboard, an active/standby controller pool and an automated test suite were implemented in Python and tested in a closed-loop network model and in Mininet with Open vSwitch. The agent, a dueling double deep Q-network (D3QN), picks one of up to four candidate paths from a 22-feature state that includes the load and routing cost each path would have with the flow placed; a single reward combines utilisation, delay, jitter, loss and hop count. A first version, D3QN (base), has a mean routing cost of 25.25 on five reference topologies versus 32.41 for the best of five classical methods (WSP) and beats all five on 9 of 10 unseen random topologies, but it does not reliably beat a greedy rule that takes the path with the lowest cost after placement (4.6\% dearer on the original test set, 4.6\% cheaper on a fresh one). A rollout analysis shows that knowing the future flows would beat that rule by 5.3--8.2\%. The final D3QN therefore learns from a slower look-ahead planner when to override the greedy rule. On a test set fixed before it was trained and evaluated once, it beats that rule on heavy traffic (4.2\% cheaper, 95\% interval 2.0 to 6.2) and ties with it on standard traffic (1.0\%, interval -1.1 to 2.9); it is never significantly worse on two further test sets. On the original test set it costs 23.54, against 24.14 for the greedy rule and 32.41 for WSP. In 160 packet-level Mininet trials the base agent is better than shortest-path routing in 5 of 6 paired comparisons, but not better than least-loaded or greedy routing. The main limitations are model-based evaluation, a small candidate-path set and the absence of hardware tests.
 
 \clearpage
 
@@ -743,7 +743,7 @@ Dashboard controls that manipulate software-model state are distinct from operat
 
 
 \subsection{Top-Level Closed-Loop Control Architecture}
-The proposed platform operates as an autonomous closed-loop control system structured across three functional planes: the \textbf{Data Plane}, the \textbf{Control Plane}, and the \textbf{Intelligence Plane}. Figure~\ref{fig:closed_loop_arch} illustrates the top-level architectural layout and the continuous interaction cycle.
+The prototype is a closed-loop control system structured across three functional planes: the \textbf{Data Plane}, the \textbf{Control Plane}, and the \textbf{Intelligence Plane}. Figure~\ref{fig:closed_loop_arch} illustrates the top-level architectural layout and the continuous interaction cycle.
 
 \begin{figure}[htbp]
 \centering
@@ -925,7 +925,7 @@ The 4-tier candidate routing pipeline computes selectable paths as follows:
     \begin{equation}
     P_2 = \arg\min_{P \in \mathcal{P}_{\text{simple}} \setminus \{P_0, P_1\}} |E(P) \cap E(P_0)|,
     \end{equation}
-    breaking ties by path hop length. This guarantees an alternate detour path when primary links experience localized bottlenecks.
+    breaking ties by path hop length. This gives an alternative that shares as few links as possible with the shortest path.
     \item \textbf{Tier 3 ($P_3$ --- Dynamic Load-Aware Path):} Recomputed on each routing invocation using Dijkstra's algorithm parameterized by a non-linear congestion cost function $c_{\text{dynamic}}(e)$:
     \begin{equation}
     \label{eq:dynamic_cost}
@@ -1264,11 +1264,11 @@ The multi-controller pool operates as follows:
 
 \subsection{OpenFlow 1.3 Group Tables and Data-Plane Protection}
 \label{sec:group_tables}
-While standard OpenFlow flow entries forward packets to a single output port, OpenFlow 1.3 Group Tables (ONF TS-025 \S5.6) enable advanced multi-path forwarding, multicast replication, and autonomous data-plane link protection \cite{onf2012openflow}. A group table entry consists of a 32-bit \code{group_id}, a group type, and an ordered list of action buckets (\code{OFPBucket}), each with optional parameters such as \code{weight}, \code{watch_port}, and \code{watch_group}.
+While standard OpenFlow flow entries forward packets to a single output port, OpenFlow 1.3 Group Tables (ONF TS-025 \S5.6) enable advanced multi-path forwarding, multicast replication, and data-plane link protection \cite{onf2012openflow}. A group table entry consists of a 32-bit \code{group_id}, a group type, and an ordered list of action buckets (\code{OFPBucket}), each with optional parameters such as \code{weight}, \code{watch_port}, and \code{watch_group}.
 
 The prototype controller (\code{controller/routing_module.py}) configures three distinct OpenFlow 1.3 group types:
 \begin{enumerate}
-    \item \textbf{Fast Failover (\code{OFPGT_FF}):} Deployed for sub-millisecond link protection without invoking controller round-trips. Each bucket monitors an egress switch port via \code{watch_port}. The switch hardware/OVS evaluates bucket liveness in hardware; as long as the primary \code{watch_port} link state is UP, all traffic traverses Bucket 0. The instant the primary port drops, the datapath automatically shifts traffic to Bucket 1 (the backup path) without control-plane intervention.
+    \item \textbf{Fast Failover (\code{OFPGT_FF}):} Used to keep a backup path in the switch, so that a link failure is handled without a controller round-trip (the switch-over time was not measured). Each bucket monitors an egress switch port via \code{watch_port}. Open vSwitch checks the liveness of each bucket; as long as the primary \code{watch_port} link state is UP, all traffic traverses Bucket 0. When the primary port goes down, the datapath shifts traffic to Bucket 1 (the backup path) without control-plane intervention.
     \item \textbf{Select (\code{OFPGT_SELECT}):} Deployed for Weighted Cost Multi-Path (WCMP) load balancing. Actions are distributed across buckets proportionally to their assigned 16-bit integer weights $W(p) \in [1, 100]$ computed via the Softmax distribution in (\ref{eq:wcmp_bucket_weights}). The switch hashes packet 5-tuples (IP source/destination, protocol, transport ports) to select a bucket, preserving per-flow packet ordering.
     \item \textbf{All (\code{OFPGT_ALL}):} Deployed for broadcast, multicast, and flood-tree distribution, duplicating packets to all active buckets (e.g., for LLDP link discovery and ARP resolution).
 \end{enumerate}
@@ -1598,7 +1598,7 @@ Automated Verification & 71 Unit \& Integration Tests & \code{test_suite.py} & 7
 \section{Results and Discussion}
 \label{sec:results}
 
-\paragraph{Naming.} Two versions of the routing agent are evaluated. \textbf{D3QN (base)} is the dueling double DQN described in Section~\ref{sec:design}; every part of this section except Sections~\ref{sec:v4} and~\ref{sec:final_existing} evaluates it, and there it is simply called D3QN. The final \textbf{D3QN} adds a learned correction taught by a look-ahead planner on top of the same network architecture (Section~\ref{sec:v4}); Section~\ref{sec:final_existing} compares the two on all the test sets.
+\paragraph{Naming.} Three versions of the routing agent are evaluated. \textbf{D3QN (base)} is the dueling double DQN described in Section~\ref{sec:design}; every part of this section except Sections~\ref{sec:mininet_final}, \ref{sec:v4} and~\ref{sec:final_existing} evaluates it, and there it is simply called D3QN. The final \textbf{D3QN} adds a learned correction taught by a look-ahead planner on top of the same network architecture (Section~\ref{sec:v4}); \textbf{D3QN (round 1)} is its first version, trained on part of the teacher data and replaced by the final model on validation score. Section~\ref{sec:final_existing} compares the final and base models on all the earlier test sets.
 
 \subsection{Final Software-Model Routing Comparison}
 Table~\ref{tab:tournament_results} gives the closed-loop tournament of Section~\ref{sec:benchmark_protocol} on the five reference fabrics for the deployed model ($\gamma=0$, selected on the validation workload). All seven algorithms route the identical flow sequence, and every value is computed after the flow is placed.
@@ -1618,7 +1618,7 @@ Table~\ref{tab:tournament_results} gives the closed-loop tournament of Section~\
  & WSP (Widest Path) & 125.83 & 132.8 & 1540.4 & 14.52 & 40.51 & \textbf{0.914} \\
  & LLR (Least Loaded) & 145.80 & 138.1 & 1794.7 & 14.64 & 46.98 & 0.909 \\
  & Greedy (Min Cost) & 89.62 & 121.7 & 1083.5 & 14.04 & \textbf{26.73} & 0.890 \\
- & D3QN (Ours) & 93.84 & 125.8 & 1114.9 & 13.83 & 28.79 & 0.867 \\
+ & D3QN (base) & 93.84 & 125.8 & 1114.9 & 13.83 & 28.79 & 0.867 \\
 \midrule
 \textbf{Fat-Tree} & OSPF (RFC 2328) & 59.40 & 136.4 & 418.4 & 13.99 & 40.48 & \textbf{0.917} \\
  & Dijkstra SPF & 59.40 & 136.4 & 418.4 & 13.99 & 40.48 & \textbf{0.917} \\
@@ -1626,7 +1626,7 @@ Table~\ref{tab:tournament_results} gives the closed-loop tournament of Section~\
  & WSP (Widest Path) & \textbf{2.69} & 46.8 & 8.7 & \textbf{2.47} & \textbf{0.00} & 0.912 \\
  & LLR (Least Loaded) & \textbf{2.69} & 46.8 & 8.7 & \textbf{2.47} & \textbf{0.00} & 0.912 \\
  & Greedy (Min Cost) & 2.70 & 46.9 & \textbf{8.6} & 2.52 & \textbf{0.00} & 0.911 \\
- & D3QN (Ours) & \textbf{2.69} & \textbf{46.4} & 8.7 & 2.48 & \textbf{0.00} & 0.912 \\
+ & D3QN (base) & \textbf{2.69} & \textbf{46.4} & 8.7 & 2.48 & \textbf{0.00} & 0.912 \\
 \midrule
 \textbf{Abilene} & OSPF (RFC 2328) & 24.80 & \textbf{73.8} & 320.5 & \textbf{10.65} & 1.79 & 0.887 \\
  & Dijkstra SPF & 27.98 & 76.1 & 359.7 & 10.68 & 3.03 & 0.880 \\
@@ -1634,7 +1634,7 @@ Table~\ref{tab:tournament_results} gives the closed-loop tournament of Section~\
  & WSP (Widest Path) & 22.47 & 75.3 & 285.9 & 11.12 & 0.86 & 0.898 \\
  & LLR (Least Loaded) & 24.69 & 75.5 & 316.6 & 11.29 & 1.21 & 0.901 \\
  & Greedy (Min Cost) & \textbf{17.07} & 74.2 & \textbf{201.5} & 10.94 & \textbf{0.52} & \textbf{0.907} \\
- & D3QN (Ours) & 18.36 & 74.3 & 221.9 & 10.99 & 0.57 & 0.904 \\
+ & D3QN (base) & 18.36 & 74.3 & 221.9 & 10.99 & 0.57 & 0.904 \\
 \midrule
 \textbf{NSFNET} & OSPF (RFC 2328) & 50.33 & 69.0 & 699.0 & \textbf{7.35} & 7.93 & 0.753 \\
  & Dijkstra SPF & 47.21 & 68.3 & 654.8 & 7.39 & 7.22 & 0.761 \\
@@ -1642,7 +1642,7 @@ Table~\ref{tab:tournament_results} gives the closed-loop tournament of Section~\
  & WSP (Widest Path) & \textbf{9.87} & \textbf{64.3} & \textbf{95.3} & 8.65 & \textbf{0.11} & 0.846 \\
  & LLR (Least Loaded) & 10.58 & 65.9 & 101.5 & 9.16 & 0.15 & 0.863 \\
  & Greedy (Min Cost) & 10.12 & 65.7 & 98.7 & 8.75 & 0.28 & 0.853 \\
- & D3QN (Ours) & 10.15 & 66.6 & 98.8 & 8.97 & 0.17 & \textbf{0.866} \\
+ & D3QN (base) & 10.15 & 66.6 & 98.8 & 8.97 & 0.17 & \textbf{0.866} \\
 \midrule
 \textbf{Spine-Leaf} & OSPF (RFC 2328) & 54.73 & 130.5 & 462.6 & 15.50 & 31.99 & \textbf{0.986} \\
  & Dijkstra SPF & 54.73 & 130.5 & 462.6 & 15.50 & 31.99 & \textbf{0.986} \\
@@ -1650,7 +1650,7 @@ Table~\ref{tab:tournament_results} gives the closed-loop tournament of Section~\
  & WSP (Widest Path) & \textbf{1.17} & 36.3 & \textbf{3.0} & \textbf{0.60} & \textbf{0.00} & 0.957 \\
  & LLR (Least Loaded) & \textbf{1.17} & 36.2 & \textbf{3.0} & \textbf{0.60} & \textbf{0.00} & 0.956 \\
  & Greedy (Min Cost) & \textbf{1.17} & \textbf{36.1} & \textbf{3.0} & \textbf{0.60} & \textbf{0.00} & 0.955 \\
- & D3QN (Ours) & 1.22 & 38.2 & 3.1 & 0.68 & \textbf{0.00} & 0.926 \\
+ & D3QN (base) & 1.22 & 38.2 & 3.1 & 0.68 & \textbf{0.00} & 0.926 \\
 \midrule
 \textbf{Mean} & OSPF (RFC 2328) & 55.22 & 104.6 & 587.8 & 12.19 & 22.25 & 0.884 \\
  & Dijkstra SPF & 59.42 & 111.8 & 611.6 & 12.28 & 23.47 & 0.868 \\
@@ -1658,7 +1658,7 @@ Table~\ref{tab:tournament_results} gives the closed-loop tournament of Section~\
  & WSP (Widest Path) & 32.41 & 71.1 & 386.6 & 7.47 & 8.29 & 0.906 \\
  & LLR (Least Loaded) & 36.98 & 72.5 & 444.9 & 7.63 & 9.67 & \textbf{0.908} \\
  & Greedy (Min Cost) & \textbf{24.14} & \textbf{68.9} & \textbf{279.1} & \textbf{7.37} & \textbf{5.51} & 0.903 \\
- & D3QN (Ours) & 25.25 & 70.2 & 289.5 & 7.39 & 5.91 & 0.895 \\
+ & D3QN (base) & 25.25 & 70.2 & 289.5 & 7.39 & 5.91 & 0.895 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1776,6 +1776,29 @@ Paired by replicate (positive values favour D3QN; 95\% intervals in brackets):
 \item \textbf{Controller overhead:} D3QN decisions average 0.96--2.88~ms versus 0.019--0.137~ms for Greedy, LLR and SPF.
 \end{itemize}
 \paragraph{Flow size and re-optimisation.} The UDP trials offer 65~Mbps per flow on top of a 45~Mbps background stream, over links of 30--100~Mbps. In this run every policy re-decided each flow once its measured rate was known (Section~\ref{sec:reroute}), and the deployed model was trained with flows up to 80~Mbps.
+
+\subsubsection{Packet-Level Trials with the Planner-Taught Model}
+\label{sec:mininet_final}
+The same Mininet matrix was run with the final D3QN (Section~\ref{sec:v4}) added as a fifth policy (\code{SDN_ROUTING_POLICY=d3qn_final} with \code{SDN_V4_MODEL_PATH} set to \code{models/dqn_router_v5.pth}; run \code{mininet_20261130T230648Z_seed2031}, 200 of 200 trials succeeded; V4\_PROTOCOL.md amendment~5). An earlier run with the round-1 model (\code{mininet_20261129T235822Z_seed2031}, 199 trials) is summarised after the table. Table~\ref{tab:mininet_final} gives mean throughput (and UDP datagram loss).
+
+\begin{table}[htbp]
+\centering
+\caption{Mininet run with the final D3QN: mean \code{iperf} throughput in Mbps over 10 replicates (UDP datagram loss in brackets).}
+\label{tab:mininet_final}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Topology, protocol & SPF & LLR & Greedy & D3QN (base) & D3QN \\
+\midrule
+Fat-Tree, TCP & 47.7 & 47.8 & 47.9 & 48.1 & 48.6 \\
+Fat-Tree, UDP & 48.6 (28\%) & 50.7 (25\%) & 48.6 (27\%) & 48.9 (29\%) & 49.1 (27\%) \\
+Tree, TCP & 28.6 & 38.9 & 45.5 & 44.5 & 30.6 \\
+Tree, UDP & 29.2 (56\%) & 45.6 (32\%) & 48.6 (28\%) & 39.1 (40\%) & 33.2 (50\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the Fat-Tree the final model is better than Greedy for TCP (+0.7~Mbps [+0.3, +1.2]) and not clearly different from Greedy for UDP (+0.6~Mbps [-0.1, +1.3]); all five policies are within about one megabit per second there, apart from LLR's UDP mean, which one high trial raises. On the Tree topology the final model is clearly worse than Greedy: paired throughput difference -14.9~Mbps [-16.7, -13.1] for TCP and -15.5~Mbps [-18.5, -12.2] for UDP, with round-trip times equal to shortest-path routing's. Re-creating the controller's first decision offline (\code{EC499tests/check_mininet_first_decision.py}) shows why. On the empty network the round-1 model's predicted advantage for the shortest candidate, which uses one of the Tree's 30~Mbps bypass links, is 1.33, above its threshold of 1, and the final model's is 3.1, above its threshold of 0.5; both therefore override Greedy's longer but faster path. The Tree's capacity tiers (100/50/30~Mbps with 2--8~ms delays) are unlike the training topologies, and there the learned correction is wrong. The earlier round-1 run gave the same picture (Tree, against Greedy: -10.1~Mbps [-12.7, -7.7] for TCP, -18.8~Mbps [-19.4, -17.9] for UDP), so the retraining, which gave the larger gain in the queue model, did not fix it. The learned corrections therefore do not transfer to link-capacity patterns outside the training distribution, and on this topology the packet-level results favour Greedy, not the planner-taught model. Its mean decision time in the controller was 0.93--1.13~ms. Round-trip-time means include single trials of several hundred milliseconds or more for some policies and are not interpreted.
 
 
 \subsection{Traffic Load Scaling and Congestion Transition}
@@ -1926,7 +1949,7 @@ ECMP & 11.272 & 45.2 & 145.0 & 0.83 & 0 \\
 WSP (Widest Path) & 2.668 & 34.8 & 20.8 & 0.00 & 0 \\
 LLR (Least Loaded) & 2.832 & 35.3 & 22.2 & 0.00 & 0 \\
 Greedy (Min Cost) & \textbf{2.389} & 36.3 & 17.8 & 0.00 & 10 \\
-D3QN (Ours) & 2.467 & 36.9 & 18.3 & 0.00 & 0 \\
+D3QN (base) & 2.467 & 36.9 & 18.3 & 0.00 & 0 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1970,7 +1993,7 @@ ECMP & 464.59 & 81.34 & 171.55 & \textbf{106.23} & 46.07 & 173.96 & 1.323 \\
 WSP (Widest Path) & 358.13 & 89.08 & 201.85 & 140.47 & 33.06 & 164.52 & 1.283 \\
 LLR (Least Loaded) & 432.35 & 86.61 & 221.39 & 157.08 & 33.91 & 186.27 & 1.395 \\
 Greedy (Min Cost) & 276.94 & \textbf{69.65} & \textbf{148.18} & 110.31 & 31.66 & \textbf{127.35} & 1.028 \\
-D3QN (Ours) & 286.85 & 70.46 & 150.93 & 109.06 & \textbf{29.47} & 129.35 & \textbf{1.025} \\
+D3QN (base) & 286.85 & 70.46 & 150.93 & 109.06 & \textbf{29.47} & 129.35 & \textbf{1.025} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2057,28 +2080,60 @@ Heavy & 138.33 & 139.70 & 129.29 & 141.61 & 138.29 \\
 \end{table}
 
 On the standard workload perfect foresight gains 5.3\% on average (up to 15.4\%); planning with the training traffic model gives -22.2\% (a reliable loss; better than Greedy on 3 and worse on 22 of 25 instances), and planning with the test traffic model gives -0.6\% (no clear difference from Greedy; better on 11, worse on 14). On the heavy workload perfect foresight gains 8.2\% on average (up to 18.6\%); planning with the training traffic model gives -5.3\% (a reliable loss; better than Greedy on 9 and worse on 16 of 25 instances), and planning with the test traffic model gives -2.5\% (no clear difference from Greedy; better on 12, worse on 13).
-Planning ahead therefore has measurable value in this problem: knowing the upcoming flows would let a policy beat Greedy, so Greedy is not optimal. Planning with the training traffic model is reliably worse than Greedy, plausibly because the training mix contains many large flows that never arrive in the standard test workload, so a planner that reserves capacity for them wastes it. The $\gamma=0.9$ agents learned their values from the same traffic model, which is consistent with their being worse than the $\gamma=0$ agents. Even with the correct traffic distribution this simple planner (few samples, a horizon shorter than a flow's lifetime) shows no reliable gain over Greedy; most of the clairvoyant gain comes from knowing \emph{which} flows will arrive, which random arrivals do not reveal. A less noisy planner does recover part of it, as shown next. \paragraph{A stronger realisable planner (development data).} The literature reviewed in Section~\ref{sec:strong_baselines_lit} notes that a rollout with few samples is noisy: picking the best of several noisy estimates favours whichever path got lucky. A variance-reduced version was therefore run on development workload seeds 3001--3003, which are not test data: 32 imagined futures shared by all candidates, a horizon of 75 flows (longer than any flow lifetime), only Greedy's best 2 candidates, and a deviation from Greedy only when the paired advantage has $t > 2$ (\code{EC499tests/dev_strong_rollout_check.py}). It beats Greedy by 4.1\% [1.8, 6.8] (better than Greedy on 12 and worse on 2 of 15 instances) on the standard workload and by 0.9\% [-0.9, 2.5] (better than Greedy on 9 and worse on 4 of 15 instances) on the heavy one, with the largest gains on Abilene. So a realisable policy can beat Greedy with ordinary traffic, but it needs on the order of a second of simulation per decision, too slow for a controller that receives a flow every 0.4~s. This planner is the teacher for the improved model of Section~\ref{sec:v4}.
+Planning ahead therefore has measurable value in this problem: knowing the upcoming flows would let a policy beat Greedy, so Greedy is not optimal. Planning with the training traffic model is reliably worse than Greedy, plausibly because the training mix contains many large flows that never arrive in the standard test workload, so a planner that reserves capacity for them wastes it. The $\gamma=0.9$ agents learned their values from the same traffic model, which is consistent with their being worse than the $\gamma=0$ agents. Even with the correct traffic distribution this simple planner (few samples, a horizon shorter than a flow's lifetime) shows no reliable gain over Greedy; most of the clairvoyant gain comes from knowing \emph{which} flows will arrive, which random arrivals do not reveal. A less noisy planner does recover part of it, as shown next. \paragraph{A stronger realisable planner (development data).} The literature reviewed in Section~\ref{sec:strong_baselines_lit} notes that a rollout with few samples is noisy: picking the best of several noisy estimates favours whichever path got lucky. A variance-reduced version was therefore run on development workload seeds 3001--3003, which are not test data: 32 imagined futures shared by all candidates, a horizon of 75 flows (longer than any flow lifetime), only Greedy's best 2 candidates, and a deviation from Greedy only when the paired advantage has $t > 2$ (\code{EC499tests/dev_strong_rollout_check.py}). It beats Greedy by 4.1\% [1.8, 6.8] (better than Greedy on 12 and worse on 2 of 15 instances) on the standard workload and by 0.9\% [-0.9, 2.5] (better than Greedy on 9 and worse on 4 of 15 instances) on the heavy one, with the largest gains on Abilene. So a realisable policy can beat Greedy with ordinary traffic, but it needs a few seconds of simulation per decision (median 2.6~s for the teacher planner on the project virtual machine), too slow for a controller that receives a flow every 0.4~s. This planner is the teacher for the improved model of Section~\ref{sec:v4}.
 
 
 \subsection{The Final Model: a Planner-Taught D3QN}
 \label{sec:v4}
-The analysis above shows that a realisable planner can beat Greedy but is too slow to deploy. The final D3QN tries to keep its decisions while removing its cost, following the residual and policy-iteration ideas of Section~\ref{sec:strong_baselines_lit}. The protocol, including the method, the threshold grid and a new test set, was written down before the final model was trained (\code{EC499tests/V4_PROTOCOL.md}); its two amendments were also made before training.
+The analysis above shows that a realisable planner can beat Greedy but is too slow to deploy. The final D3QN tries to keep its decisions while removing its cost, following the residual and policy-iteration ideas of Section~\ref{sec:strong_baselines_lit}. The protocol, including the method, the threshold grid, the test sets and when a retrained model may replace the current one, was written down before each step (\code{EC499tests/V4_PROTOCOL.md}, four dated amendments).
 
-\paragraph{Method.} The strong planner was run on training-only topologies and workloads and, at every routing decision, recorded the 22-feature state, Greedy's candidate and the planner's estimate of how much cheaper each other candidate is than Greedy's in the long run (\code{v4_generate_planner_data.py}). Because of compute time, generation was stopped at a pre-announced cutoff: 61 of 160 planned instances, 5300 decisions. A network with the base model's dueling architecture (input: the state plus a one-hot flag for Greedy's candidate) was trained by regression to predict these advantages, which is Monte-Carlo evaluation of Greedy followed by one policy-improvement step. The policy takes Greedy's path unless another candidate's predicted advantage exceeds a threshold $\tau$, so it is Greedy plus learned corrections and costs one forward pass per flow.
+\paragraph{Method.} The strong planner (24 shared futures, 75-flow horizon) was run on training-only topologies and workloads and, at every routing decision, recorded the 22-feature state, Greedy's candidate and the planner's estimate of how much cheaper each other candidate is than Greedy's in the long run (\code{v4_generate_planner_data.py}). A network with the base model's dueling architecture (input: the state plus a one-hot flag for Greedy's candidate) was trained by regression to predict these advantages, which is Monte-Carlo evaluation of Greedy followed by one policy-improvement step. The policy takes Greedy's path unless another candidate's predicted advantage exceeds a threshold $\tau$, so it is Greedy plus learned corrections and costs one forward pass per flow. Five seeds and $\tau \in \{0, 0.25, 0.5, 1\}$ were scored on the validation set used for the base model (lower is better) and the best configuration was kept.
 
-\paragraph{Selection.} Five seeds and $\tau \in \{0, 0.25, 0.5, 1\}$ were scored on the validation set used for the base model (lower is better). Greedy scored 0.8622 and D3QN (base) 0.8574; 1 of 20 configurations scored below Greedy, and the selected one (seed 2, $\tau=1$) scored 0.8563. Small thresholds deviate from Greedy hundreds of times and are worse; only the most conservative threshold helps, which already suggests the learned advantages are noisy. Choosing the best of 20 configurations on one validation set also flatters the selected one.
+\paragraph{Two training rounds.} In the first round, compute time limited the teacher data to 61 of 160 planned instances (5300 decisions; the generator was stopped at a pre-announced cutoff). 1 of 20 configurations scored below Greedy (0.8622; D3QN (base) 0.8574), and the selected one (seed 2, $\tau=1$) scored 0.8563. This model, called D3QN (round 1) below, was tested once on test set 1 and once more on a second untouched test set. In the second round the generator was resumed with unchanged settings until all 160 instances existed (15200 decisions) and the same training was rerun. 12 of 20 configurations scored below Greedy, and the selected one (seed 2, $\tau=0.5$) scored 0.8480, better than the round-1 model. By the rule fixed before the retraining, the replacement was decided by this validation score alone, before the new model's test was run, so the retrained model is the final D3QN. With three times the data, the learned advantages are less noisy: a lower threshold is selected and the model overrides Greedy more often. Choosing the best of 20 configurations on one validation set flatters the selected one, which is why each model was judged on test sets that played no part in its training or selection.
 
-\paragraph{Test.} The frozen model was evaluated once on the new test set (\code{evaluate_v4_test.py}): workload seeds 2041--2045 on the five fabrics and ten new random meshes (seeds 21--30), under both workloads. Table~\ref{tab:v4} gives each policy's per-instance cost advantage over Greedy (positive = cheaper than Greedy).
+\paragraph{Tests.} Each test set has five new workload seeds on the five fabrics and ten new random meshes, under both workloads, and was evaluated once per model with the same pre-registered rule: a model beats Greedy on a workload if the 95\% bootstrap interval of its per-instance cost advantage on the fabrics excludes zero. Test sets 1 and 2 were untouched for the round-1 model; test set 3 was fixed before the retraining and is the final D3QN's own untouched test. The final D3QN was also run once on test sets 1 and 2 (reporting only, nothing was changed afterwards); for it these are an additional check, not untouched tests. Table~\ref{tab:final_tests} gives the results.
 
 \begin{table}[htbp]
 \centering
-\caption{Final-model test set: mean per-instance cost advantage over Greedy in \%, with 95\% bootstrap CI. $^{\dagger}$The strong planner is a reference only (about a second per decision).}
+\caption{Planner-taught models on the three test sets: mean per-instance cost advantage over Greedy in \%, 95\% bootstrap CI (positive = cheaper than Greedy). $^{\ast}$Beats Greedy by the pre-registered rule (fabrics only). Last column: D3QN (base), mean only.}
+\label{tab:final_tests}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Test set & Workload, topologies & D3QN (final) & D3QN (round 1) & D3QN (base) \\
+\midrule
+Test set 1 (untouched for round 1) & standard, fabrics & +0.91 [-0.91, +2.78] & +0.58 [+0.04, +1.38]$^{\ast}$ & -1.69 \\
+ & standard, meshes & -0.22 [-0.66, +0.00] & -0.20 [-0.61, +0.00] & -3.21 \\
+ & heavy, fabrics & +1.89 [+0.05, +3.81]$^{\ast}$ & +0.87 [-0.64, +2.31] & -0.14 \\
+ & heavy, meshes & +1.63 [-6.31, +9.41] & +2.12 [-3.09, +7.88] & +1.79 \\
+\midrule
+Test set 2 (untouched for round 1) & standard, fabrics & +1.53 [+0.46, +2.65]$^{\ast}$ & +0.49 [+0.12, +0.97]$^{\ast}$ & -0.73 \\
+ & standard, meshes & +0.49 [-0.29, +1.75] & -0.12 [-0.36, +0.00] & -2.84 \\
+ & heavy, fabrics & +3.10 [+1.40, +4.80]$^{\ast}$ & +0.98 [-1.12, +3.02] & -1.99 \\
+ & heavy, meshes & +3.21 [-5.21, +10.61] & +0.63 [-10.04, +9.58] & +3.08 \\
+\midrule
+Test set 3 (untouched for D3QN) & standard, fabrics & +0.96 [-1.07, +2.94] & -- & -1.48 \\
+ & standard, meshes & +0.72 [-0.01, +1.49] & -- & -3.41 \\
+ & heavy, fabrics & +4.15 [+2.02, +6.25]$^{\ast}$ & -- & +0.04 \\
+ & heavy, meshes & -1.55 [-7.50, +3.32] & -- & +0.62 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+On its own untouched test the final D3QN beats Greedy on the heavy workload (+4.15\% [+2.02, +6.25], cheaper on 18 and dearer on 6 of the 25 instances) and ties with Greedy (the interval includes zero) on the standard workload (+0.96\% [-1.07, +2.94]). On the two earlier test sets it beats Greedy on the heavy workload in 2 of 2 and on the standard workload in 1 of 2; over all 6 workload--test-set combinations it is never significantly worse than Greedy. The round-1 model, which almost never overrode Greedy ($\tau=1$), beat it narrowly on the standard workload in both of its untouched tests (lower interval ends +0.04, +0.12\%) and on the heavy workload in neither. The final model's gain is larger under heavy load, where a single badly placed 15--60~Mbps flow costs more and the planner's corrections matter most. On the meshes, all intervals include zero for both models. 
+
+Table~\ref{tab:v4} shows test set 1 in full for the round-1 model, with the classical baselines and the teacher planner, which was run there as a reference only.
+
+\begin{table}[htbp]
+\centering
+\caption{Test set 1 (seeds 2041--2045, meshes 21--30) for the round-1 model: mean per-instance cost advantage over Greedy in \%, with 95\% bootstrap CI. $^{\dagger}$The strong planner is a reference only (a few seconds of simulation per decision).}
 \label{tab:v4}
 \scriptsize
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccc}
 \toprule
-Workload, topologies ($n$) & D3QN & D3QN (base) & WSP & LLR & Planner$^{\dagger}$ \\
+Workload, topologies ($n$) & D3QN (round 1) & D3QN (base) & WSP & LLR & Planner$^{\dagger}$ \\
 \midrule
 Standard, fabrics (25) & +0.6 [+0.0, +1.4] & -1.7 [-3.2, -0.4] & -10.8 [-17.5, -4.9] & -24.1 [-36.5, -12.8] & +2.2 [+1.0, +3.6] \\
 Standard, meshes (10) & -0.2 [-0.6, +0.0] & -3.2 [-3.9, -2.6] & -20.4 [-24.6, -16.3] & -25.9 [-31.0, -22.2] & -0.1 [-2.2, +1.2] \\
@@ -2088,11 +2143,12 @@ Heavy, meshes (10) & +2.1 [-3.1, +7.9] & +1.8 [-4.4, +8.3] & -36.2 [-50.1, -22.9
 \end{tabular}}
 \end{table}
 
-By the pre-registered decision rule (fabric instances, interval must exclude zero), the final D3QN beats Greedy on the standard workload (+0.6\%) and ties with Greedy (the interval includes zero) on the heavy workload (+0.9\%). On the same instances the strong planner is +2.2\% [+1.0, +3.6] relative to Greedy on the standard fabrics, so this measures how much of the teacher's gain the network keeps. This is the first learned policy in the study that beats Greedy under the pre-registered rule, but the margin is thin: the lower end of the interval is +0.04\%, the final D3QN is cheaper than Greedy on 4 and dearer on 1 of the 25 standard fabric instances and identical on the other 20, because with $\tau=1$ it rarely overrides Greedy, and it keeps about 26\% of the teacher's gain. It is also cheaper than D3QN (base) by +2.1\% [+0.9, +3.5]. On the meshes the intervals include zero, and the selected configuration was the best of 20 on one validation set, so the gain should be confirmed on further test workloads before it is relied on.
+There the planner is +2.2\% [+1.0, +3.6] relative to Greedy on the standard fabrics, so the round-1 network kept about 26\% of the teacher's gain. The planner was not rerun on test sets 2 and 3, so the share kept by the final model is not measured. So learning from a planner does produce a policy that beats Greedy at the cost of one forward pass, but the gain is a few per cent at most, is clearest under heavy load, and is only part of the planner's.
+
 
 \subsection{The Final D3QN on the Earlier Test Sets}
 \label{sec:final_existing}
-After its own one-shot test, the frozen final D3QN was also run once on the test sets used earlier for D3QN (base), so the two can be compared on the same instances (\code{EC499tests/evaluate_improved_existing_tests.py}). These test sets had been looked at during the base-model study, so for the final model they are an additional check rather than an untouched test; nothing was changed after the run. The runner uses the official tournament code, replacing only the agent's path choice, and first confirmed that it reproduces the saved base-model results exactly. Table~\ref{tab:final_existing} gives the mean routing cost.
+The frozen final D3QN was also run once on the seven test sets used earlier for D3QN (base), so the two can be compared on the same instances (\code{EC499tests/evaluate_improved_existing_tests.py}, output \code{logs/final\_v5\_existing\_tests.json}; the round-1 model's run is in \code{logs/improved\_existing\_tests.json}). These test sets had been looked at during the base-model study, so for the final model they are an additional check rather than an untouched test; nothing was changed after the run. The runner uses the official tournament code, replacing only the agent's path choice, and first confirmed that it reproduces the saved base-model results exactly. Table~\ref{tab:final_existing} gives the mean routing cost.
 
 \begin{table}[htbp]
 \centering
@@ -2103,18 +2159,18 @@ After its own one-shot test, the frozen final D3QN was also run once on the test
 \toprule
 Test set & D3QN & D3QN (base) & Greedy & Best classical \\
 \midrule
-Standard, 5 fabrics (seed 42) & \textbf{24.08} & 25.25 & 24.14 & 32.41 (WSP) \\
-Heavy, 5 fabrics (seed 42) & \textbf{127.68} & 129.35 & 127.35 & 164.52 (WSP) \\
-Standard, 10 unseen meshes & \textbf{2.388} & 2.467 & 2.389 & 2.668 (WSP) \\
-Standard, 5 fabrics (fresh, seed 2031) & \textbf{20.79} & 20.93 & 21.94 & 27.57 (WSP) \\
+Standard, 5 fabrics (seed 42) & \textbf{23.54} & 25.25 & 24.14 & 32.41 (WSP) \\
+Heavy, 5 fabrics (seed 42) & \textbf{125.59} & 129.35 & 127.35 & 164.52 (WSP) \\
+Standard, 10 unseen meshes & \textbf{2.389} & 2.467 & 2.389 & 2.668 (WSP) \\
+Standard, 5 fabrics (fresh, seed 2031) & \textbf{19.73} & 20.93 & 21.94 & 27.57 (WSP) \\
 Standard, 10 meshes (fresh, seed 2031) & \textbf{2.002} & 2.088 & 2.002 & 2.373 (WSP) \\
-Heavy, 5 fabrics (fresh, seed 2031) & \textbf{139.73} & 140.64 & 142.12 & 170.44 (WSP) \\
-Heavy, 10 meshes (fresh, seed 2031) & \textbf{35.06} & 36.80 & 36.91 & 48.22 (WSP) \\
+Heavy, 5 fabrics (fresh, seed 2031) & \textbf{136.20} & 140.64 & 142.12 & 170.44 (WSP) \\
+Heavy, 10 meshes (fresh, seed 2031) & \textbf{36.86} & 36.80 & 36.91 & 48.22 (WSP) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The final D3QN is cheaper than D3QN (base) on 7 of 7 test sets and costs no more than Greedy on 6 of 7; its largest excess over Greedy is 0.3\% (heavy, 5 fabrics (seed 42)). On the original standard test it costs 24.08, against 25.25 for the base model, 24.14 for Greedy and 32.41 for WSP. Because it keeps Greedy's choice unless the learned advantage is large, its costs are close to Greedy's almost everywhere, with small gains where the planner's corrections apply.
+The final D3QN is cheaper than D3QN (base) on 6 of 7 test sets and costs no more than Greedy on 5 of 7; its largest excess over Greedy is 0.02\% (standard, 10 unseen meshes). On the original standard test it costs 23.54, against 25.25 for the base model, 24.14 for Greedy and 32.41 for WSP. On the fabric sets it is cheaper than Greedy on 4 of 4 (by 1.4--10.1\%); on the mesh sets its cost is within 0.14\% of Greedy's. It keeps Greedy's choice unless the learned advantage is large, so its costs follow Greedy's closely, with gains where the planner's corrections apply.
 
 
 \subsection{Comparison with a Peak-Utilisation Optimisation Reference}
@@ -2149,7 +2205,7 @@ From \code{optimisation_oracle_results.json} (20-flow static instances):
 \scriptsize
 \begin{tabularx}{\textwidth}{l c *{4}{>{\centering\arraybackslash}X}}
 \toprule
-\textbf{Fabric} & \textbf{MILP $\alpha^*$} & \textbf{Dijkstra SPF} & \textbf{WSP} & \textbf{LLR} & \textbf{D3QN} \\
+\textbf{Fabric} & \textbf{MILP $\alpha^*$} & \textbf{Dijkstra SPF} & \textbf{WSP} & \textbf{LLR} & \textbf{D3QN (base)} \\
 \midrule
 tree & 47.4 & 98.5 (108\%) & 55.9 (18\%) & 55.9 (18\%) & 62.6 (32\%) \\
 spineleaf & 10.1 & 30.7 (205\%) & 11.6 (16\%) & 11.5 (14\%) & 24.1 (139\%) \\
@@ -2186,10 +2242,10 @@ When an active controller node crashes (simulating hardware fault or process ter
 \paragraph{Total Cluster Outage Handling (What Happens When ALL Controllers Fail):}
 A critical requirement of resilient network engineering is specifying behavior when all controllers in the cluster fail simultaneously (e.g., complete control-plane partition or multi-node power outage). In this platform:
 \begin{enumerate}
-    \item \textbf{OpenFlow Fail-Secure Autonomous Survival Mode:} OpenFlow switches transition automatically from active OpenFlow management to \textbf{Fail-Secure Mode} (\code{fail_mode=secure}). The switch kernel datapath does not purge existing flow entries upon control connection loss.
+    \item \textbf{Fail-secure mode:} OpenFlow switches stay in \textbf{fail-secure mode} (\code{fail_mode=secure}). The switch kernel datapath does not purge existing flow entries upon control connection loss.
     \item \textbf{Existing-Rule Forwarding:} Matching packets can continue through the software datapath while entries remain installed; idle and hard timeouts still apply. Continuity during failover was not measured with packet traces.
     \item \textbf{Dynamic Route Update Suspension:} Dynamic D3QN rerouting and new flow setup computations are temporarily paused, since no active controller is available to process OpenFlow \code{OFPT_PACKET_IN} events. Unmatched new packets are queued or dropped locally at the edge rather than causing network loops.
-    \item \textbf{Autonomous Self-Healing Cluster Recovery:} Background watchdog health probers continuously monitor controller socket availability. As soon as any controller node recovers (e.g., Primary reboot), the pool can select a healthy endpoint again. OpenFlow reconnection, state consistency, and routing recovery require separate verification.
+    \item \textbf{Recovery:} A background health check monitors each controller's socket. As soon as any controller node recovers (e.g., Primary reboot), the pool can select a healthy endpoint again. OpenFlow reconnection, state consistency, and routing recovery require separate verification.
 \end{enumerate}
 
 \subsection{Practical Limitations}
@@ -2202,7 +2258,7 @@ The results show workload-dependent advantages and limitations; deploying DRL in
 
 \subsection{Limits on Interpreting the Results}
 \begin{itemize}
-    \item \textbf{Test conditions:} Supported by seeded condition order and 71 automated software tests. The packet runner launches fixed-duration background traffic before transport warm-up and ping; the background stream may therefore end before the measured iperf stream. The dataset should be interpreted as the recorded sequential workload, not constant concurrent saturation throughout every measurement.
+    \item \textbf{Test conditions:} Supported by seeded condition order and 141 automated tests (71 unit, 54 end-to-end, 16 API). The packet runner launches fixed-duration background traffic before transport warm-up and ping; the background stream may therefore end before the measured iperf stream. The dataset should be interpreted as the recorded sequential workload, not constant concurrent saturation throughout every measurement.
     \item \textbf{Meaning of the measurements:} Queue-model delay/loss/jitter, iperf UDP statistics, and ICMP RTT/echo loss are distinct constructs. The experiment does not measure synchronized one-way IPPM delay or TCP retransmission loss. RFCs provide background definitions rather than a certificate of conformance for every proxy.
     \item \textbf{Scope of the findings:} Evaluated on five model fixtures and 10 unseen random meshes in the software model, with packet emulation (the deployed model) on two fixtures. Ten repeats on one VM do not establish cross-host or production-network validity. The reported percentile intervals are exploratory and are not adjusted for multiple comparisons. Hardware ASIC testing on Barefoot Tofino is identified as the next evolutionary step.
 \end{itemize}
@@ -2221,7 +2277,7 @@ The work met the implementation objectives by connecting the learning components
 \section{Main Results and Usefulness}
 In the closed-loop software model, the deployed D3QN policy has a lower mean composite routing cost than the five classical routing methods (25.25 versus 32.41 for WSP (Widest Path) and 55.22 for OSPF), with mean modelled delay of 289.5~ms against 386.6~ms and 587.8~ms, and is cheaper than all of them on 9 of 10 unseen random topologies. Over 25 paired seed--fabric cases the cost advantage is reliable against OSPF, Dijkstra SPF, ECMP and LLR, but the 95\% intervals against WSP and Greedy include zero. With 40 heavy flows of 15--60~Mbps per topology its mean cost is 129.4, against 164.5 for the best classical method (WSP (Widest Path)) and 127.3 for Greedy. Weighting every topology equally (cost relative to the cheapest algorithm on that topology), D3QN scores 1.045 on the reference fabrics against 1.012 for Greedy (Min Cost), and 1.033 on the unseen meshes against 1.000 for Greedy (Min Cost) (1.000 = cheapest everywhere). D3QN is not the cheapest algorithm on 5 of the 5 fabrics (it is above the cheapest on Tree by 8.1\%, Fat-Tree by 0.1\%, Abilene by 7.6\%, NSFNET by 2.8\%, Spine-Leaf by 4.1\%).
 
-A greedy baseline that computes the same routing cost for every candidate path and takes the cheapest is a harder reference: D3QN's mean cost is 4.6\% higher than its 24.14, and D3QN is at least as cheap on 1 of 5 topologies, so the learned policy comes close to one-step cost minimisation but does not reach it. On a fresh test set fixed before the final models were trained (workload seed 2031, ten new random meshes), the deployed model's cost is 24.1\% lower than the best classical method on the fabrics and 12.0\% lower than it on the meshes, and 4.6\% lower than Greedy on the fabrics and 4.3\% higher than it on the meshes (5 of 5 and 0 of 5 trained models with the deployed discount factor are cheaper than Greedy there). With heavy flows it is 1.0\% lower than Greedy on the fabrics and about the same as it on the meshes. Because the sign of the fabric difference from Greedy changes between the two test sets, the evidence is that D3QN and Greedy are close, not that either one is consistently cheaper. The honest summary of the learning result is therefore that a dueling double DQN, trained from the reward alone, learns to approximate the one-step minimum-cost choice to within a few percent and so improves on conventional routing on average, but this project gives no consistent evidence that it does better than computing that choice directly: it is cheaper than Greedy on one test set and dearer on the other. The added value of reinforcement learning over Greedy would have to come from information or look-ahead that Greedy lacks; the $\gamma=0.9$ models, which do look ahead, were worse on average in this benchmark. A separate analysis (Section~\ref{sec:foresight}) explains this. With perfect knowledge of the future flows a rollout of Greedy would be 5.3\% cheaper than Greedy on the standard workload and 8.2\% cheaper on the heavy one, so planning ahead has value. A planner that imagines the future from the agent's training traffic is 22.2\% dearer and 5.3\% dearer, plausibly because that traffic contains many large flows the standard test workload lacks; the $\gamma=0.9$ agents learned from the same traffic. Even with the test traffic distribution it is 0.6\% dearer and 2.5\% dearer, with intervals that include zero: the gain needs knowledge of the actual upcoming flows, which random arrivals mostly do not provide. However, a variance-reduced planner (32 shared futures, 75-flow horizon; development seeds) is 4.1\% cheaper on standard flows (95\% interval 1.8 to 6.8) and 0.9\% cheaper on heavy flows (interval -0.9 to 2.5), so a realisable policy can beat Greedy, but it needs about a second of simulation per decision. The final D3QN (Section~\ref{sec:v4}) learns from a slower look-ahead planner when to override Greedy's choice; on a new untouched test set evaluated once its cost advantage over Greedy on the fabrics is +0.58\% [+0.04, +1.38] (standard workload) and +0.87\% [-0.64, +2.31] (heavy workload), 95\% CI, so by the pre-registered rule it narrowly beats Greedy on the standard workload and ties with it on the heavy workload. Run once on the earlier test sets (Section~\ref{sec:final_existing}), the final D3QN is cheaper than D3QN (base) on 7 of 7 and costs no more than Greedy on 6 of 7.
+A greedy baseline that computes the same routing cost for every candidate path and takes the cheapest is a harder reference: D3QN's mean cost is 4.6\% higher than its 24.14, and D3QN is at least as cheap on 1 of 5 topologies, so the learned policy comes close to one-step cost minimisation but does not reach it. On a fresh test set fixed before the final models were trained (workload seed 2031, ten new random meshes), the deployed model's cost is 24.1\% lower than the best classical method on the fabrics and 12.0\% lower than it on the meshes, and 4.6\% lower than Greedy on the fabrics and 4.3\% higher than it on the meshes (5 of 5 and 0 of 5 trained models with the deployed discount factor are cheaper than Greedy there). With heavy flows it is 1.0\% lower than Greedy on the fabrics and about the same as it on the meshes. Because the sign of the fabric difference from Greedy changes between the two test sets, the evidence is that D3QN and Greedy are close, not that either one is consistently cheaper. The honest summary of the learning result is therefore that a dueling double DQN, trained from the reward alone, learns to approximate the one-step minimum-cost choice to within a few percent and so improves on conventional routing on average, but this project gives no consistent evidence that it does better than computing that choice directly: it is cheaper than Greedy on one test set and dearer on the other. The added value of reinforcement learning over Greedy would have to come from information or look-ahead that Greedy lacks; the $\gamma=0.9$ models, which do look ahead, were worse on average in this benchmark. A separate analysis (Section~\ref{sec:foresight}) explains this. With perfect knowledge of the future flows a rollout of Greedy would be 5.3\% cheaper than Greedy on the standard workload and 8.2\% cheaper on the heavy one, so planning ahead has value. A planner that imagines the future from the agent's training traffic is 22.2\% dearer and 5.3\% dearer, plausibly because that traffic contains many large flows the standard test workload lacks; the $\gamma=0.9$ agents learned from the same traffic. Even with the test traffic distribution it is 0.6\% dearer and 2.5\% dearer, with intervals that include zero: the gain needs knowledge of the actual upcoming flows, which random arrivals mostly do not provide. However, a variance-reduced planner (32 shared futures, 75-flow horizon; development seeds) is 4.1\% cheaper on standard flows (95\% interval 1.8 to 6.8) and 0.9\% cheaper on heavy flows (interval -0.9 to 2.5), so a realisable policy can beat Greedy, but it needs a few seconds of simulation per decision. The final D3QN (Section~\ref{sec:v4}) learns from a slower look-ahead planner when to override Greedy's choice. On its own untouched test set, evaluated once, it beats Greedy on the heavy workload (+4.15\% [+2.02, +6.25] cheaper on the fabrics, 95\% CI) and ties with Greedy on the standard workload (+0.96\% [-1.07, +2.94]). On the 2 earlier test sets it beats Greedy on 2 (heavy) and 1 (standard) and is worse on none. Run once on the earlier test sets (Section~\ref{sec:final_existing}), the final D3QN is cheaper than D3QN (base) on 6 of 7 and costs no more than Greedy on 5 of 7. In Mininet, however, the final model (like its first-round version) was clearly worse than Greedy on the Tree topology, whose link capacities differ from the training topologies (Section~\ref{sec:mininet_final}), so its gain is shown only for the kinds of network it was trained on.
 
 In 160 packet-level Mininet trials with the deployed model, paired throughput and UDP-loss comparisons give: against SPF: D3QN better in 5, SPF better in 0, no clear difference in 1; against LLR: D3QN better in 0, LLR better in 2, no clear difference in 4; against Greedy: D3QN better in 0, Greedy better in 2, no clear difference in 4. The detailed comparisons and intervals are reported in Chapter~\ref{chap:project}. The practical lesson is that a trained policy should be assessed against simple load-aware methods, and against a greedy rule that optimises its own objective, for the intended workload.
 
@@ -2249,7 +2305,7 @@ The controller and scientific environments should have separately pinned depende
 \section{Improve Route Selection and Comparison}
 The current four-candidate representation can miss useful alternatives or map different network states to similar feature vectors. Further work could compare other candidate-generation methods, reward settings, and graph-based representations. Each change should be tested against the same SPF and least-loaded baselines and, above all, against the Greedy minimum-cost rule, with matched workloads and clearly identified training and test sets. Since the present agent only approximates Greedy, the most direct way to make learning worthwhile is to give it something Greedy cannot use: forecasts of upcoming demand, flow durations, or a longer planning horizon trained on workloads where myopic placement is known to fail.
 
-The final-model study (Section~\ref{sec:v4}) suggests a concrete route. Its teacher, a sampled-future planner, does beat Greedy, but the final D3QN was trained on only part of the planned teacher data because of compute time. Finishing that data set, adding features the planner's advantage depends on (residual capacity of each candidate's bottleneck links, remaining lifetimes of the flows on them), and iterating the policy-improvement step with the final D3QN rather than Greedy as the base policy are the natural next experiments, each with its own untouched test set.
+The final-model study (Section~\ref{sec:v4}) suggests a concrete route. Its teacher, a sampled-future planner, beats Greedy, and tripling the teacher data (from 61 to all 160 planned instances) gave a clear gain under heavy load on all three test sets, though under standard load the gain was no longer significant on the new model's own test, so the amount of teacher data matters. Two gaps remain. The learned corrections did not transfer to the Mininet Tree, whose 30~Mbps bypass links are unlike the training topologies: both the round-1 and the final model lost clearly to Greedy there (Section~\ref{sec:mininet_final}). Teacher data from topologies with more varied capacity tiers, or features that describe them (residual capacity of each candidate's bottleneck links, remaining lifetimes of the flows on them), are needed before the model is used on such networks, and a retrained model should be checked in Mininet before it is deployed; a simpler safeguard is to fall back to Greedy whenever a candidate's bottleneck capacity is outside the range seen in training. Iterating the policy-improvement step with the final D3QN rather than Greedy as the base policy is the other natural next experiment, each with its own untouched test set.
 
 Capacity-aware admission checks are another practical extension. They should report explicitly when no candidate can accommodate a demand rather than treating the reward penalty as a safety guarantee.
 
@@ -2562,7 +2618,7 @@ The delivery contains the controller, routing, agent, topology, and test source;
 \label{app:manual}
 
 \section{System Prerequisites and Dependencies}
-The Adaptive SDN Traffic Engineering Platform is engineered to run natively on Linux-based environments (Ubuntu 20.04 LTS, Ubuntu 22.04 LTS, Ubuntu 24.04 LTS, or Debian 11/12).
+The prototype runs on Linux (Ubuntu 20.04 LTS, Ubuntu 22.04 LTS, Ubuntu 24.04 LTS, or Debian 11/12).
 
 \subsection{Hardware Requirements \& Reference Deployment Environment}
 The reference experimental setup was hosted inside a dedicated 64-bit Ubuntu virtual machine running under the VMware hypervisor (see Figure~\ref{fig:vmware_specs}):
@@ -2653,59 +2709,18 @@ The Web Dashboard can also be launched independently for testing and visualizati
 python3 controller/web_dashboard.py --port 8080 --topo tree
 \end{lstlisting}
 
-\section{Interactive Web Dashboard User Guide}
-The Web Dashboard interface is structured into six functional zones:
+\section{Web Dashboard User Guide}
+The dashboard (\code{controller/web_dashboard.py}, served at \code{http://localhost:8080}) shows the running controller and the saved results. Its parts are:
+
 \begin{enumerate}
-    \item \textbf{Global Navigation Bar}:
-    \begin{itemize}
-        \item \textit{Fabric Topology Pill}: Displays the active network topology (e.g., Hierarchical Tree, Clos Fat-Tree).
-        \item \textit{Model Parameters Badge}: Displays loaded D3QN weights ($27{,}013$ parameters). Clicking opens the Neural Network Inspector modal.
-        \item \textit{Exploration Badge ($\varepsilon$)}: Shows the active exploration rate ($\varepsilon = 0.010$).
-        \item \textit{Theme Toggle (Light/Dark)}: Instantly toggles between high-contrast daylight theme and dark mode.
-        \item \textit{Telemetry Auto-Refresh}: Pauses or activates automatic 2.5-second telemetry polling.
-        \item \textit{Network Settings Button}: Opens the global architecture configuration modal.
-    \end{itemize}
-    
-    \item \textbf{Real-Time KPI Strip}:
-    \begin{itemize}
-        \item \textit{Fabric Throughput (Mbps)}: Real-time aggregated data plane throughput with active flow count.
-        \item \textit{Bottleneck Load (\%)}: Peak link utilization across all network links with status pill (Optimal $<45\%$, Moderate $45$--$75\%$, Congested $>75\%$).
-        \item \textit{Latency \& Jitter (ms)}: Average end-to-end path latency, Echo-RTT delay variation, and packet loss percentage.
-        \item \textit{Control Plane Rate (msg/s)}: OpenFlow asynchronous message throughput and mean D3QN decision latency.
-    \end{itemize}
-    
-    \item \textbf{Interactive OpenFlow 1.3 Canvas Fabric}:
-    \begin{itemize}
-        \item \textit{Pan \& Zoom Controls}: Zoom In ($+$), Zoom Out ($-$), Reset Zoom ($100\%$), or use mouse wheel zoom centered at cursor position.
-        \item \textit{Node Selection}: Click any switch node to designate it as the Source switch (green halo) or Destination switch (pink halo).
-        \item \textit{Utilization Badges}: Real-time link percentage badges displaying link saturation levels.
-        \item \textit{Severed Link Overlay}: Rendered as dashed red lines with a central \texttt{[SEVERED]} badge during simulated link failures.
-    \end{itemize}
-    
-    \item \textbf{Interactive Route Predictor \& Decision Explainer}:
-    \begin{itemize}
-        \item \textit{Source \& Destination Selectors}: Dropdowns allowing instant selection of ingress and egress edge switches.
-        \item \textit{Demand Slider}: Adjusts simulated flow bandwidth demand between 5~Mbps and 95~Mbps.
-        \item \textit{Predict Route Button}: Dispatches an asynchronous request to \code{/api/model_predict}, executing D3QN inference ($<2.5\text{ ms}$).
-        \item \textit{Apply Flow to Fabric Button}: Dynamically injects the selected flow into the active state manager, updating link loads and flow tables in real-time.
-        \item \textit{Softmax Q-Value Table}: Renders all candidate path alternatives, action indices $a^*$, Q-softmax choice probabilities, projected bottlenecks, and path latencies.
-    \end{itemize}
-    
-    \item \textbf{Algorithm Tournament Arena}:
-    \begin{itemize}
-        \item \textit{Protocol Checklist Chips}: Toggle D3QN, OSPF, ECMP, WSP, LLR, or Dijkstra SPF for comparative head-to-head simulation.
-        \item \textit{Workload Pattern}: Select between Poisson, Core Congestion Jamming, or Asymmetric Burst Shockwave.
-        \item \textit{Plot View Tabs}: Switch seamlessly between All-in-One Triad, Metric Deltas (Bar), Delay Trajectory (Timeline), 6D Quality Radar, Latency CDF (Tail SLA), and Load Scaling Curves.
-    \end{itemize}
-    
-    \item \textbf{Fault Injection and Anomaly Emulation Toolbar}:
-    \begin{itemize}
-        \item \textit{Sever Link}: Simulates a physical fiber cut on a candidate core or aggregation trunk link.
-        \item \textit{Synthetic Link Degradation Mode}: Degrades link capacity by 90\% with an artificial latency penalty.
-        \item \textit{Transient Traffic Surge Injection (+50 Mbps)}: Injects an instant +50~Mbps traffic surge to stress the active routing path.
-        \item \textit{Restore Links}: Restores all severed or degraded links to nominal operating status.
-        \item \textit{Flush Flows}: Flushes all dynamic flow table entries to baseline idle state.
-    \end{itemize}
+    \item \textbf{Status cards}: throughput and active flows, bottleneck load (blue $<35\%$, amber $35$--$70\%$, red $>70\%$), mean latency, jitter and loss, and the OpenFlow message rate with the mean decision time.
+    \item \textbf{Scenarios}: buttons that congest the core links, cut a link, stop the primary controller, run the policy tournament, or reset the network.
+    \item \textbf{Topology}: the current network with link load; click two switches to choose a source and destination; zoom with the $+$/$-$ buttons or the mouse wheel. Severed links are drawn dashed red and degraded links amber.
+    \item \textbf{Route predictor}: choose a source, destination and demand, then \textit{Predict Route}. It shows the path D3QN (the final model) chooses and why: Greedy's path unless another candidate's learned advantage exceeds $\tau$. It also lists the four candidate paths with the Q-values of the D3QN (base) network, each path's cost with the flow placed, and the paths OSPF and Greedy would take. \textit{Apply flow} adds the flow to the network.
+    \item \textbf{Policy tournament}: tick D3QN, D3QN (base) and any baselines (OSPF, ECMP, WSP, LLR, Greedy, Dijkstra), choose a topology and traffic pattern, and run the same flow stream through each. Charts show metric differences, delay over time, a quality profile, the latency CDF and cost as load grows. The tournament uses the same code as \code{run_routing_tournament}.
+    \item \textbf{Saved benchmark results}: the tables from \code{run_benchmarks.py} for the original and the fresh test set, with D3QN and D3QN (base) side by side, and the one-shot test of the final model with its pre-registered verdict.
+    \item \textbf{Link faults}: cut or degrade a link, add a traffic burst, restore all links, or clear the active flows.
+    \item \textbf{Controller pool}: stop and restart the primary and standby controllers to show failover; the panel reports the failover times measured by \code{run_ha_test.sh}.
 \end{enumerate}
 
 \section{REST API Specification \& Endpoint Reference}
@@ -2756,7 +2771,7 @@ The embedded HTTP server exposes a complete RESTful API for external monitoring,
 \addlinespace
 \texttt{POST} & \code{/api/simulate/traffic_burst} & None & Injects an asymmetric +50~Mbps surge across the core trunks. \\
 \addlinespace
-\texttt{POST} & \code{/api/simulate/core_jamming} & None & Injects severe core link congestion ($96\%$ saturation) to trigger autonomous rerouting. \\
+\texttt{POST} & \code{/api/simulate/core_jamming} & None & Congests the core links to $96\%$ load so that new flows are routed around them. \\
 \addlinespace
 \texttt{POST} & \code{/api/network_settings} & JSON payload & Configures queue depths ($K$), link bandwidths, propagation delays, and physical packet drop rates. \\
 \addlinespace

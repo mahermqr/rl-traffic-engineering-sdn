@@ -89,7 +89,7 @@ Automated Verification & @@NTESTS@@ Unit \& Integration Tests & \code{test_suite
 \section{Results and Discussion}
 \label{sec:results}
 
-\paragraph{Naming.} Two versions of the routing agent are evaluated. \textbf{D3QN (base)} is the dueling double DQN described in Section~\ref{sec:design}; every part of this section except Sections~\ref{sec:v4} and~\ref{sec:final_existing} evaluates it, and there it is simply called D3QN. The final \textbf{D3QN} adds a learned correction taught by a look-ahead planner on top of the same network architecture (Section~\ref{sec:v4}); Section~\ref{sec:final_existing} compares the two on all the test sets.
+\paragraph{Naming.} Three versions of the routing agent are evaluated. \textbf{D3QN (base)} is the dueling double DQN described in Section~\ref{sec:design}; every part of this section except Sections~\ref{sec:mininet_final}, \ref{sec:v4} and~\ref{sec:final_existing} evaluates it, and there it is simply called D3QN. The final \textbf{D3QN} adds a learned correction taught by a look-ahead planner on top of the same network architecture (Section~\ref{sec:v4}); \textbf{D3QN (round 1)} is its first version, trained on part of the teacher data and replaced by the final model on validation score. Section~\ref{sec:final_existing} compares the final and base models on all the earlier test sets.
 
 \subsection{Final Software-Model Routing Comparison}
 Table~\ref{tab:tournament_results} gives the closed-loop tournament of Section~\ref{sec:benchmark_protocol} on the five reference fabrics for the deployed model ($\gamma=@@DEPLOYED_GAMMA@@$, selected on the validation workload). All seven algorithms route the identical flow sequence, and every value is computed after the flow is placed.
@@ -311,10 +311,10 @@ When an active controller node crashes (simulating hardware fault or process ter
 \paragraph{Total Cluster Outage Handling (What Happens When ALL Controllers Fail):}
 A critical requirement of resilient network engineering is specifying behavior when all controllers in the cluster fail simultaneously (e.g., complete control-plane partition or multi-node power outage). In this platform:
 \begin{enumerate}
-    \item \textbf{OpenFlow Fail-Secure Autonomous Survival Mode:} OpenFlow switches transition automatically from active OpenFlow management to \textbf{Fail-Secure Mode} (\code{fail_mode=secure}). The switch kernel datapath does not purge existing flow entries upon control connection loss.
+    \item \textbf{Fail-secure mode:} OpenFlow switches stay in \textbf{fail-secure mode} (\code{fail_mode=secure}). The switch kernel datapath does not purge existing flow entries upon control connection loss.
     \item \textbf{Existing-Rule Forwarding:} Matching packets can continue through the software datapath while entries remain installed; idle and hard timeouts still apply. Continuity during failover was not measured with packet traces.
     \item \textbf{Dynamic Route Update Suspension:} Dynamic D3QN rerouting and new flow setup computations are temporarily paused, since no active controller is available to process OpenFlow \code{OFPT_PACKET_IN} events. Unmatched new packets are queued or dropped locally at the edge rather than causing network loops.
-    \item \textbf{Autonomous Self-Healing Cluster Recovery:} Background watchdog health probers continuously monitor controller socket availability. As soon as any controller node recovers (e.g., Primary reboot), the pool can select a healthy endpoint again. OpenFlow reconnection, state consistency, and routing recovery require separate verification.
+    \item \textbf{Recovery:} A background health check monitors each controller's socket. As soon as any controller node recovers (e.g., Primary reboot), the pool can select a healthy endpoint again. OpenFlow reconnection, state consistency, and routing recovery require separate verification.
 \end{enumerate}
 
 \subsection{Practical Limitations}
@@ -327,7 +327,7 @@ The results show workload-dependent advantages and limitations; deploying DRL in
 
 \subsection{Limits on Interpreting the Results}
 \begin{itemize}
-    \item \textbf{Test conditions:} Supported by seeded condition order and @@NTESTS@@ automated software tests. The packet runner launches fixed-duration background traffic before transport warm-up and ping; the background stream may therefore end before the measured iperf stream. The dataset should be interpreted as the recorded sequential workload, not constant concurrent saturation throughout every measurement.
+    \item \textbf{Test conditions:} Supported by seeded condition order and @@ALLTESTS@@. The packet runner launches fixed-duration background traffic before transport warm-up and ping; the background stream may therefore end before the measured iperf stream. The dataset should be interpreted as the recorded sequential workload, not constant concurrent saturation throughout every measurement.
     \item \textbf{Meaning of the measurements:} Queue-model delay/loss/jitter, iperf UDP statistics, and ICMP RTT/echo loss are distinct constructs. The experiment does not measure synchronized one-way IPPM delay or TCP retransmission loss. RFCs provide background definitions rather than a certificate of conformance for every proxy.
     \item \textbf{Scope of the findings:} Evaluated on five model fixtures and @@UNSEEN_N@@ unseen random meshes in the software model, with packet emulation (@@MININET_VERSION@@) on two fixtures. Ten repeats on one VM do not establish cross-host or production-network validity. The reported percentile intervals are exploratory and are not adjusted for multiple comparisons. Hardware ASIC testing on Barefoot Tofino is identified as the next evolutionary step.
 \end{itemize}
@@ -826,7 +826,7 @@ def _oracle_table():
             "MILP optimum in parentheses.}\n\\label{tab:oracle}\n\\scriptsize\n"
             "\\begin{tabularx}{\\textwidth}{l c *{4}{>{\\centering\\arraybackslash}X}}\n\\toprule\n"
             "\\textbf{Fabric} & \\textbf{MILP $\\alpha^*$} & \\textbf{Dijkstra SPF} & \\textbf{WSP} & \\textbf{LLR} & "
-            "\\textbf{D3QN} \\\\\n\\midrule\n" + '\n'.join(rows) + "\n\\bottomrule\n\\end{tabularx}\n\\end{table}\n")
+            "\\textbf{D3QN (base)} \\\\\n\\midrule\n" + '\n'.join(rows) + "\n\\bottomrule\n\\end{tabularx}\n\\end{table}\n")
 
 
 def _oracle_text():
@@ -1066,8 +1066,8 @@ On the standard workload @@FS_STD_PHRASE@@. On the heavy workload @@FS_HEAVY_PHR
                     "(\\code{EC499tests/dev_strong_rollout_check.py}). It beats Greedy by "
                     f"{_sp('standard')} on the standard workload and by {_sp('heavy')} on the heavy one"
                     + (f", with the largest gains on {_rd._short(best) if best not in ('tree',) else 'Tree'}" if best else '')
-                    + ". So a realisable policy can beat Greedy with ordinary traffic, but it needs on the order of a "
-                    "second of simulation per decision, too slow for a controller that receives a flow every 0.4~s. "
+                    + ". So a realisable policy can beat Greedy with ordinary traffic, but it needs a few seconds of "
+                    "simulation per decision (median 2.6~s for the teacher planner on the project virtual machine), too slow for a controller that receives a flow every 0.4~s. "
                     + ("This planner is the teacher for the improved model of Section~\\ref{sec:v4}." if _rd.v4_results() else
                        "It is used as the teacher for the final D3QN, whose protocol was fixed in advance in "
                        "\\code{EC499tests/V4_PROTOCOL.md}."))
@@ -1086,49 +1086,136 @@ def _v4_section():
     v = _rd.v4_results()
     if not v:
         return ''
-    tr = _rd.v4_training() or {}
-    sel = tr.get('selected', v.get('v4_model', {}))
+    tr1 = _rd.v4_training('v4') or {}
+    tr = _rd.v4_training() or tr1
+    replaced = _rd.final_replaced()
+    sel = tr.get('selected', {})
+    sel1 = tr1.get('selected', {})
     refs = tr.get('references', {})
-    runs = tr.get('runs', [])
-    names = [('D3QN-v4', 'D3QN'), ('D3QN v3', 'D3QN (base)'), ('WSP (Widest Path)', 'WSP'),
+    names = [('D3QN-v4', 'D3QN (round 1)'), ('D3QN v3', 'D3QN (base)'), ('WSP (Widest Path)', 'WSP'),
              ('LLR (Least Loaded)', 'LLR'), ('Strong planner', 'Planner$^{\\dagger}$')]
 
     def cell(x):
         if not x:
             return '--'
         return f"{x['mean']:+.1f} [{x['ci95'][0]:+.1f}, {x['ci95'][1]:+.1f}]"
+
+    def below(t):
+        g = t.get('references', {}).get('Greedy (Min Cost)', {}).get('validation_score', 0)
+        return sum(1 for r in t.get('runs', []) if r['validation_score'] < g), len(t.get('runs', []))
     rows = []
     for proto in ('standard', 'heavy'):
         for kind, lab in (('fabric', 'fabrics'), ('mesh', 'meshes')):
             b = v['summary'][f'{proto}/{kind}']
             rows.append(f"{proto.capitalize()}, {lab} ({b['n']}) & " + ' & '.join(cell(_rd._v4_gain(b, k)) for k, _ in names) + r' \\')
-    below = sum(1 for r in runs if r['validation_score'] < refs.get('Greedy (Min Cost)', {}).get('validation_score', 0))
-    vd = v['decision_rule_verdict_fabrics']
-    st = _rd._v4_gain(v['summary']['standard/fabric'], 'D3QN-v4')
-    hv = _rd._v4_gain(v['summary']['heavy/fabric'], 'D3QN-v4')
+    d1, d = tr1.get('data', {}), tr.get('data', {})
+    b1, n1 = below(tr1)
+    b2, n2 = below(tr)
     spf = _rd._v4_gain(v['summary']['standard/fabric'], 'Strong planner')
-    d = tr.get('data', {})
+    st1 = _rd._v4_gain(v['summary']['standard/fabric'], 'D3QN-v4')
+    tests = _rd.final_tests()
+    word = {'beats Greedy': 'beats', 'tie with Greedy': 'ties', 'worse than Greedy': 'worse'}
+
+    def tcell(m, blk, verdict_proto=None):
+        if not m or not m['gain'].get(blk):
+            return '--'
+        x = m['gain'][blk]
+        mark = ''
+        if verdict_proto and m['verdict'][verdict_proto] == 'beats Greedy':
+            mark = '$^{\\ast}$'
+        return f"{x['mean']:+.2f} [{x['ci95'][0]:+.2f}, {x['ci95'][1]:+.2f}]{mark}"
+    trows = []
+    for t in tests:
+        for proto in ('standard', 'heavy'):
+            for kind, lab in (('fabric', 'fabrics'), ('mesh', 'meshes')):
+                blk = f'{proto}/{kind}'
+                vp = proto if kind == 'fabric' else None
+                base = (t['final'] or t['round1'] or {}).get('base_gain', {}).get(blk)
+                base_txt = f"{base['mean']:+.2f}" if base else '--'
+                first = f"{t['name']} ({'untouched for D3QN' if t['untouched_for'] == 'final' else 'untouched for round 1'})" if (proto, kind) == ('standard', 'fabric') else ''
+                trows.append(f"{first} & {proto}, {lab} & {tcell(t['final'], blk, vp)} & {tcell(t['round1'], blk, vp)} & "
+                             f"{base_txt} \\\\")
+        trows.append(r'\midrule')
+    trows = trows[:-1]
+    tu, ru = _rd.final_untouched()
+    others = [t for t in tests if t['untouched_for'] != 'final' and t['final']]
+    r1 = [t for t in tests if t['round1']]
+    vword = {'beats Greedy': 'beats Greedy', 'tie with Greedy': 'ties with Greedy (the interval includes zero)',
+             'worse than Greedy': 'is worse than Greedy'}
+
     txt = (r"""\subsection{The Final Model: a Planner-Taught D3QN}
 \label{sec:v4}
-The analysis above shows that a realisable planner can beat Greedy but is too slow to deploy. The final D3QN tries to keep its decisions while removing its cost, following the residual and policy-iteration ideas of Section~\ref{sec:strong_baselines_lit}. The protocol, including the method, the threshold grid and a new test set, was written down before the final model was trained (\code{EC499tests/V4_PROTOCOL.md}); its two amendments were also made before training.
+The analysis above shows that a realisable planner can beat Greedy but is too slow to deploy. The final D3QN tries to keep its decisions while removing its cost, following the residual and policy-iteration ideas of Section~\ref{sec:strong_baselines_lit}. The protocol, including the method, the threshold grid, the test sets and when a retrained model may replace the current one, was written down before each step (\code{EC499tests/V4_PROTOCOL.md}, four dated amendments).
 
-\paragraph{Method.} The strong planner was run on training-only topologies and workloads and, at every routing decision, recorded the 22-feature state, Greedy's candidate and the planner's estimate of how much cheaper each other candidate is than Greedy's in the long run (\code{v4_generate_planner_data.py}). """
-           f"Because of compute time, generation was stopped at a pre-announced cutoff: {d.get('instances', '?')} of 160 planned instances, "
-           f"{d.get('decisions', '?')} decisions. "
-           r"""A network with the base model's dueling architecture (input: the state plus a one-hot flag for Greedy's candidate) was trained by regression to predict these advantages, which is Monte-Carlo evaluation of Greedy followed by one policy-improvement step. The policy takes Greedy's path unless another candidate's predicted advantage exceeds a threshold $\tau$, so it is Greedy plus learned corrections and costs one forward pass per flow.
+\paragraph{Method.} The strong planner (24 shared futures, 75-flow horizon) was run on training-only topologies and workloads and, at every routing decision, recorded the 22-feature state, Greedy's candidate and the planner's estimate of how much cheaper each other candidate is than Greedy's in the long run (\code{v4_generate_planner_data.py}). A network with the base model's dueling architecture (input: the state plus a one-hot flag for Greedy's candidate) was trained by regression to predict these advantages, which is Monte-Carlo evaluation of Greedy followed by one policy-improvement step. The policy takes Greedy's path unless another candidate's predicted advantage exceeds a threshold $\tau$, so it is Greedy plus learned corrections and costs one forward pass per flow. Five seeds and $\tau \in \{0, 0.25, 0.5, 1\}$ were scored on the validation set used for the base model (lower is better) and the best configuration was kept.
 
-\paragraph{Selection.} """
-           f"Five seeds and $\\tau \\in \\{{0, 0.25, 0.5, 1\\}}$ were scored on the validation set used for the base model (lower is better). "
-           f"Greedy scored {refs.get('Greedy (Min Cost)', {}).get('validation_score', float('nan')):.4f} and D3QN (base) "
-           f"{refs.get('D3QN v3 (deployed)', {}).get('validation_score', float('nan')):.4f}; {below} of {len(runs)} configurations scored below Greedy, "
-           f"and the selected one (seed {sel.get('seed')}, $\\tau={sel.get('tau'):g}$) scored {sel.get('validation_score', float('nan')):.4f}. "
-           r"""Small thresholds deviate from Greedy hundreds of times and are worse; only the most conservative threshold helps, which already suggests the learned advantages are noisy. Choosing the best of 20 configurations on one validation set also flatters the selected one.
+\paragraph{Two training rounds.} """
+           f"In the first round, compute time limited the teacher data to {d1.get('instances', '?')} of 160 planned instances "
+           f"({d1.get('decisions', '?')} decisions; the generator was stopped at a pre-announced cutoff). {b1} of {n1} configurations "
+           f"scored below Greedy ({refs.get('Greedy (Min Cost)', {}).get('validation_score', float('nan')):.4f}; D3QN (base) "
+           f"{refs.get('D3QN v3 (deployed)', {}).get('validation_score', float('nan')):.4f}), and the selected one (seed {sel1.get('seed')}, "
+           f"$\\tau={sel1.get('tau', 0):g}$) scored {sel1.get('validation_score', float('nan')):.4f}. This model, called D3QN (round 1) "
+           f"below, was tested once on test set 1 and once more on a second untouched test set. ")
+    if replaced:
+        txt += (f"In the second round the generator was resumed with unchanged settings until all {d.get('instances', '?')} instances "
+                f"existed ({d.get('decisions', '?')} decisions) and the same training was rerun. {b2} of {n2} configurations scored "
+                f"below Greedy, and the selected one (seed {sel.get('seed')}, $\\tau={sel.get('tau', 0):g}$) scored "
+                f"{sel.get('validation_score', float('nan')):.4f}, better than the round-1 model. By the rule fixed before the "
+                "retraining, the replacement was decided by this validation score alone, before the new model's test was run, so "
+                "the retrained model is the final D3QN. With three times the data, the learned advantages are less noisy: a "
+                "lower threshold is selected and the model overrides Greedy more often. ")
+    txt += (r"""Choosing the best of 20 configurations on one validation set flatters the selected one, which is why each model was judged on test sets that played no part in its training or selection.
 
-\paragraph{Test.} The frozen model was evaluated once on the new test set (\code{evaluate_v4_test.py}): workload seeds 2041--2045 on the five fabrics and ten new random meshes (seeds 21--30), under both workloads. Table~\ref{tab:v4} gives each policy's per-instance cost advantage over Greedy (positive = cheaper than Greedy).
+\paragraph{Tests.} Each test set has five new workload seeds on the five fabrics and ten new random meshes, under both workloads, and was evaluated once per model with the same pre-registered rule: a model beats Greedy on a workload if the 95\% bootstrap interval of its per-instance cost advantage on the fabrics excludes zero. Test sets 1 and 2 were untouched for the round-1 model; test set 3 was fixed before the retraining and is the final D3QN's own untouched test. The final D3QN was also run once on test sets 1 and 2 (reporting only, nothing was changed afterwards); for it these are an additional check, not untouched tests. Table~\ref{tab:final_tests} gives the results.
 
 \begin{table}[htbp]
 \centering
-\caption{Final-model test set: mean per-instance cost advantage over Greedy in \%, with 95\% bootstrap CI. $^{\dagger}$The strong planner is a reference only (about a second per decision).}
+\caption{Planner-taught models on the three test sets: mean per-instance cost advantage over Greedy in \%, 95\% bootstrap CI (positive = cheaper than Greedy). $^{\ast}$Beats Greedy by the pre-registered rule (fabrics only). Last column: D3QN (base), mean only.}
+\label{tab:final_tests}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Test set & Workload, topologies & D3QN (final) & D3QN (round 1) & D3QN (base) \\
+\midrule
+""" + '\n'.join(trows) + r"""
+\bottomrule
+\end{tabular}}
+\end{table}
+
+""")
+    if ru:
+        g = ru['gain']
+        txt += (f"On its own untouched test the final D3QN {vword[ru['verdict']['heavy']]} on the heavy workload "
+                f"({g['heavy/fabric']['mean']:+.2f}\\% [{g['heavy/fabric']['ci95'][0]:+.2f}, {g['heavy/fabric']['ci95'][1]:+.2f}], "
+                f"cheaper on {g['heavy/fabric']['better']} and dearer on {g['heavy/fabric']['worse']} of the 25 instances) and "
+                f"{vword[ru['verdict']['standard']]} on the standard workload ({g['standard/fabric']['mean']:+.2f}\\% "
+                f"[{g['standard/fabric']['ci95'][0]:+.2f}, {g['standard/fabric']['ci95'][1]:+.2f}]). ")
+    if others:
+        nh = sum(t['final']['verdict']['heavy'] == 'beats Greedy' for t in others)
+        ns = sum(t['final']['verdict']['standard'] == 'beats Greedy' for t in others)
+        allf = [t['final'] for t in tests if t['final']]
+        nw = sum(m['verdict'][p] == 'worse than Greedy' for m in allf for p in ('standard', 'heavy'))
+        txt += (f"On the two earlier test sets it beats Greedy on the heavy workload in {nh} of {len(others)} and on the standard "
+                f"workload in {ns} of {len(others)}; over all {2 * len(allf)} workload--test-set combinations it is never "
+                "significantly worse than Greedy. " if nw == 0 else
+                f"On the two earlier test sets it beats Greedy on the heavy workload in {nh} of {len(others)} and on the standard "
+                f"workload in {ns} of {len(others)}; it is significantly worse than Greedy in {nw} of {2 * len(allf)} combinations. ")
+    if r1:
+        ns1 = sum(t['round1']['verdict']['standard'] == 'beats Greedy' for t in r1)
+        nh1 = sum(t['round1']['verdict']['heavy'] == 'beats Greedy' for t in r1)
+        txt += (f"The round-1 model, which almost never overrode Greedy ($\\tau=1$), beat it narrowly on the standard workload "
+                f"in {'both' if ns1 == len(r1) == 2 else f'{ns1} of {len(r1)}'} of its untouched tests (lower interval ends {', '.join(f'{t['round1']['gain']['standard/fabric']['ci95'][0]:+.2f}' for t in r1)}\\%) "
+                f"and on the heavy workload in {'neither' if nh1 == 0 and len(r1) == 2 else f'{nh1} of {len(r1)}'}. ")
+    txt += ("The final model's gain is larger under heavy load, where a single badly placed 15--60~Mbps flow costs more and "
+            "the planner's corrections matter most. On the meshes, all intervals include zero for both models. ")
+    txt += (r"""
+
+Table~\ref{tab:v4} shows test set 1 in full for the round-1 model, with the classical baselines and the teacher planner, which was run there as a reference only.
+
+\begin{table}[htbp]
+\centering
+\caption{Test set 1 (seeds 2041--2045, meshes 21--30) for the round-1 model: mean per-instance cost advantage over Greedy in \%, with 95\% bootstrap CI. $^{\dagger}$The strong planner is a reference only (a few seconds of simulation per decision).}
 \label{tab:v4}
 \scriptsize
 \resizebox{\textwidth}{!}{%
@@ -1142,33 +1229,14 @@ Workload, topologies ($n$) & """ + ' & '.join(l for _, l in names) + r""" \\
 \end{table}
 
 """)
-    verdict_txt = {'beats Greedy': 'beats Greedy', 'worse than Greedy': 'is worse than Greedy',
-                   'tie with Greedy': 'ties with Greedy (the interval includes zero)'}
-    txt += (f"By the pre-registered decision rule (fabric instances, interval must exclude zero), the final D3QN "
-            f"{verdict_txt[vd['standard']]} on the standard workload ({st['mean']:+.1f}\\%) and "
-            f"{verdict_txt[vd['heavy']]} on the heavy workload ({hv['mean']:+.1f}\\%). ")
-    if spf:
-        txt += (f"On the same instances the strong planner is {spf['mean']:+.1f}\\% [{spf['ci95'][0]:+.1f}, {spf['ci95'][1]:+.1f}] "
-                "relative to Greedy on the standard fabrics, so this measures how much of the teacher's gain the network keeps. ")
-    if 'beats Greedy' in vd.values():
-        same = st['n_instances'] - st['better'] - st['worse'] if 'n_instances' in st else 25 - st['better'] - st['worse']
-        share = (100.0 * st['mean'] / spf['mean']) if spf and spf['mean'] > 0 else None
-        v3g = v['summary']['standard/fabric'].get('v4_gain_vs_v3_pct')
-        txt += ("This is the first learned policy in the study that beats Greedy under the pre-registered rule, but the "
-                f"margin is thin: the lower end of the interval is {st['ci95'][0]:+.2f}\\%, the final D3QN is cheaper than Greedy on "
-                f"{st['better']} and dearer on {st['worse']} of the 25 standard fabric instances and identical on the other "
-                f"{same}, because with $\\tau=1$ it rarely overrides Greedy"
-                + (f", and it keeps about {share:.0f}\\% of the teacher's gain" if share else '')
-                + ". "
-                + (f"It is also cheaper than D3QN (base) by {v3g['mean']:+.1f}\\% [{v3g['ci95'][0]:+.1f}, {v3g['ci95'][1]:+.1f}]. " if v3g else '')
-                + "On the meshes the intervals include zero, and the selected configuration was the best of 20 on one "
-                "validation set, so the gain should be confirmed on further test workloads before it is relied on.")
-    else:
-        txt += ("So even a model that learns from a planner which does beat Greedy does not reliably beat it, which agrees "
-                "with the literature in Section~\\ref{sec:strong_baselines_lit}: the planner's per-decision advantages are "
-                "small and noisy relative to what 22 features can predict, and with "
-                f"{d.get('decisions', '?')} training decisions the network cannot separate them from noise. More planner data "
-                "and a richer state are the obvious next steps (Chapter~\\ref{chap:future}).")
+    if spf and st1:
+        share = 100.0 * st1['mean'] / spf['mean'] if spf['mean'] > 0 else None
+        txt += (f"There the planner is {spf['mean']:+.1f}\\% [{spf['ci95'][0]:+.1f}, {spf['ci95'][1]:+.1f}] relative to Greedy on "
+                f"the standard fabrics, so the round-1 network kept about {share:.0f}\\% of the teacher's gain"
+                if share else f"There the planner is {spf['mean']:+.1f}\\% relative to Greedy on the standard fabrics")
+        txt += (". The planner was not rerun on test sets 2 and 3, so the share kept by the final model is not measured. "
+                "So learning from a planner does produce a policy that beats Greedy at the cost of one forward pass, but "
+                "the gain is a few per cent at most, is clearest under heavy load, and is only part of the planner's.\n")
     return txt
 
 
@@ -1185,7 +1253,7 @@ def _final_existing_section():
     std = rows[0]
     return (r"""\subsection{The Final D3QN on the Earlier Test Sets}
 \label{sec:final_existing}
-After its own one-shot test, the frozen final D3QN was also run once on the test sets used earlier for D3QN (base), so the two can be compared on the same instances (\code{EC499tests/evaluate_improved_existing_tests.py}). These test sets had been looked at during the base-model study, so for the final model they are an additional check rather than an untouched test; nothing was changed after the run. The runner uses the official tournament code, replacing only the agent's path choice, and first confirmed that it reproduces the saved base-model results exactly. Table~\ref{tab:final_existing} gives the mean routing cost.
+The frozen final D3QN was also run once on the seven test sets used earlier for D3QN (base), so the two can be compared on the same instances (\code{EC499tests/evaluate_improved_existing_tests.py}, output \code{logs/final\_v5\_existing\_tests.json}; the round-1 model's run is in \code{logs/improved\_existing\_tests.json}). These test sets had been looked at during the base-model study, so for the final model they are an additional check rather than an untouched test; nothing was changed after the run. The runner uses the official tournament code, replacing only the agent's path choice, and first confirmed that it reproduces the saved base-model results exactly. Table~\ref{tab:final_existing} gives the mean routing cost.
 
 \begin{table}[htbp]
 \centering
@@ -1204,10 +1272,107 @@ Test set & D3QN & D3QN (base) & Greedy & Best classical \\
 """
             + f"The final D3QN is cheaper than D3QN (base) on {beats_base} of {n} test sets and costs no more than Greedy on "
               f"{le_greedy} of {n}; its largest excess over Greedy is "
-              f"{100 * (worst[1] - worst[3]) / worst[3]:.1f}\\% ({worst[0].lower()}). On the original standard test it costs "
+              f"{100 * (worst[1] - worst[3]) / worst[3]:.2f}\\% ({worst[0].lower()}). On the original standard test it costs "
               f"{std[1]:.2f}, against {std[2]:.2f} for the base model, {std[3]:.2f} for Greedy and {std[5]:.2f} for {std[4]}. "
-              "Because it keeps Greedy's choice unless the learned advantage is large, its costs are close to Greedy's "
-              "almost everywhere, with small gains where the planner's corrections apply.\n")
+              + (lambda fab, mesh: f"On the fabric sets it is cheaper than Greedy on {sum(f < g for _, f, _, g, *_ in fab)} of "
+                 f"{len(fab)} (by {min(100 * (g - f) / g for _, f, _, g, *_ in fab):.1f}--{max(100 * (g - f) / g for _, f, _, g, *_ in fab):.1f}\\%); "
+                 f"on the mesh sets its cost is within {max(abs(100 * (f - g) / g) for _, f, _, g, *_ in mesh):.2f}\\% of Greedy's. ")(
+                  [r for r in rows if 'fabric' in r[0]], [r for r in rows if 'mesh' in r[0]])
+              + "It keeps Greedy's choice unless the learned advantage is large, so its costs follow Greedy's closely, with "
+              "gains where the planner's corrections apply.\n")
+
+
+def _mininet_final_section():
+    m = _rd.mininet_final()
+    if not m:
+        return ''
+    S, Pp = m['summ'], m['pairs']
+    final = m['model'] == 'final'
+    pols = [('spf', 'SPF'), ('llr', 'LLR'), ('greedy', 'Greedy'), ('d3qn', 'D3QN (base)'), ('d3qn_final', m['name'])]
+    rows = []
+    for topo, tl in (('fattree', 'Fat-Tree'), ('tree', 'Tree')):
+        for proto in ('tcp', 'udp'):
+            cells = []
+            for k, _ in pols:
+                x = S.get((topo, proto, k))
+                thr = x['throughput_mbps']['mean'] if x else None
+                ls = x['loss_pct']['mean'] if x and proto == 'udp' else None
+                cells.append('--' if thr is None else f"{thr:.1f}" + (f" ({ls:.0f}\\%)" if ls is not None else ''))
+            rows.append(f"{tl}, {proto.upper()} & " + ' & '.join(cells) + r' \\')
+
+    def pc(P, topo, proto, comp):
+        c = P.get((topo, proto, comp), {}).get('throughput_mbps', {})
+        if not c or c.get('mean_improvement') is None:
+            return '--'
+        lo, hi = c['bootstrap_95_ci']
+        return f"{c['mean_improvement']:+.1f}~Mbps [{lo:+.1f}, {hi:+.1f}]"
+
+    def sig(P, topo, proto, comp):
+        c = P.get((topo, proto, comp), {}).get('throughput_mbps', {})
+        if not c or c.get('bootstrap_95_ci') is None:
+            return 0
+        lo, hi = c['bootstrap_95_ci']
+        return 1 if lo > 0 else (-1 if hi < 0 else 0)
+    dec = [S[k]['controller_decision_mean_ms']['mean'] for k in S if k[2] == 'd3qn_final']
+    r1 = m.get('round1')
+    if final:
+        intro = (r"The same Mininet matrix was run with the final D3QN (Section~\ref{sec:v4}) added as a fifth policy "
+                 r"(\code{SDN_ROUTING_POLICY=d3qn_final} with \code{SDN_V4_MODEL_PATH} set to \code{models/dqn_router_v5.pth}; run \code{"
+                 + str(m['run_id']) + "}, " + str(m['trials']) + r" of 200 trials succeeded; V4\_PROTOCOL.md amendment~5). "
+                 + (r"An earlier run with the round-1 model (\code{" + str(r1['run_id']) + "}, " + str(r1['trials'])
+                    + " trials) is summarised after the table. " if r1 else '')
+                 + r"Table~\ref{tab:mininet_final} gives mean throughput (and UDP datagram loss).")
+        cap = r"Mininet run with the final D3QN: mean \code{iperf} throughput in Mbps over 10 replicates (UDP datagram loss in brackets)."
+    else:
+        intro = (r"The same Mininet matrix was repeated with the planner-taught model added as a fifth policy "
+                 r"(\code{SDN_ROUTING_POLICY=d3qn_final}; run \code{" + str(m['run_id']) + "}, " + str(m['trials'])
+                 + r" of 200 trials succeeded). This run took place before the retraining described in Section~\ref{sec:v4}, "
+                 r"so it uses the round-1 model. Table~\ref{tab:mininet_final} gives mean throughput (and UDP datagram loss).")
+        cap = r"Mininet run with the round-1 planner-taught model: mean \code{iperf} throughput in Mbps over 10 replicates (UDP datagram loss in brackets)."
+    ft = sig(Pp, 'fattree', 'tcp', 'd3qn_final_vs_greedy'), sig(Pp, 'fattree', 'udp', 'd3qn_final_vs_greedy')
+    word = {1: 'better than', -1: 'worse than', 0: 'not clearly different from'}
+    who = 'final' if final else 'round-1'
+    body = (f"On the Fat-Tree the {who} model is {word[ft[0]]} Greedy for TCP ({pc(Pp, 'fattree', 'tcp', 'd3qn_final_vs_greedy')}) "
+            f"and {word[ft[1]]} Greedy for UDP ({pc(Pp, 'fattree', 'udp', 'd3qn_final_vs_greedy')}); all five policies are within "
+            "about one megabit per second there"
+            + (", apart from LLR's UDP mean, which one high trial raises. " if final else ". ")
+            + f"On the Tree topology the {who} model is clearly worse than Greedy: paired throughput difference "
+            f"{pc(Pp, 'tree', 'tcp', 'd3qn_final_vs_greedy')} for TCP and {pc(Pp, 'tree', 'udp', 'd3qn_final_vs_greedy')} for UDP, "
+            "with round-trip times equal to shortest-path routing's. Re-creating the controller's first decision offline "
+            "(\\code{EC499tests/check_mininet_first_decision.py}) shows why. On the empty network the round-1 model's predicted "
+            "advantage for the shortest candidate, which uses one of the Tree's 30~Mbps bypass links, is 1.33, above its "
+            "threshold of 1, and the final model's is 3.1, above its threshold of 0.5; both therefore override Greedy's longer "
+            "but faster path. The Tree's capacity tiers (100/50/30~Mbps with 2--8~ms delays) are unlike the training "
+            "topologies, and there the learned correction is wrong. ")
+    if final and r1:
+        body += (f"The earlier round-1 run gave the same picture (Tree, against Greedy: {pc(r1['pairs'], 'tree', 'tcp', 'd3qn_final_vs_greedy')} "
+                 f"for TCP, {pc(r1['pairs'], 'tree', 'udp', 'd3qn_final_vs_greedy')} for UDP), so the retraining, which "
+                 "gave the larger gain in the queue model, did not fix it. ")
+    body += ("The learned corrections therefore do not transfer to link-capacity patterns outside the training "
+             "distribution, and on this topology the packet-level results favour Greedy, not the planner-taught model. "
+             + (f"Its mean decision time in the controller was {min(dec):.2f}--{max(dec):.2f}~ms. " if dec else '')
+             + "Round-trip-time means include single trials of several hundred milliseconds or more for some policies and are "
+             "not interpreted.\n")
+    return (r"""
+\subsubsection{Packet-Level Trials with the Planner-Taught Model}
+\label{sec:mininet_final}
+""" + intro + r"""
+
+\begin{table}[htbp]
+\centering
+\caption{""" + cap + r"""}
+\label{tab:mininet_final}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Topology, protocol & """ + ' & '.join(l for _, l in pols) + r""" \\
+\midrule
+""" + '\n'.join(rows) + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+
+""" + body)
 
 
 def _fresh_section():
@@ -1269,7 +1434,7 @@ _TOKENS = {
     '@@ORACLE_TABLE@@': _oracle_table(),
     '@@ORACLE_TIME@@': _oracle_time(),
     '@@ORACLE_TEXT@@': _oracle_text(),
-    '@@MININET_SECTION@@': _mininet_section(),
+    '@@MININET_SECTION@@': _mininet_section() + _mininet_final_section(),
     '@@HEAVY_SECTION@@': _heavy_section(),
     '@@FORESIGHT_SECTION@@': _foresight_section(),
     '@@V4_SECTION@@': _v4_section(),
@@ -1286,6 +1451,7 @@ _TOKENS = {
     '@@HELDOUT_TEXT@@': _heldout_text(),
     '@@SENSITIVITY_TEXT@@': _sensitivity_text(),
     '@@NTESTS@@': str(_rd.test_count()),
+    '@@ALLTESTS@@': '{} automated tests ({} unit, {} end-to-end, {} API)'.format(sum(_rd.all_test_counts()), *_rd.all_test_counts()),
     '@@DQN_COST@@': _f(_K['dqn_cost']), '@@BASE_COST@@': _f(_K['base_cost']), '@@OSPF_COST@@': _f(_K['ospf_cost']),
     '@@DQN_LAT@@': _f(_K['dqn_lat'], 1), '@@BASE_LAT@@': _f(_K['base_lat'], 1), '@@OSPF_LAT@@': _f(_K['ospf_lat'], 1),
     '@@DQN_LOSS@@': _f(_K['dqn_loss']), '@@BASE_LOSS@@': _f(_K['base_loss']), '@@OSPF_LOSS@@': _f(_K['ospf_loss']),

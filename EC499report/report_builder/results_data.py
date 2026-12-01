@@ -18,7 +18,7 @@ GREEDY = 'Greedy (Min Cost)'
 # D3QN's own objective rather than a conventional routing method.
 CLASSICAL = ['OSPF (RFC 2328)', 'Dijkstra SPF', 'ECMP', 'WSP (Widest Path)', 'LLR (Least Loaded)']
 ORDER = CLASSICAL + [GREEDY, DQN]
-LABEL = {DQN: 'D3QN (Ours)'}
+LABEL = {DQN: 'D3QN (base)'}
 TOPO_SHORT = {'tree': 'Tree', 'fat': 'Fat-Tree', 'abilene': 'Abilene', 'nsf': 'NSFNET', 'spine': 'Spine-Leaf'}
 
 
@@ -601,7 +601,7 @@ def foresight_sentence(latex=True):
                 "the actual upcoming flows, which random arrivals mostly do not provide.")
         sp = _sp_clause(P)
         txt += (f" However,{sp[1:]}, so a realisable policy can beat Greedy, but it needs "
-                "about a second of simulation per decision." if sp else
+                "a few seconds of simulation per decision." if sp else
                 " No realisable policy tested here beats Greedy, so D3QN matching Greedy reflects the problem as much "
                 "as the method.")
     return txt
@@ -792,9 +792,11 @@ def reward_sensitivity():
     return _exp('reward_sensitivity_retraining_results.json')
 
 
-def v4_training():
-    """v4 training/selection log (EC499tests/v4_train.py), if it exists."""
-    path = os.path.join(LOGS, 'v4_dev', 'v4_training.json')
+def v4_training(tag=None):
+    """Training/selection log of the final D3QN (v5 if it replaced v4, see V4_PROTOCOL.md amendment 4), or of `tag`."""
+    if tag is None:
+        tag = 'v5' if os.path.exists(os.path.join(LOGS, 'v4_dev', 'v5_training.json')) else 'v4'
+    path = os.path.join(LOGS, 'v4_dev', f'{tag}_training.json')
     if not os.path.exists(path):
         return None
     with open(path) as f:
@@ -808,36 +810,31 @@ def _v4_gain(block, p):
     return block.get(f'gain_vs_greedy_pct::{p}')
 
 
+def _gtxt(x, P):
+    return f"{x['mean']:+.2f}{P} [{x['ci95'][0]:+.2f}, {x['ci95'][1]:+.2f}]"
+
+
 def v4_sentence(latex=True):
-    """One- or two-sentence summary of the one-shot v4 test (empty when it has not been run)."""
-    v = v4_results()
-    if not v:
+    """Summary of the planner-taught final D3QN and its tests (empty when not run)."""
+    t, r = final_untouched()
+    tests = final_tests()
+    if not r:
         return ''
     P = _pct_sign(latex)
     ref = ' (Section~\\ref{sec:v4})' if latex else ''
-
-    def g(proto):
-        x = _v4_gain(v['summary'][f'{proto}/fabric'], 'D3QN-v4')
-        return f"{x['mean']:+.2f}{P} [{x['ci95'][0]:+.2f}, {x['ci95'][1]:+.2f}]"
-    vd = v['decision_rule_verdict_fabrics']
-    beat = [p for p in ('standard', 'heavy') if vd[p] == 'beats Greedy']
-    lose = [p for p in ('standard', 'heavy') if vd[p] == 'worse than Greedy']
-    head = (f"The final D3QN{ref} learns from a slower look-ahead planner when to override Greedy's choice; on a new "
-            f"untouched test set evaluated once its cost advantage over Greedy on the fabrics is "
-            f"{g('standard')} (standard workload) and {g('heavy')} (heavy workload), 95{P} CI")
-    tie = [p for p in ('standard', 'heavy') if p not in beat and p not in lose]
-    tie_c = f" and ties with it on the {tie[0]} workload" if len(tie) == 1 else ''
-    if beat and not lose:
-        narrow = all(_v4_gain(v['summary'][f'{b}/fabric'], 'D3QN-v4')['ci95'][0] < 0.5 for b in beat)
-        tail = (f", so by the pre-registered rule it {'narrowly ' if narrow else ''}beats Greedy on the {' and '.join(beat)} workload"
-                + ('s' if len(beat) > 1 else '') + tie_c + '.')
-    elif lose and not beat:
-        tail = f", so by the pre-registered rule it is worse than Greedy on the {' and '.join(lose)} workload" + ('s' if len(lose) > 1 else '') + tie_c + '.'
-    elif beat and lose:
-        tail = f", so by the pre-registered rule it beats Greedy on the {beat[0]} workload but is worse on the {lose[0]} one."
-    else:
-        tail = ", so by the pre-registered rule it ties with Greedy: it does not beat it."
-    return head + tail
+    vd = r['verdict']
+    word = {'beats Greedy': 'beats Greedy', 'tie with Greedy': 'ties with Greedy', 'worse than Greedy': 'is worse than Greedy'}
+    head = (f"The final D3QN{ref} learns from a slower look-ahead planner when to override Greedy's choice. On its own "
+            f"untouched test set, evaluated once, it {word[vd['heavy']]} on the heavy workload "
+            f"({_gtxt(r['gain']['heavy/fabric'], P)} cheaper on the fabrics, 95{P} CI) and {word[vd['standard']]} on the "
+            f"standard workload ({_gtxt(r['gain']['standard/fabric'], P)}).")
+    others = [x['final'] for x in tests if x['untouched_for'] != 'final' and x['final']]
+    if others:
+        nb = {p: sum(o['verdict'][p] == 'beats Greedy' for o in others) for p in ('standard', 'heavy')}
+        nw = sum(o['verdict'][p] == 'worse than Greedy' for o in others for p in ('standard', 'heavy'))
+        head += (f" On the {len(others)} earlier test sets it beats Greedy on {nb['heavy']} (heavy) and {nb['standard']} "
+                 f"(standard) and is worse on {'none' if nw == 0 else nw}.")
+    return head
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -846,9 +843,68 @@ FINAL_NAME = 'D3QN'
 BASE_NAME = 'D3QN (base)'
 
 
+def round1_existing():
+    """D3QN (round 1) on the existing test sets (logs/improved_existing_tests.json)."""
+    return _logjson('improved_existing_tests.json')
+
+
+ROUND1_NAME = 'D3QN (round 1)'
+# The three test sets of the planner-taught models (V4_PROTOCOL.md): files per model, and which model each set was
+# untouched for. Keys inside the files: 'D3QN-v4' in v4_test_results.json, 'D3QN' in the others.
+FINAL_TEST_SETS = [
+    {'name': 'Test set 1', 'seeds': '2041--2045', 'meshes': '21--30', 'untouched_for': 'round1',
+     'round1': ('v4_test_results.json', 'D3QN-v4'), 'final': ('final_v5_on_v4_test_set.json', 'D3QN')},
+    {'name': 'Test set 2', 'seeds': '2051--2055', 'meshes': '31--40', 'untouched_for': 'round1',
+     'round1': ('confirmation_test_results.json', 'D3QN'), 'final': ('final_v5_on_confirmation_set.json', 'D3QN')},
+    {'name': 'Test set 3', 'seeds': '2061--2065', 'meshes': '41--50', 'untouched_for': 'final',
+     'round1': None, 'final': ('v5_test_results.json', 'D3QN')},
+]
+
+
+def _logjson(name):
+    path = os.path.join(LOGS, name)
+    if not os.path.exists(path):
+        return None
+    with open(path) as f:
+        return json.load(f)
+
+
+def final_tests():
+    """Per test set and model: {'round1'|'final': {'verdict': {...}, 'gain': {'standard/fabric': {...}, ...}}}."""
+    out = []
+    for t in FINAL_TEST_SETS:
+        row = dict(t)
+        for m in ('round1', 'final'):
+            spec = t[m]
+            d = _logjson(spec[0]) if spec else None
+            row[m] = None if not d else {
+                'verdict': d['decision_rule_verdict_fabrics'],
+                'gain': {b: blk.get(f'gain_vs_greedy_pct::{spec[1]}') for b, blk in d['summary'].items()},
+                'base_gain': {b: blk.get('gain_vs_greedy_pct::D3QN (base)', blk.get('gain_vs_greedy_pct::D3QN v3'))
+                              for b, blk in d['summary'].items()}}
+        out.append(row)
+    return out
+
+
+def final_untouched():
+    """(test-set dict, results) of the final model's own untouched test, or (None, None)."""
+    for t in final_tests():
+        if t['untouched_for'] == 'final' and t['final']:
+            return t, t['final']
+    return None, None
+
+
+def final_replaced():
+    """True when the retrained model replaced the round-1 model by validation score (amendment 4)."""
+    tr = v4_training('v5')
+    return bool(tr and tr.get('replaces_current_final_model'))
+
+
 def improved_existing():
     """Final D3QN on the existing test sets (EC499tests/evaluate_improved_existing_tests.py), if it has been run."""
-    path = os.path.join(LOGS, 'improved_existing_tests.json')
+    path = os.path.join(LOGS, 'final_v5_existing_tests.json')
+    if not os.path.exists(path):
+        path = os.path.join(LOGS, 'improved_existing_tests.json')
     if not os.path.exists(path):
         return None
     with open(path) as f:
@@ -901,3 +957,36 @@ def final_existing_sentence(latex=True):
     ref = ' (Section~\\ref{sec:final_existing})' if latex else ''
     return (f"Run once on the earlier test sets{ref}, the final D3QN is cheaper than D3QN (base) on {b} of {n} and costs "
             f"no more than Greedy on {g} of {n}.")
+
+
+def all_test_counts():
+    """(unit, end-to-end, API) test counts, read from the three test suites."""
+    import re as _re
+    root = os.path.join(PROJECT, 'EC499tests')
+    return tuple(len(_re.findall(r'^\s*def test_', open(os.path.join(root, f)).read(), _re.M))
+                 for f in ('test_suite.py', 'test_e2e_opaque_box.py', 'test_challenger2_api_ha.py'))
+
+
+def _mininet_run(sub, fname):
+    a = _logjson(os.path.join(sub, fname))
+    if not a:
+        return None
+    summ = {(s['topology'], s['protocol'], s['policy']): s for s in a['summaries']}
+    pairs = {(c['topology'], c['protocol'], c['comparison']): c for c in a['paired_comparisons']}
+    return {'run_id': a.get('source_run_id'), 'trials': a.get('successful_trials'), 'summ': summ, 'pairs': pairs}
+
+
+def mininet_final():
+    """Mininet matrix with the planner-taught D3QN as a fifth policy (V4_PROTOCOL.md amendments 3b and 5).
+
+    Returns the run with the final model (logs/mininet_v5/) when it exists, else the round-1 run; the
+    round-1 run is attached as 'round1' and 'model' names the version in the main run."""
+    r1 = _mininet_run('mininet_final', 'mininet_measured_analysis_final.json')
+    v5 = _mininet_run('mininet_v5', 'mininet_measured_analysis_v5.json')
+    if v5:
+        v5.update(model='final', name='D3QN', round1=r1, path='logs/mininet_v5/mininet_measured_analysis_v5.json')
+        return v5
+    if r1:
+        r1.update(model='round1', name=ROUND1_NAME, round1=None,
+                  path='logs/mininet_final/mininet_measured_analysis_final.json')
+    return r1

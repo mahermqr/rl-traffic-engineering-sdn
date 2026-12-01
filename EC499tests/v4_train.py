@@ -147,6 +147,7 @@ def score(policy, insts, ref_flat):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seeds', nargs='+', type=int, default=[1, 2, 3, 4, 5])
+    ap.add_argument('--tag', default='v4', help="'v4' (original run) or 'v5' (retraining on the full teacher data)")
     a = ap.parse_args()
     t0 = time.time()
     X, Y, M, G, groups = load_data()
@@ -161,10 +162,10 @@ def main():
         s, costs, _ = score(pol, insts, ref_flat)
         out['references'][name] = {'validation_score': round(s, 4), 'costs': costs}
         print(f"[ref] {name:<20} validation score {s:.4f}", flush=True)
-    os.makedirs(os.path.join(BASE_DIR, 'models', 'v4'), exist_ok=True)
+    os.makedirs(os.path.join(BASE_DIR, 'models', a.tag), exist_ok=True)
     for seed in a.seeds:
         net, info = train_seed(seed, X, Y, M, G, groups)
-        path = os.path.join(BASE_DIR, 'models', 'v4', f'seed{seed}.pth')
+        path = os.path.join(BASE_DIR, 'models', a.tag, f'seed{seed}.pth')
         torch.save({'state_dict': net.state_dict(), 'seed': seed, 'tau': 0.0, 'input_size': INPUT_SIZE, **info}, path)
         for tau in TAUS:
             v4 = V4Policy(path, tau=tau)
@@ -174,13 +175,17 @@ def main():
             print(f"[v4] seed {seed} tau {tau:<4} validation score {s:.4f} ({devs} deviations) "
                   f"holdout mse {info['holdout_mse']}  [{time.time() - t0:.0f}s]", flush=True)
     best = min(out['runs'], key=lambda r: r['validation_score'])
-    sel = torch.load(os.path.join(BASE_DIR, 'models', 'v4', f"seed{best['seed']}.pth"), weights_only=False)
+    sel = torch.load(os.path.join(BASE_DIR, 'models', a.tag, f"seed{best['seed']}.pth"), weights_only=False)
     sel['tau'] = best['tau']
     sel['selected_on'] = 'validation score (workload seed 7, fabrics + meshes 1001-1005, both protocols)'
-    torch.save(sel, os.path.join(BASE_DIR, 'models', 'dqn_router_v4.pth'))
+    torch.save(sel, os.path.join(BASE_DIR, 'models', f'dqn_router_{a.tag}.pth'))
     out['selected'] = {'seed': best['seed'], 'tau': best['tau'], 'validation_score': best['validation_score']}
+    if a.tag != 'v4':  # amendment 3c: replacement decided on validation only, before the test is run
+        prev = json.load(open(os.path.join(BASE_DIR, 'logs', 'v4_dev', 'v4_training.json')))['selected']
+        out['current_final_model'] = prev
+        out['replaces_current_final_model'] = bool(best['validation_score'] < prev['validation_score'])
     out['runtime_s'] = round(time.time() - t0, 1)
-    with open(os.path.join(BASE_DIR, 'logs', 'v4_dev', 'v4_training.json'), 'w') as f:
+    with open(os.path.join(BASE_DIR, 'logs', 'v4_dev', f'{a.tag}_training.json'), 'w') as f:
         json.dump(out, f, indent=2)
     print('selected:', out['selected'])
 

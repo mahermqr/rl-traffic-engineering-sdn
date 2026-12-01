@@ -53,6 +53,21 @@ def _where(losses):
                      for c, bs in cells.items()) + '; their other comparisons are unclear'
 
 
+def _mn_final_bullet():
+    mf = V.rd.mininet_final()
+    if not mf:
+        return []
+    S = mf['summ']
+    try:
+        g = S[('tree', 'tcp', 'greedy')]['throughput_mbps']['mean']
+        f = S[('tree', 'tcp', 'd3qn_final')]['throughput_mbps']['mean']
+    except KeyError:
+        return []
+    who = 'the final model' if mf['model'] == 'final' else 'the round-1 planner-taught model'
+    return [f'A second run ({mf["trials"]} trials) added {who}: on the Tree it got {f:.1f} '
+            f'against {g:.1f} Mbps for Greedy (TCP); its corrections do not transfer to the Tree\'s 30 Mbps links.']
+
+
 def build_html():
     d = V.load()
     K = d['K']
@@ -131,25 +146,34 @@ def build_html():
         col3 += section(7, 'Why Greedy is hard to beat', ul([
             f'Knowing the future flows would beat Greedy by {_fs["summary"]["standard"]["rollout_gain_over_greedy_pct"]["mean"]:.1f}–'
             f'{_fs["summary"]["heavy"]["rollout_gain_over_greedy_pct"]["mean"]:.1f}&nbsp;%: Greedy is not optimal.',
-            'A planner that simulates many futures captures part of it, but needs about a second per flow.']))
+            'A planner that simulates many futures captures part of it, but needs a few seconds per flow.']))
 
     # Column 4: final model, packet tests, conclusion
     col4 = ''
-    if v4:
+    t3, r3 = V.rd.final_untouched()
+    if r3:
+        tr = V.rd.v4_training() or {}
         grow = []
-        for key, lab, col in (('Strong planner', 'Planner (slow)', C['Planner']), ('D3QN-v4', 'D3QN', C['D3QN']),
-                              ('D3QN v3', 'D3QN (base)', C['D3QN (base)'])):
-            x = v4['summary']['standard/fabric'].get(f'gain_vs_greedy_pct::{key}')
+        for blk, lab, key, col in (('heavy/fabric', 'D3QN · heavy', 'gain', C['D3QN']),
+                                   ('heavy/fabric', 'D3QN (base) · heavy', 'base_gain', C['D3QN (base)']),
+                                   ('standard/fabric', 'D3QN · standard', 'gain', C['D3QN']),
+                                   ('standard/fabric', 'D3QN (base) · standard', 'base_gain', C['D3QN (base)'])):
+            x = r3[key].get(blk)
             if x:
                 grow.append((lab, x['mean'], x['ci95'][0], x['ci95'][1], col))
-        vd = v4['decision_rule_verdict_fabrics']
+        vd = r3['verdict']
+        others = [t['final'] for t in V.rd.final_tests() if t['untouched_for'] != 'final' and t['final']]
+        nh = sum(o['verdict']['heavy'] == 'beats Greedy' for o in others)
+        ns = sum(o['verdict']['standard'] == 'beats Greedy' for o in others)
         col4 += section(8, 'Beating Greedy: the final D3QN',
-                        ul(['A look-ahead planner labelled 5,300 decisions with how much cheaper each path is than '
-                            'Greedy\'s; D3QN learns this and overrides Greedy only when the advantage is large.'])
-                        + '<div class="cap">cost saved vs Greedy, standard traffic, 25 new test instances (95 % CI)</div>'
-                        + V.gain_bars(grow, 'D3QN vs Greedy', row_h=58, label_w=250)
-                        + f'<p class="verdict">Pre-registered verdict: <b>{vd["standard"]}</b> on standard traffic '
-                          f'(narrowly), <b>{vd["heavy"]}</b> on heavy traffic.</p>')
+                        ul([f'A look-ahead planner labelled {tr.get("data", {}).get("decisions", 0):,} decisions with how much '
+                            'cheaper each path is than Greedy\'s; D3QN learns this and overrides Greedy only when the '
+                            'advantage is large.'])
+                        + '<div class="cap">cost saved vs Greedy on its own untouched test set, 25 fabric instances (95 % CI)</div>'
+                        + V.gain_bars(grow, 'D3QN vs Greedy', row_h=58, label_w=300)
+                        + f'<p class="verdict">Pre-registered verdict: <b>{vd["heavy"]}</b> on heavy traffic, '
+                          f'<b>{vd["standard"]}</b> on standard traffic. On two earlier test sets: beats Greedy on heavy '
+                          f'traffic in {nh} of {len(others)}, on standard in {ns} of {len(others)}, never worse.</p>')
     if mn:
         groups = []
         pol = [(k, nm) for k, nm in (('spf', 'SPF'), ('llr', 'LLR'), ('greedy', 'Greedy'), ('d3qn', 'D3QN (base)'))
@@ -162,20 +186,21 @@ def build_html():
                         V.grouped_bars(groups, [nm for _, nm in pol], 'Mininet throughput', h=330)
                         + ul([f'{mn["n"]} trials with the base model on Open vSwitch, real link sizes.',
                               f'Better than shortest path in {mn["counts"]["SPF"]["d3qn"]} of '
-                              f'{sum(mn["counts"]["SPF"].values())} paired comparisons. ' + _where(V.rd.mininet_losses()) + '.']))
+                              f'{sum(mn["counts"]["SPF"].values())} paired comparisons. ' + _where(V.rd.mininet_losses()) + '.']
+                           + _mn_final_bullet()))
     col4 += section(10, 'Limitations and conclusion', ul([
         'Main results come from an analytical queue model; packet tests cover two topologies on one virtual machine.',
-        'The gain over Greedy is small and comes from one new test set.'])
+        'The gain over Greedy is a few per cent, clearest under heavy traffic; it did not carry over to the Mininet Tree.'])
         + '<p class="concl">The learned router is far cheaper than classical routing in the model, and the '
-          'planner-taught D3QN edges ahead of the greedy minimum-cost rule.</p>', 'accent')
+          'planner-taught D3QN beats the greedy minimum-cost rule under heavy traffic on the kinds of network it was '
+          'trained on.</p>', 'accent')
 
-    head = ('<header><div class="brand"><span class="dot"></span>Adaptive SDN<span class="mono">// D3QN TE</span></div>'
-            '<div class="hmain"><img class="logo" src="assets/uot_logo.png" alt="University of Tripoli">'
+    head = ('<header><div class="hmain"><img class="logo" src="assets/uot_logo.png" alt="University of Tripoli">'
             f'<div class="ht"><div class="inst">University of Tripoli · Faculty of Engineering · Department of Computer '
             f'Engineering</div><h1>{esc(TITLE)}</h1><div class="sub">{esc(SUBTITLE)}</div>'
-            f'<div class="who"><span class="pill">Candidate · Maher Abdulnasir Alqadhi (2210249576)</span>'
-            f'<span class="pill">Supervisor · Dr. Suad El-Geder</span><span class="pill v">EC499 · Spring 2026</span></div>'
-            '</div><img class="logo" src="assets/engineering_logo.png" alt="Faculty of Engineering"></div></header>')
+            '<div class="who">Candidate: <b>Maher Abdulnasir Alqadhi</b> (2210249576) · Supervisor: <b>Dr. Suad El-Geder</b>'
+            ' · EC499, Spring 2026</div></div><img class="logo ce" src="assets/ce_logo.png" alt="Department of Computer Engineering">'
+            '</div></header>')
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>EC499 Poster</title>'
             f'<style>{CSS}</style></head><body><div class="poster">{head}<main>'
             f'<div class="col">{col1}</div><div class="col">{col2}</div><div class="col">{col3}</div><div class="col">{col4}</div>'
@@ -189,59 +214,51 @@ CSS = r"""
 @font-face{font-family:"JetBrains Mono";src:url("assets/fonts/JetBrainsMono-Variable.ttf") format("truetype");font-weight:100 800}
 @page{size:841mm 594mm;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#E2E8F0}
-body{font-family:"Inter",sans-serif;color:#0F172A;-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.poster{width:841mm;height:594mm;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;
-  background:#F8FAFC radial-gradient(circle,#E2E8F0 2.2px,transparent 2.6px) 0 0/48px 48px}
-header{background:white;border-bottom:3px solid #E2E8F0;padding:22px 80px 34px}
-.brand{display:flex;align-items:center;gap:16px;font-size:30px;font-weight:700;margin-bottom:18px}
-.brand .dot{width:18px;height:18px;border-radius:50%;background:#7C3AED}
-.brand .mono{font-family:"JetBrains Mono",monospace;font-weight:400;color:#64748B;font-size:22px;letter-spacing:.12em}
+html,body{background:#E6E9EC}
+body{font-family:"Inter",sans-serif;color:#1F2328;-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.poster{width:841mm;height:594mm;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#FFFFFF}
+header{border-bottom:8px solid #58C7DC;padding:34px 80px 34px}
 .hmain{display:flex;align-items:center;gap:56px}
-header .logo{width:180px;height:180px;object-fit:contain;flex:none}
+header .logo{width:190px;height:190px;object-fit:contain;flex:none}
+header .logo.ce{width:auto;height:205px}
 .ht{flex:1}
-.inst{font-family:"JetBrains Mono",monospace;font-size:24px;letter-spacing:.14em;text-transform:uppercase;color:#7C3AED;font-weight:700}
-h1{font-size:82px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:12px 0 10px}
-.sub{font-size:34px;color:#475569}
-.who{display:flex;gap:20px;margin-top:20px}
-.pill{font-size:26px;font-weight:600;padding:10px 26px;border-radius:999px;background:#F1F5F9;border:2px solid #E2E8F0;color:#334155}
-.pill.v{background:#F5F3FF;border-color:#DDD6FE;color:#6D28D9}
+.inst{font-size:27px;color:#1A8AA0;font-weight:600}
+h1{font-size:84px;line-height:1.05;font-weight:800;letter-spacing:-.015em;margin:10px 0 10px;color:#1F2328}
+.sub{font-size:34px;color:#4D4D4D}
+.who{margin-top:16px;font-size:28px;color:#4D4D4D}
 main{zoom:.86;flex:1;display:grid;grid-template-columns:1fr 1.05fr 1.05fr 1fr;gap:44px;padding:44px 70px 14px;min-height:0}
 .col{display:flex;flex-direction:column;gap:30px;min-height:0}
-.box{background:white;border:2px solid #E2E8F0;border-radius:24px;padding:26px 34px;box-shadow:0 6px 24px -4px rgba(15,23,42,.08)}
-.box.accent{background:#F5F3FF;border-color:#DDD6FE}
-.box h2{font-size:38px;line-height:1.15;font-weight:800;margin-bottom:14px;display:flex;gap:18px;align-items:center}
-.box h2 span{flex:none;font-family:"JetBrains Mono",monospace;font-size:26px;font-weight:700;color:#7C3AED;background:#F5F3FF;
-  border:2px solid #DDD6FE;border-radius:12px;padding:4px 12px}
+.box{background:white;border:2px solid #DCE1E6;border-radius:10px;padding:26px 34px}
+.box.accent{background:#EAF7FA;border-color:#B5E6EF}
+.box h2{font-size:38px;line-height:1.15;font-weight:800;margin-bottom:14px;display:flex;gap:16px;align-items:baseline;color:#1F2328}
+.box h2 span{flex:none;color:#1A8AA0}
 .chart{width:100%;height:auto;display:block}
 .fig85{width:68%;margin:0 auto}
 ul{list-style:none;display:flex;flex-direction:column;gap:12px;margin-top:12px}
-li{font-size:29px;line-height:1.38;padding-left:34px;position:relative;color:#1E293B}
-li:before{content:"";position:absolute;left:0;top:14px;width:15px;height:15px;border-radius:4px;background:#7C3AED}
-.cap{font-family:"JetBrains Mono",monospace;font-size:22px;color:#64748B;margin:10px 0 6px}
-.formula{margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:28px;line-height:1.5;color:#6D28D9;font-weight:600;
-  background:#F5F3FF;border:2px solid #DDD6FE;border-radius:16px;padding:18px 22px}
-.formula span{display:block;font-family:"Inter",sans-serif;font-weight:400;color:#475569;font-size:25px;margin-top:8px}
+li{font-size:29px;line-height:1.38;padding-left:30px;position:relative;color:#1F2328}
+li:before{content:"";position:absolute;left:0;top:15px;width:12px;height:12px;background:#58C7DC}
+.cap{font-size:23px;color:#646B73;margin:10px 0 6px}
+.formula{margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:28px;line-height:1.5;color:#145F6E;font-weight:600;
+  background:#EAF7FA;border-left:6px solid #58C7DC;padding:18px 22px}
+.formula span{display:block;font-family:"Inter",sans-serif;font-weight:400;color:#4D4D4D;font-size:25px;margin-top:8px}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.kpi{background:white;border:2px solid #E2E8F0;border-radius:22px;padding:22px 22px;box-shadow:0 6px 24px -4px rgba(15,23,42,.08)}
-.kpi .v{font-family:"JetBrains Mono",monospace;font-size:58px;font-weight:700;line-height:1;white-space:nowrap}
-.kpi .l{font-size:22px;color:#64748B;margin-top:12px;line-height:1.35}
-.abs{font-size:29px;line-height:1.45;color:#1E293B}
+.kpi{background:white;border:2px solid #DCE1E6;border-radius:10px;padding:22px 22px}
+.kpi .v{font-size:60px;font-weight:800;line-height:1;white-space:nowrap}
+.kpi .l{font-size:22px;color:#646B73;margin-top:12px;line-height:1.35}
+.abs{font-size:29px;line-height:1.45;color:#1F2328}
 .obj{list-style:none;counter-reset:o;display:flex;flex-direction:column;gap:12px}
-.obj li{counter-increment:o;padding-left:58px}
-.obj li:before{content:counter(o);width:40px;height:40px;border-radius:10px;top:0;color:#6D28D9;font-family:"JetBrains Mono",monospace;
-  font-weight:700;font-size:22px;display:grid;place-items:center;background:#F5F3FF;border:2px solid #DDD6FE}
-.shot{width:100%;border-radius:16px;border:2px solid #E2E8F0;display:block;box-shadow:0 10px 30px rgba(15,23,42,.12)}
+.obj li{counter-increment:o;padding-left:44px}
+.obj li:before{content:counter(o) ".";background:none;width:auto;height:auto;top:0;color:#1A8AA0;font-weight:800;font-size:29px}
+.shot{width:100%;border:2px solid #DCE1E6;display:block}
 .tb{width:100%;border-collapse:collapse;font-size:24px;margin-top:6px}
-.tb th{font-family:"JetBrains Mono",monospace;font-size:18px;color:#64748B;text-transform:uppercase;letter-spacing:.08em;text-align:right;padding:6px 8px;border-bottom:2px solid #E2E8F0}
+.tb th{font-size:20px;color:#646B73;font-weight:600;text-align:right;padding:6px 8px;border-bottom:2px solid #DCE1E6}
 .tb th:first-child,.tb td:first-child{text-align:left}
-.tb td{padding:7px 8px;text-align:right;font-family:"JetBrains Mono",monospace;border-bottom:1px solid #F1F5F9}
-.tb td:first-child{font-family:"Inter",sans-serif}
-.tb td.b{color:#6D28D9;font-weight:700}
-.verdict{font-size:27px;margin-top:10px;background:#ECFDF5;border:2px solid #A7F3D0;border-radius:14px;padding:12px 18px}
-.concl{font-size:31px;line-height:1.42;font-weight:700;margin-top:14px;color:#4C1D95}
-footer{font-family:"JetBrains Mono",monospace;font-size:20px;color:#64748B;padding:0 80px 24px;text-align:right}
-@media screen{body{padding:30px 0}.poster{box-shadow:0 20px 80px rgba(15,23,42,.25)}}
+.tb td{padding:7px 8px;text-align:right;border-bottom:1px solid #EEF0F2;font-variant-numeric:tabular-nums}
+.tb td.b{color:#1A8AA0;font-weight:700}
+.verdict{font-size:27px;margin-top:10px;background:#EEF7F1;border-left:6px solid #2E8B57;padding:12px 18px}
+.concl{font-size:31px;line-height:1.42;font-weight:700;margin-top:14px;color:#145F6E}
+footer{font-size:21px;color:#646B73;padding:0 80px 24px;text-align:right}
+@media screen{body{padding:30px 0}.poster{box-shadow:0 10px 40px rgba(0,0,0,.15)}}
 @media print{html,body{background:white}}
 """
 
@@ -249,7 +266,7 @@ footer{font-family:"JetBrains Mono",monospace;font-size:20px;color:#64748B;paddi
 def main():
     POSTER_DIR.mkdir(exist_ok=True)
     (POSTER_DIR / "assets").mkdir(exist_ok=True)
-    for n in ('uot_logo.png', 'engineering_logo.png', 'dashboard_upper_panoramic.png'):
+    for n in ('uot_logo.png', 'ce_logo.png', 'dashboard_upper_panoramic.png'):
         if (V.ASSETS_DIR / n).exists():
             shutil.copy2(V.ASSETS_DIR / n, POSTER_DIR / "assets" / n)
     (POSTER_DIR / "assets" / "fonts").mkdir(exist_ok=True)

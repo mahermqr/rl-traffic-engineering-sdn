@@ -26,7 +26,7 @@ import results_data as rd  # noqa: E402
 
 DQN = 'DQN (Ours)'
 SHORT = {'OSPF (RFC 2328)': 'OSPF', 'Dijkstra SPF': 'Dijkstra SPF', 'ECMP': 'ECMP',
-         'WSP (Widest Path)': 'WSP', 'LLR (Least Loaded)': 'LLR', 'Greedy (Min Cost)': 'Greedy', DQN: 'D3QN'}
+         'WSP (Widest Path)': 'WSP', 'LLR (Least Loaded)': 'LLR', 'Greedy (Min Cost)': 'Greedy', DQN: 'D3QN (base)'}
 
 # Generated figures copied into assets/ at build time so the deck never shows a stale plot.
 GENERATED_FIGURES = [
@@ -97,6 +97,73 @@ def _decision_ms():
     return sum(t[DQN]) / len(t[DQN])
 
 
+
+def _all_tests():
+    """'141 tests: 71 unit, 54 end-to-end, 16 API' counted from the three suites."""
+    import re as _re
+    root = PROJECT_DIR / 'EC499tests'
+    n = [len(_re.findall(r'^\s*def test_', (root / f).read_text(), _re.M))
+         for f in ('test_suite.py', 'test_e2e_opaque_box.py', 'test_challenger2_api_ha.py')]
+    return f"{sum(n)} tests: {n[0]} unit, {n[1]} end-to-end, {n[2]} API"
+
+
+def _final_bullet():
+    rows = rd.final_model_table_rows()
+    t, r = rd.final_untouched()
+    if not rows or not r:
+        return "4. A planner-taught final model is described in the thesis."
+    h, st = r['gain']['heavy/fabric'], r['gain']['standard/fabric']
+    r0 = rows[0]
+    return (f"4. D3QN, the final model, learns from a slower look-ahead planner when to override the greedy rule: "
+            f"{r0[1]:.2f} on the reference fabrics (Greedy {r0[3]:.2f}, {r0[4]} {r0[5]:.2f}); on its own untouched test "
+            f"set it is {h['mean']:.2f} % cheaper than Greedy on heavy traffic (95 % CI {h['ci95'][0]:.2f} to "
+            f"{h['ci95'][1]:.2f}) and level on standard traffic ({st['mean']:+.2f} %, CI {st['ci95'][0]:.2f} to "
+            f"{st['ci95'][1]:.2f}).")
+
+
+def final_model_bullets():
+    """Handout section on the final D3QN."""
+    rows = rd.final_model_table_rows()
+    tests = rd.final_tests()
+    tr = rd.v4_training() or {}
+    tr1 = rd.v4_training('v4') or {}
+    t, r = rd.final_untouched()
+    if not rows or not r:
+        return []
+    n_dec = tr.get('data', {}).get('decisions', 0)
+    out = [f"A look-ahead planner labelled {n_dec:,} decisions on training topologies with how much cheaper each path is "
+           "than Greedy's in the long run; the same dueling network learned this and takes Greedy's path unless "
+           "another path's predicted advantage exceeds a threshold chosen on validation data."
+           + (f" A first version trained on {tr1['data']['instances']} instances (round 1) was replaced by this one on "
+              "validation score, before its test." if rd.final_replaced() and tr1 else '')]
+
+    def g(x):
+        return f"{x['mean']:+.2f} % ({x['ci95'][0]:+.2f} to {x['ci95'][1]:+.2f})"
+    out.append(f"Own untouched test ({t['name'].lower()}, run once): heavy traffic {g(r['gain']['heavy/fabric'])}, "
+               f"{r['verdict']['heavy']}; standard traffic {g(r['gain']['standard/fabric'])}, {r['verdict']['standard']}.")
+    prev = [tt for tt in tests if tt['untouched_for'] != 'final' and tt['final']]
+    if prev:
+        out.append("Test sets 1 and 2 (round 1's untouched tests; final model run afterwards): final D3QN heavy "
+                   + ' / '.join(f"{tt['final']['gain']['heavy/fabric']['mean']:+.2f} %" for tt in prev)
+                   + ", standard " + ' / '.join(f"{tt['final']['gain']['standard/fabric']['mean']:+.2f} %" for tt in prev)
+                   + f" (beats Greedy in {sum(tt['final']['verdict'][w] == 'beats Greedy' for tt in prev for w in ('standard', 'heavy'))} of 4, never worse); "
+                   "round 1 standard " + ' / '.join(f"{tt['round1']['gain']['standard/fabric']['mean']:+.2f} %" for tt in prev if tt['round1'])
+                   + " (both beat Greedy), heavy level.")
+    mf = rd.mininet_final()
+    if mf:
+        p = mf['pairs']
+        tc = p.get(('tree', 'tcp', 'd3qn_final_vs_greedy'), {}).get('throughput_mbps', {})
+        tu = p.get(('tree', 'udp', 'd3qn_final_vs_greedy'), {}).get('throughput_mbps', {})
+        if tc and tu:
+            who = 'final model' if mf['model'] == 'final' else 'round-1 model'
+            out.append(f"Mininet ({mf['trials']} trials, {who}): on the Tree, {tc['mean_improvement']:+.1f} Mbps (TCP) "
+                       f"and {tu['mean_improvement']:+.1f} Mbps (UDP) against Greedy; its corrections do not transfer to "
+                       "the Tree's 30 Mbps bypass links"
+                       + (" (the round-1 model did the same)." if mf.get('round1') and mf['model'] == 'final' else "."))
+    out.append(rd.final_existing_sentence(latex=False))
+    return out
+
+
 def build_slides_data():
     K = rd.key_numbers()
     base = SHORT[K['best_baseline']]
@@ -154,15 +221,16 @@ def build_slides_data():
                 f"one routing decision takes about {_f(_decision_ms(), 2)} ms on a CPU.",
                 f"2. Trained as a sequential closed-loop MDP: {K['episodes']:,} episodes of {K['flows_per_episode']} flow "
                 f"arrivals ({K['decisions']:,} decisions), one shared reward for training, controller and benchmarks.",
-                f"3. Lower mean routing cost than the five classical methods on the reference fabrics "
+                f"3. D3QN (base), the first model: lower mean routing cost than the five classical methods on the reference fabrics "
                 f"({_f(K['dqn_cost'])} vs {_f(K['base_cost'])} for {base}) and on {K['unseen_classical_wins']} of "
                 f"{K['unseen_count']} unseen meshes; {abs(vg):.1f} % {'above' if vg > 0 else 'below'} a greedy "
                 f"minimum-cost rule ({_f(K['greedy_cost'])})"
                 + (f" on the original test set and {abs(fg):.1f} % {'above' if fg > 0 else 'below'} it on the fresh one, "
                    "so level with it rather than better." if fg is not None else ", which it does not beat."),
-                "4. Web dashboard, active/standby controller pool, and an automated test suite "
-                f"({rd.test_count()} tests).",
-                "5. All results are produced by scripts and stored in logs/; the thesis and these slides read them directly.",
+                _final_bullet(),
+                "5. Web dashboard, active/standby controller pool, and automated tests "
+                f"({_all_tests()}).",
+                "6. All results are produced by scripts and stored in logs/; the thesis and these slides read them directly.",
             ],
             "notes": "Summarise the contribution: a learned path selector inside a real SDN controller, trained on "
                      "streams of flows, evaluated against six baselines with held-out and fresh test sets.",

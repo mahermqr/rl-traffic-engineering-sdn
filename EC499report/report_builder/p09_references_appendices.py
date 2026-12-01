@@ -231,7 +231,7 @@ The delivery contains the controller, routing, agent, topology, and test source;
 \label{app:manual}
 
 \section{System Prerequisites and Dependencies}
-The Adaptive SDN Traffic Engineering Platform is engineered to run natively on Linux-based environments (Ubuntu 20.04 LTS, Ubuntu 22.04 LTS, Ubuntu 24.04 LTS, or Debian 11/12).
+The prototype runs on Linux (Ubuntu 20.04 LTS, Ubuntu 22.04 LTS, Ubuntu 24.04 LTS, or Debian 11/12).
 
 \subsection{Hardware Requirements \& Reference Deployment Environment}
 The reference experimental setup was hosted inside a dedicated 64-bit Ubuntu virtual machine running under the VMware hypervisor (see Figure~\ref{fig:vmware_specs}):
@@ -322,59 +322,18 @@ The Web Dashboard can also be launched independently for testing and visualizati
 python3 controller/web_dashboard.py --port 8080 --topo tree
 \end{lstlisting}
 
-\section{Interactive Web Dashboard User Guide}
-The Web Dashboard interface is structured into six functional zones:
+\section{Web Dashboard User Guide}
+The dashboard (\code{controller/web_dashboard.py}, served at \code{http://localhost:8080}) shows the running controller and the saved results. Its parts are:
+
 \begin{enumerate}
-    \item \textbf{Global Navigation Bar}:
-    \begin{itemize}
-        \item \textit{Fabric Topology Pill}: Displays the active network topology (e.g., Hierarchical Tree, Clos Fat-Tree).
-        \item \textit{Model Parameters Badge}: Displays loaded D3QN weights ($27{,}013$ parameters). Clicking opens the Neural Network Inspector modal.
-        \item \textit{Exploration Badge ($\varepsilon$)}: Shows the active exploration rate ($\varepsilon = 0.010$).
-        \item \textit{Theme Toggle (Light/Dark)}: Instantly toggles between high-contrast daylight theme and dark mode.
-        \item \textit{Telemetry Auto-Refresh}: Pauses or activates automatic 2.5-second telemetry polling.
-        \item \textit{Network Settings Button}: Opens the global architecture configuration modal.
-    \end{itemize}
-    
-    \item \textbf{Real-Time KPI Strip}:
-    \begin{itemize}
-        \item \textit{Fabric Throughput (Mbps)}: Real-time aggregated data plane throughput with active flow count.
-        \item \textit{Bottleneck Load (\%)}: Peak link utilization across all network links with status pill (Optimal $<45\%$, Moderate $45$--$75\%$, Congested $>75\%$).
-        \item \textit{Latency \& Jitter (ms)}: Average end-to-end path latency, Echo-RTT delay variation, and packet loss percentage.
-        \item \textit{Control Plane Rate (msg/s)}: OpenFlow asynchronous message throughput and mean D3QN decision latency.
-    \end{itemize}
-    
-    \item \textbf{Interactive OpenFlow 1.3 Canvas Fabric}:
-    \begin{itemize}
-        \item \textit{Pan \& Zoom Controls}: Zoom In ($+$), Zoom Out ($-$), Reset Zoom ($100\%$), or use mouse wheel zoom centered at cursor position.
-        \item \textit{Node Selection}: Click any switch node to designate it as the Source switch (green halo) or Destination switch (pink halo).
-        \item \textit{Utilization Badges}: Real-time link percentage badges displaying link saturation levels.
-        \item \textit{Severed Link Overlay}: Rendered as dashed red lines with a central \texttt{[SEVERED]} badge during simulated link failures.
-    \end{itemize}
-    
-    \item \textbf{Interactive Route Predictor \& Decision Explainer}:
-    \begin{itemize}
-        \item \textit{Source \& Destination Selectors}: Dropdowns allowing instant selection of ingress and egress edge switches.
-        \item \textit{Demand Slider}: Adjusts simulated flow bandwidth demand between 5~Mbps and 95~Mbps.
-        \item \textit{Predict Route Button}: Dispatches an asynchronous request to \code{/api/model_predict}, executing D3QN inference ($<2.5\text{ ms}$).
-        \item \textit{Apply Flow to Fabric Button}: Dynamically injects the selected flow into the active state manager, updating link loads and flow tables in real-time.
-        \item \textit{Softmax Q-Value Table}: Renders all candidate path alternatives, action indices $a^*$, Q-softmax choice probabilities, projected bottlenecks, and path latencies.
-    \end{itemize}
-    
-    \item \textbf{Algorithm Tournament Arena}:
-    \begin{itemize}
-        \item \textit{Protocol Checklist Chips}: Toggle D3QN, OSPF, ECMP, WSP, LLR, or Dijkstra SPF for comparative head-to-head simulation.
-        \item \textit{Workload Pattern}: Select between Poisson, Core Congestion Jamming, or Asymmetric Burst Shockwave.
-        \item \textit{Plot View Tabs}: Switch seamlessly between All-in-One Triad, Metric Deltas (Bar), Delay Trajectory (Timeline), 6D Quality Radar, Latency CDF (Tail SLA), and Load Scaling Curves.
-    \end{itemize}
-    
-    \item \textbf{Fault Injection and Anomaly Emulation Toolbar}:
-    \begin{itemize}
-        \item \textit{Sever Link}: Simulates a physical fiber cut on a candidate core or aggregation trunk link.
-        \item \textit{Synthetic Link Degradation Mode}: Degrades link capacity by 90\% with an artificial latency penalty.
-        \item \textit{Transient Traffic Surge Injection (+50 Mbps)}: Injects an instant +50~Mbps traffic surge to stress the active routing path.
-        \item \textit{Restore Links}: Restores all severed or degraded links to nominal operating status.
-        \item \textit{Flush Flows}: Flushes all dynamic flow table entries to baseline idle state.
-    \end{itemize}
+    \item \textbf{Status cards}: throughput and active flows, bottleneck load (blue $<35\%$, amber $35$--$70\%$, red $>70\%$), mean latency, jitter and loss, and the OpenFlow message rate with the mean decision time.
+    \item \textbf{Scenarios}: buttons that congest the core links, cut a link, stop the primary controller, run the policy tournament, or reset the network.
+    \item \textbf{Topology}: the current network with link load; click two switches to choose a source and destination; zoom with the $+$/$-$ buttons or the mouse wheel. Severed links are drawn dashed red and degraded links amber.
+    \item \textbf{Route predictor}: choose a source, destination and demand, then \textit{Predict Route}. It shows the path D3QN (the final model) chooses and why: Greedy's path unless another candidate's learned advantage exceeds $\tau$. It also lists the four candidate paths with the Q-values of the D3QN (base) network, each path's cost with the flow placed, and the paths OSPF and Greedy would take. \textit{Apply flow} adds the flow to the network.
+    \item \textbf{Policy tournament}: tick D3QN, D3QN (base) and any baselines (OSPF, ECMP, WSP, LLR, Greedy, Dijkstra), choose a topology and traffic pattern, and run the same flow stream through each. Charts show metric differences, delay over time, a quality profile, the latency CDF and cost as load grows. The tournament uses the same code as \code{run_routing_tournament}.
+    \item \textbf{Saved benchmark results}: the tables from \code{run_benchmarks.py} for the original and the fresh test set, with D3QN and D3QN (base) side by side, and the one-shot test of the final model with its pre-registered verdict.
+    \item \textbf{Link faults}: cut or degrade a link, add a traffic burst, restore all links, or clear the active flows.
+    \item \textbf{Controller pool}: stop and restart the primary and standby controllers to show failover; the panel reports the failover times measured by \code{run_ha_test.sh}.
 \end{enumerate}
 
 \section{REST API Specification \& Endpoint Reference}
@@ -425,7 +384,7 @@ The embedded HTTP server exposes a complete RESTful API for external monitoring,
 \addlinespace
 \texttt{POST} & \code{/api/simulate/traffic_burst} & None & Injects an asymmetric +50~Mbps surge across the core trunks. \\
 \addlinespace
-\texttt{POST} & \code{/api/simulate/core_jamming} & None & Injects severe core link congestion ($96\%$ saturation) to trigger autonomous rerouting. \\
+\texttt{POST} & \code{/api/simulate/core_jamming} & None & Congests the core links to $96\%$ load so that new flows are routed around them. \\
 \addlinespace
 \texttt{POST} & \code{/api/network_settings} & JSON payload & Configures queue depths ($K$), link bandwidths, propagation delays, and physical packet drop rates. \\
 \addlinespace

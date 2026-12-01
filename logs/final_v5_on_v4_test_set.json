@@ -1,0 +1,1133 @@
+{
+  "protocol": "EC499tests/V4_PROTOCOL.md, amendment 3",
+  "test_set": {
+    "fabric_workload_seeds": [
+      2041,
+      2042,
+      2043,
+      2044,
+      2045
+    ],
+    "mesh_seeds": [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "mesh_workload_seed": 2041
+  },
+  "model": {
+    "path": "models/dqn_router_v5.pth",
+    "seed": 2,
+    "tau": 0.5
+  },
+  "decision_rule_verdict_fabrics": {
+    "standard": "tie with Greedy",
+    "heavy": "beats Greedy"
+  },
+  "summary": {
+    "standard/fabric": {
+      "n": 25,
+      "mean_cost": {
+        "Greedy (Min Cost)": 23.928,
+        "D3QN": 22.777,
+        "D3QN (base)": 23.9277,
+        "WSP (Widest Path)": 31.1811,
+        "LLR (Least Loaded)": 38.2173
+      },
+      "gain_vs_greedy_pct::D3QN": {
+        "mean": 0.913,
+        "ci95": [
+          -0.909,
+          2.782
+        ],
+        "better": 10,
+        "worse": 6
+      },
+      "gain_vs_greedy_pct::D3QN (base)": {
+        "mean": -1.686,
+        "ci95": [
+          -3.206,
+          -0.357
+        ],
+        "better": 6,
+        "worse": 19
+      },
+      "gain_vs_greedy_pct::WSP (Widest Path)": {
+        "mean": -10.787,
+        "ci95": [
+          -17.52,
+          -4.889
+        ],
+        "better": 9,
+        "worse": 16
+      },
+      "gain_vs_greedy_pct::LLR (Least Loaded)": {
+        "mean": -24.102,
+        "ci95": [
+          -36.529,
+          -12.788
+        ],
+        "better": 8,
+        "worse": 17
+      }
+    },
+    "standard/mesh": {
+      "n": 10,
+      "mean_cost": {
+        "Greedy (Min Cost)": 2.3588,
+        "D3QN": 2.3702,
+        "D3QN (base)": 2.4303,
+        "WSP (Widest Path)": 2.8782,
+        "LLR (Least Loaded)": 3.03
+      },
+      "gain_vs_greedy_pct::D3QN": {
+        "mean": -0.223,
+        "ci95": [
+          -0.656,
+          0.0
+        ],
+        "better": 0,
+        "worse": 2
+      },
+      "gain_vs_greedy_pct::D3QN (base)": {
+        "mean": -3.211,
+        "ci95": [
+          -3.868,
+          -2.576
+        ],
+        "better": 0,
+        "worse": 10
+      },
+      "gain_vs_greedy_pct::WSP (Widest Path)": {
+        "mean": -20.392,
+        "ci95": [
+          -24.605,
+          -16.347
+        ],
+        "better": 0,
+        "worse": 10
+      },
+      "gain_vs_greedy_pct::LLR (Least Loaded)": {
+        "mean": -25.858,
+        "ci95": [
+          -31.028,
+          -22.165
+        ],
+        "better": 0,
+        "worse": 10
+      }
+    },
+    "heavy/fabric": {
+      "n": 25,
+      "mean_cost": {
+        "Greedy (Min Cost)": 141.6335,
+        "D3QN": 137.108,
+        "D3QN (base)": 143.4436,
+        "WSP (Widest Path)": 168.4795,
+        "LLR (Least Loaded)": 181.2423
+      },
+      "gain_vs_greedy_pct::D3QN": {
+        "mean": 1.889,
+        "ci95": [
+          0.052,
+          3.806
+        ],
+        "better": 14,
+        "worse": 10
+      },
+      "gain_vs_greedy_pct::D3QN (base)": {
+        "mean": -0.142,
+        "ci95": [
+          -1.791,
+          1.526
+        ],
+        "better": 11,
+        "worse": 14
+      },
+      "gain_vs_greedy_pct::WSP (Widest Path)": {
+        "mean": -17.086,
+        "ci95": [
+          -20.69,
+          -13.579
+        ],
+        "better": 1,
+        "worse": 24
+      },
+      "gain_vs_greedy_pct::LLR (Least Loaded)": {
+        "mean": -24.53,
+        "ci95": [
+          -29.619,
+          -19.401
+        ],
+        "better": 2,
+        "worse": 23
+      }
+    },
+    "heavy/mesh": {
+      "n": 10,
+      "mean_cost": {
+        "Greedy (Min Cost)": 43.454,
+        "D3QN": 41.8963,
+        "D3QN (base)": 41.9407,
+        "WSP (Widest Path)": 57.8363,
+        "LLR (Least Loaded)": 56.624
+      },
+      "gain_vs_greedy_pct::D3QN": {
+        "mean": 1.63,
+        "ci95": [
+          -6.307,
+          9.41
+        ],
+        "better": 5,
+        "worse": 5
+      },
+      "gain_vs_greedy_pct::D3QN (base)": {
+        "mean": 1.789,
+        "ci95": [
+          -4.434,
+          8.31
+        ],
+        "better": 5,
+        "worse": 4
+      },
+      "gain_vs_greedy_pct::WSP (Widest Path)": {
+        "mean": -36.224,
+        "ci95": [
+          -50.114,
+          -22.854
+        ],
+        "better": 1,
+        "worse": 9
+      },
+      "gain_vs_greedy_pct::LLR (Least Loaded)": {
+        "mean": -32.934,
+        "ci95": [
+          -47.702,
+          -19.079
+        ],
+        "better": 1,
+        "worse": 9
+      }
+    }
+  },
+  "rows": [
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "tree",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 86.83058,
+        "D3QN": 80.26409,
+        "D3QN (base)": 88.21242,
+        "WSP (Widest Path)": 120.79565,
+        "LLR (Least Loaded)": 142.75257
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "fattree",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 3.17046,
+        "D3QN": 3.17046,
+        "D3QN (base)": 3.14777,
+        "WSP (Widest Path)": 3.12072,
+        "LLR (Least Loaded)": 3.1268
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "abilene",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 13.07324,
+        "D3QN": 13.58803,
+        "D3QN (base)": 13.35037,
+        "WSP (Widest Path)": 15.32955,
+        "LLR (Least Loaded)": 18.17531
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "nsfnet",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 11.26869,
+        "D3QN": 10.95999,
+        "D3QN (base)": 11.58033,
+        "WSP (Widest Path)": 11.7316,
+        "LLR (Least Loaded)": 12.26839
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "spineleaf",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 1.1638,
+        "D3QN": 1.1638,
+        "D3QN (base)": 1.20589,
+        "WSP (Widest Path)": 1.16546,
+        "LLR (Least Loaded)": 1.16264
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "tree",
+      "workload_seed": 2042,
+      "cost": {
+        "Greedy (Min Cost)": 86.80455,
+        "D3QN": 79.91991,
+        "D3QN (base)": 82.31859,
+        "WSP (Widest Path)": 119.44062,
+        "LLR (Least Loaded)": 153.66058
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "fattree",
+      "workload_seed": 2042,
+      "cost": {
+        "Greedy (Min Cost)": 2.68665,
+        "D3QN": 2.68665,
+        "D3QN (base)": 2.67982,
+        "WSP (Widest Path)": 2.65876,
+        "LLR (Least Loaded)": 2.65966
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "abilene",
+      "workload_seed": 2042,
+      "cost": {
+        "Greedy (Min Cost)": 8.67931,
+        "D3QN": 9.65223,
+        "D3QN (base)": 8.69129,
+        "WSP (Widest Path)": 10.07851,
+        "LLR (Least Loaded)": 13.71765
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "nsfnet",
+      "workload_seed": 2042,
+      "cost": {
+        "Greedy (Min Cost)": 12.56024,
+        "D3QN": 12.56119,
+        "D3QN (base)": 12.78402,
+        "WSP (Widest Path)": 12.68057,
+        "LLR (Least Loaded)": 14.53699
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "spineleaf",
+      "workload_seed": 2042,
+      "cost": {
+        "Greedy (Min Cost)": 1.16626,
+        "D3QN": 1.16626,
+        "D3QN (base)": 1.20405,
+        "WSP (Widest Path)": 1.16737,
+        "LLR (Least Loaded)": 1.16651
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "tree",
+      "workload_seed": 2043,
+      "cost": {
+        "Greedy (Min Cost)": 96.58499,
+        "D3QN": 93.36406,
+        "D3QN (base)": 95.56905,
+        "WSP (Widest Path)": 125.9316,
+        "LLR (Least Loaded)": 163.30462
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "fattree",
+      "workload_seed": 2043,
+      "cost": {
+        "Greedy (Min Cost)": 2.62607,
+        "D3QN": 2.63655,
+        "D3QN (base)": 2.645,
+        "WSP (Widest Path)": 2.60876,
+        "LLR (Least Loaded)": 2.61215
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "abilene",
+      "workload_seed": 2043,
+      "cost": {
+        "Greedy (Min Cost)": 18.40463,
+        "D3QN": 19.74545,
+        "D3QN (base)": 21.10451,
+        "WSP (Widest Path)": 22.53473,
+        "LLR (Least Loaded)": 26.53915
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "nsfnet",
+      "workload_seed": 2043,
+      "cost": {
+        "Greedy (Min Cost)": 12.93188,
+        "D3QN": 12.45466,
+        "D3QN (base)": 12.3572,
+        "WSP (Widest Path)": 12.23341,
+        "LLR (Least Loaded)": 13.24844
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "spineleaf",
+      "workload_seed": 2043,
+      "cost": {
+        "Greedy (Min Cost)": 1.16446,
+        "D3QN": 1.16446,
+        "D3QN (base)": 1.2034,
+        "WSP (Widest Path)": 1.16248,
+        "LLR (Least Loaded)": 1.1635
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "tree",
+      "workload_seed": 2044,
+      "cost": {
+        "Greedy (Min Cost)": 91.51544,
+        "D3QN": 79.35424,
+        "D3QN (base)": 92.25079,
+        "WSP (Widest Path)": 125.30594,
+        "LLR (Least Loaded)": 159.02309
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "fattree",
+      "workload_seed": 2044,
+      "cost": {
+        "Greedy (Min Cost)": 2.61356,
+        "D3QN": 2.61356,
+        "D3QN (base)": 2.62157,
+        "WSP (Widest Path)": 2.59849,
+        "LLR (Least Loaded)": 2.60768
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "abilene",
+      "workload_seed": 2044,
+      "cost": {
+        "Greedy (Min Cost)": 20.75793,
+        "D3QN": 20.67021,
+        "D3QN (base)": 21.54599,
+        "WSP (Widest Path)": 24.27551,
+        "LLR (Least Loaded)": 23.321
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "nsfnet",
+      "workload_seed": 2044,
+      "cost": {
+        "Greedy (Min Cost)": 6.13474,
+        "D3QN": 5.84022,
+        "D3QN (base)": 6.37194,
+        "WSP (Widest Path)": 6.37055,
+        "LLR (Least Loaded)": 7.27278
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "spineleaf",
+      "workload_seed": 2044,
+      "cost": {
+        "Greedy (Min Cost)": 1.15945,
+        "D3QN": 1.15945,
+        "D3QN (base)": 1.20261,
+        "WSP (Widest Path)": 1.16081,
+        "LLR (Least Loaded)": 1.16002
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "tree",
+      "workload_seed": 2045,
+      "cost": {
+        "Greedy (Min Cost)": 78.52006,
+        "D3QN": 77.16487,
+        "D3QN (base)": 77.02009,
+        "WSP (Widest Path)": 115.71669,
+        "LLR (Least Loaded)": 142.38928
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "fattree",
+      "workload_seed": 2045,
+      "cost": {
+        "Greedy (Min Cost)": 2.91107,
+        "D3QN": 2.91107,
+        "D3QN (base)": 2.92647,
+        "WSP (Widest Path)": 2.89146,
+        "LLR (Least Loaded)": 2.89424
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "abilene",
+      "workload_seed": 2045,
+      "cost": {
+        "Greedy (Min Cost)": 23.72367,
+        "D3QN": 23.29145,
+        "D3QN (base)": 23.92869,
+        "WSP (Widest Path)": 28.09635,
+        "LLR (Least Loaded)": 36.05292
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "nsfnet",
+      "workload_seed": 2045,
+      "cost": {
+        "Greedy (Min Cost)": 10.57456,
+        "D3QN": 10.74937,
+        "D3QN (base)": 11.05903,
+        "WSP (Widest Path)": 9.29868,
+        "LLR (Least Loaded)": 9.43846
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "fabric",
+      "topology": "spineleaf",
+      "workload_seed": 2045,
+      "cost": {
+        "Greedy (Min Cost)": 1.1739,
+        "D3QN": 1.1739,
+        "D3QN (base)": 1.21201,
+        "WSP (Widest Path)": 1.17365,
+        "LLR (Least Loaded)": 1.1774
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "mesh",
+      "topology": "unseen_21",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 1.97397,
+        "D3QN": 1.97526,
+        "D3QN (base)": 2.05034,
+        "WSP (Widest Path)": 2.26146,
+        "LLR (Least Loaded)": 2.36445
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "mesh",
+      "topology": "unseen_22",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 1.80381,
+        "D3QN": 1.80381,
+        "D3QN (base)": 1.90065,
+        "WSP (Widest Path)": 2.02679,
+        "LLR (Least Loaded)": 2.18993
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "mesh",
+      "topology": "unseen_23",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 1.96818,
+        "D3QN": 1.96818,
+        "D3QN (base)": 2.02385,
+        "WSP (Widest Path)": 2.47417,
+        "LLR (Least Loaded)": 2.5049
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "mesh",
+      "topology": "unseen_24",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 2.28153,
+        "D3QN": 2.28153,
+        "D3QN (base)": 2.35456,
+        "WSP (Widest Path)": 2.52358,
+        "LLR (Least Loaded)": 2.71309
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "mesh",
+      "topology": "unseen_25",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 2.19221,
+        "D3QN": 2.19221,
+        "D3QN (base)": 2.27492,
+        "WSP (Widest Path)": 2.67516,
+        "LLR (Least Loaded)": 2.8054
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "mesh",
+      "topology": "unseen_26",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 1.95931,
+        "D3QN": 1.95931,
+        "D3QN (base)": 2.02866,
+        "WSP (Widest Path)": 2.52256,
+        "LLR (Least Loaded)": 2.40983
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "mesh",
+      "topology": "unseen_27",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 5.20535,
+        "D3QN": 5.31802,
+        "D3QN (base)": 5.30072,
+        "WSP (Widest Path)": 6.89908,
+        "LLR (Least Loaded)": 7.58121
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "mesh",
+      "topology": "unseen_28",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 2.13736,
+        "D3QN": 2.13736,
+        "D3QN (base)": 2.20351,
+        "WSP (Widest Path)": 2.5598,
+        "LLR (Least Loaded)": 2.7137
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "mesh",
+      "topology": "unseen_29",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 2.39041,
+        "D3QN": 2.39041,
+        "D3QN (base)": 2.46669,
+        "WSP (Widest Path)": 2.87198,
+        "LLR (Least Loaded)": 2.9023
+      }
+    },
+    {
+      "protocol": "standard",
+      "kind": "mesh",
+      "topology": "unseen_30",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 1.67555,
+        "D3QN": 1.67555,
+        "D3QN (base)": 1.69929,
+        "WSP (Widest Path)": 1.96792,
+        "LLR (Least Loaded)": 2.11494
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "tree",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 357.9459,
+        "D3QN": 321.17583,
+        "D3QN (base)": 369.04474,
+        "WSP (Widest Path)": 392.79869,
+        "LLR (Least Loaded)": 416.33155
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "fattree",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 75.29771,
+        "D3QN": 69.52732,
+        "D3QN (base)": 73.34753,
+        "WSP (Widest Path)": 84.89256,
+        "LLR (Least Loaded)": 88.41621
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "abilene",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 152.50212,
+        "D3QN": 152.50212,
+        "D3QN (base)": 163.49317,
+        "WSP (Widest Path)": 190.71992,
+        "LLR (Least Loaded)": 215.73083
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "nsfnet",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 123.90928,
+        "D3QN": 119.74789,
+        "D3QN (base)": 117.74065,
+        "WSP (Widest Path)": 138.12632,
+        "LLR (Least Loaded)": 170.30465
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "spineleaf",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 25.62325,
+        "D3QN": 23.842,
+        "D3QN (base)": 24.90504,
+        "WSP (Widest Path)": 27.26499,
+        "LLR (Least Loaded)": 28.4626
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "tree",
+      "workload_seed": 2042,
+      "cost": {
+        "Greedy (Min Cost)": 322.26177,
+        "D3QN": 312.86103,
+        "D3QN (base)": 324.68069,
+        "WSP (Widest Path)": 423.89779,
+        "LLR (Least Loaded)": 457.55301
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "fattree",
+      "workload_seed": 2042,
+      "cost": {
+        "Greedy (Min Cost)": 47.72863,
+        "D3QN": 49.98923,
+        "D3QN (base)": 50.38005,
+        "WSP (Widest Path)": 64.36538,
+        "LLR (Least Loaded)": 63.81326
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "abilene",
+      "workload_seed": 2042,
+      "cost": {
+        "Greedy (Min Cost)": 163.75184,
+        "D3QN": 164.54742,
+        "D3QN (base)": 172.58635,
+        "WSP (Widest Path)": 213.56479,
+        "LLR (Least Loaded)": 216.51075
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "nsfnet",
+      "workload_seed": 2042,
+      "cost": {
+        "Greedy (Min Cost)": 134.568,
+        "D3QN": 131.50131,
+        "D3QN (base)": 133.9896,
+        "WSP (Widest Path)": 159.14341,
+        "LLR (Least Loaded)": 178.95422
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "spineleaf",
+      "workload_seed": 2042,
+      "cost": {
+        "Greedy (Min Cost)": 22.18206,
+        "D3QN": 23.40842,
+        "D3QN (base)": 22.98287,
+        "WSP (Widest Path)": 24.32839,
+        "LLR (Least Loaded)": 25.95269
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "tree",
+      "workload_seed": 2043,
+      "cost": {
+        "Greedy (Min Cost)": 384.06971,
+        "D3QN": 386.27296,
+        "D3QN (base)": 405.62315,
+        "WSP (Widest Path)": 456.26091,
+        "LLR (Least Loaded)": 499.57343
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "fattree",
+      "workload_seed": 2043,
+      "cost": {
+        "Greedy (Min Cost)": 54.60083,
+        "D3QN": 51.99302,
+        "D3QN (base)": 53.79908,
+        "WSP (Widest Path)": 66.01404,
+        "LLR (Least Loaded)": 72.4479
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "abilene",
+      "workload_seed": 2043,
+      "cost": {
+        "Greedy (Min Cost)": 171.13485,
+        "D3QN": 170.9608,
+        "D3QN (base)": 176.06604,
+        "WSP (Widest Path)": 195.65177,
+        "LLR (Least Loaded)": 204.83696
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "nsfnet",
+      "workload_seed": 2043,
+      "cost": {
+        "Greedy (Min Cost)": 105.1928,
+        "D3QN": 107.00641,
+        "D3QN (base)": 101.75226,
+        "WSP (Widest Path)": 126.03654,
+        "LLR (Least Loaded)": 131.13128
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "spineleaf",
+      "workload_seed": 2043,
+      "cost": {
+        "Greedy (Min Cost)": 19.41854,
+        "D3QN": 20.7731,
+        "D3QN (base)": 18.20959,
+        "WSP (Widest Path)": 22.26307,
+        "LLR (Least Loaded)": 22.01169
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "tree",
+      "workload_seed": 2044,
+      "cost": {
+        "Greedy (Min Cost)": 356.23284,
+        "D3QN": 310.95157,
+        "D3QN (base)": 331.74156,
+        "WSP (Widest Path)": 423.67012,
+        "LLR (Least Loaded)": 432.51135
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "fattree",
+      "workload_seed": 2044,
+      "cost": {
+        "Greedy (Min Cost)": 49.37618,
+        "D3QN": 46.67958,
+        "D3QN (base)": 49.39274,
+        "WSP (Widest Path)": 49.43854,
+        "LLR (Least Loaded)": 48.77298
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "abilene",
+      "workload_seed": 2044,
+      "cost": {
+        "Greedy (Min Cost)": 168.16685,
+        "D3QN": 170.35332,
+        "D3QN (base)": 169.85624,
+        "WSP (Widest Path)": 203.78801,
+        "LLR (Least Loaded)": 229.6322
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "nsfnet",
+      "workload_seed": 2044,
+      "cost": {
+        "Greedy (Min Cost)": 95.046,
+        "D3QN": 89.15488,
+        "D3QN (base)": 97.53628,
+        "WSP (Widest Path)": 117.99143,
+        "LLR (Least Loaded)": 125.78084
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "spineleaf",
+      "workload_seed": 2044,
+      "cost": {
+        "Greedy (Min Cost)": 29.52554,
+        "D3QN": 28.55746,
+        "D3QN (base)": 27.66451,
+        "WSP (Widest Path)": 31.12518,
+        "LLR (Least Loaded)": 31.12518
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "tree",
+      "workload_seed": 2045,
+      "cost": {
+        "Greedy (Min Cost)": 346.69552,
+        "D3QN": 343.25569,
+        "D3QN (base)": 365.4176,
+        "WSP (Widest Path)": 391.69615,
+        "LLR (Least Loaded)": 426.3363
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "fattree",
+      "workload_seed": 2045,
+      "cost": {
+        "Greedy (Min Cost)": 74.83974,
+        "D3QN": 70.35752,
+        "D3QN (base)": 76.22502,
+        "WSP (Widest Path)": 85.52719,
+        "LLR (Least Loaded)": 87.11717
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "abilene",
+      "workload_seed": 2045,
+      "cost": {
+        "Greedy (Min Cost)": 129.9631,
+        "D3QN": 129.99202,
+        "D3QN (base)": 131.08429,
+        "WSP (Widest Path)": 168.21079,
+        "LLR (Least Loaded)": 195.71067
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "nsfnet",
+      "workload_seed": 2045,
+      "cost": {
+        "Greedy (Min Cost)": 106.40187,
+        "D3QN": 106.94302,
+        "D3QN (base)": 105.84125,
+        "WSP (Widest Path)": 131.10209,
+        "LLR (Least Loaded)": 138.47259
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "fabric",
+      "topology": "spineleaf",
+      "workload_seed": 2045,
+      "cost": {
+        "Greedy (Min Cost)": 24.40299,
+        "D3QN": 25.34544,
+        "D3QN (base)": 22.72923,
+        "WSP (Widest Path)": 24.10842,
+        "LLR (Least Loaded)": 23.56649
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "mesh",
+      "topology": "unseen_21",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 29.5646,
+        "D3QN": 36.88803,
+        "D3QN (base)": 34.30044,
+        "WSP (Widest Path)": 53.2843,
+        "LLR (Least Loaded)": 53.2843
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "mesh",
+      "topology": "unseen_22",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 37.35992,
+        "D3QN": 36.2058,
+        "D3QN (base)": 36.90878,
+        "WSP (Widest Path)": 42.54681,
+        "LLR (Least Loaded)": 41.69087
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "mesh",
+      "topology": "unseen_23",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 33.08489,
+        "D3QN": 33.39712,
+        "D3QN (base)": 28.57975,
+        "WSP (Widest Path)": 52.15107,
+        "LLR (Least Loaded)": 40.38512
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "mesh",
+      "topology": "unseen_24",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 45.16063,
+        "D3QN": 45.88423,
+        "D3QN (base)": 46.70395,
+        "WSP (Widest Path)": 65.81381,
+        "LLR (Least Loaded)": 71.75515
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "mesh",
+      "topology": "unseen_25",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 38.46965,
+        "D3QN": 33.97989,
+        "D3QN (base)": 39.16604,
+        "WSP (Widest Path)": 51.76854,
+        "LLR (Least Loaded)": 51.94486
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "mesh",
+      "topology": "unseen_26",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 32.6247,
+        "D3QN": 32.77766,
+        "D3QN (base)": 35.42691,
+        "WSP (Widest Path)": 41.02198,
+        "LLR (Least Loaded)": 41.77067
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "mesh",
+      "topology": "unseen_27",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 78.14946,
+        "D3QN": 73.45874,
+        "D3QN (base)": 71.28534,
+        "WSP (Widest Path)": 98.12719,
+        "LLR (Least Loaded)": 98.82707
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "mesh",
+      "topology": "unseen_28",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 27.53647,
+        "D3QN": 28.86664,
+        "D3QN (base)": 27.53647,
+        "WSP (Widest Path)": 39.09652,
+        "LLR (Least Loaded)": 39.38943
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "mesh",
+      "topology": "unseen_29",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 59.07626,
+        "D3QN": 58.90283,
+        "D3QN (base)": 57.10307,
+        "WSP (Widest Path)": 82.55506,
+        "LLR (Least Loaded)": 77.76638
+      }
+    },
+    {
+      "protocol": "heavy",
+      "kind": "mesh",
+      "topology": "unseen_30",
+      "workload_seed": 2041,
+      "cost": {
+        "Greedy (Min Cost)": 53.51299,
+        "D3QN": 38.60172,
+        "D3QN (base)": 42.39643,
+        "WSP (Widest Path)": 51.99794,
+        "LLR (Least Loaded)": 49.42625
+      }
+    }
+  ],
+  "runtime_s": 15.2
+}

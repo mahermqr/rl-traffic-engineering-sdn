@@ -82,18 +82,22 @@ def summarize(
     }
     comparisons: list[dict[str, Any]] = []
     cells = sorted({(row["topology"], row["protocol"]) for row in trials})
+    present = {row["policy"] for row in trials}
+    pairs = [(learner, baseline) for learner in ("d3qn", "d3qn_final") if learner in present
+             for baseline in ("llr", "spf", "greedy") + (("d3qn",) if learner == "d3qn_final" else ())
+             if baseline in present]
     for topology, protocol in cells:
-        for baseline in ("llr", "spf", "greedy"):
+        for learner, baseline in pairs:
             comparison: dict[str, Any] = {
                 "topology": topology,
                 "protocol": protocol,
-                "comparison": f"d3qn_vs_{baseline}",
+                "comparison": f"{learner}_vs_{baseline}",
             }
             for metric, higher_is_better in METRICS.items():
                 differences: list[float] = []
                 replicate_ids = sorted({int(row["replicate"]) for row in trials})
                 for replicate in replicate_ids:
-                    learned = indexed.get((replicate, topology, protocol, "d3qn"))
+                    learned = indexed.get((replicate, topology, protocol, learner))
                     reference = indexed.get((replicate, topology, protocol, baseline))
                     if not learned or not reference:
                         continue
@@ -111,10 +115,10 @@ def summarize(
 
 
 def write_figure(summaries: list[dict[str, Any]], path: Path) -> None:
-    policies = [p for p in ("spf", "llr", "greedy", "d3qn") if any(r["policy"] == p for r in summaries)]
+    policies = [p for p in ("spf", "llr", "greedy", "d3qn", "d3qn_final") if any(r["policy"] == p for r in summaries)]
     cells = sorted({(row["topology"], row["protocol"]) for row in summaries})
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), constrained_layout=True)
-    colors = {"spf": "#777777", "llr": "#2f78b7", "greedy": "#7c3aed", "d3qn": "#d97706"}
+    colors = {"spf": "#B9534A", "llr": "#9C6FB0", "greedy": "#4D4D4D", "d3qn": "#9ADDE9", "d3qn_final": "#1A8AA0"}
     for axis, metric, label in zip(
         axes,
         ("throughput_mbps", "loss_pct"),
