@@ -38,7 +38,7 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 DEFAULT_RAW_ROOT = BASE_DIR / "logs" / "mininet_trials"
 DEFAULT_SUMMARY = BASE_DIR / "EC499report" / "report_artifacts" / "data" / "mininet_measured_trials.json"
-POLICIES = ("d3qn", "llr", "spf", "greedy", "d3qn_final")
+POLICIES = ("d3qn", "llr", "spf", "greedy", "d3qn_final", "d3qn_final_noguard")
 PROTOCOLS = ("udp", "tcp")
 TOPOLOGIES = ("tree", "fattree")
 DECISION_RE = re.compile(r"Decision:\s*([0-9.]+)\s*ms")
@@ -210,7 +210,9 @@ def controller_environment(policy: str, of_port: int, rest_port: int,
             str(path) for path in (BASE_DIR, BASE_DIR / "agent", BASE_DIR / "controller")
         ),
         SDN_RUNTIME_MODE="live",
-        SDN_ROUTING_POLICY=policy,
+        SDN_ROUTING_POLICY="d3qn_final" if policy == "d3qn_final_noguard" else policy,
+        # load guard of the final D3QN (V4_PROTOCOL.md amendment 7); "_noguard" is the model as tested before
+        SDN_D3QN_LOAD_GUARD="false" if policy == "d3qn_final_noguard" else "true",
         RL_POLICY_MODE="pure",
         # Keep the routing-policy comparison isolated from the separate
         # experimental OpenFlow fast-failover group mechanism. Otherwise group
@@ -456,7 +458,7 @@ def main() -> int:
     parser.add_argument("--policy", choices=POLICIES, default="d3qn")
     parser.add_argument("--protocol", choices=PROTOCOLS, default="udp")
     parser.add_argument("--topologies", nargs="+", choices=TOPOLOGIES, default=list(TOPOLOGIES))
-    parser.add_argument("--policies", nargs="+", choices=POLICIES, default=list(POLICIES))
+    parser.add_argument("--policies", nargs="+", choices=POLICIES, default=[p for p in POLICIES if not p.endswith("_noguard")])
     parser.add_argument("--protocols", nargs="+", choices=PROTOCOLS, default=list(PROTOCOLS))
     parser.add_argument("--duration", type=int, default=15)
     parser.add_argument("--offered-rate", type=float, default=65.0, dest="offered_rate_mbps")

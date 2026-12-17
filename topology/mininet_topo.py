@@ -240,6 +240,16 @@ def run_network(topo_choice='tree', controller_ip=DEFAULT_CTRL_IP, controller_po
         time.sleep(3)
         t2.start()
 
+    try:
+        from mininet_control import start as start_control
+    except ImportError:
+        from topology.mininet_control import start as start_control
+    try:
+        start_control(net)
+        info("\n*** Dashboard control channel ready (localhost only)\n")
+    except OSError as exc:
+        info(f"\n*** Dashboard control channel not started: {exc}\n")
+
     info("\n*** Dropping into interactive Mininet CLI. Type 'exit' to stop.\n")
     CLI(net)
 

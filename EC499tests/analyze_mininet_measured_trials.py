@@ -84,7 +84,7 @@ def summarize(
     cells = sorted({(row["topology"], row["protocol"]) for row in trials})
     present = {row["policy"] for row in trials}
     pairs = [(learner, baseline) for learner in ("d3qn", "d3qn_final") if learner in present
-             for baseline in ("llr", "spf", "greedy") + (("d3qn",) if learner == "d3qn_final" else ())
+             for baseline in ("llr", "spf", "greedy") + (("d3qn", "d3qn_final_noguard") if learner == "d3qn_final" else ())
              if baseline in present]
     for topology, protocol in cells:
         for learner, baseline in pairs:
@@ -115,10 +115,10 @@ def summarize(
 
 
 def write_figure(summaries: list[dict[str, Any]], path: Path) -> None:
-    policies = [p for p in ("spf", "llr", "greedy", "d3qn", "d3qn_final") if any(r["policy"] == p for r in summaries)]
+    policies = [p for p in ("spf", "llr", "greedy", "d3qn", "d3qn_final", "d3qn_final_noguard") if any(r["policy"] == p for r in summaries)]
     cells = sorted({(row["topology"], row["protocol"]) for row in summaries})
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), constrained_layout=True)
-    colors = {"spf": "#B9534A", "llr": "#9C6FB0", "greedy": "#4D4D4D", "d3qn": "#9ADDE9", "d3qn_final": "#1A8AA0"}
+    colors = {"spf": "#B9534A", "llr": "#9C6FB0", "greedy": "#4D4D4D", "d3qn": "#9ADDE9", "d3qn_final": "#1A8AA0", "d3qn_final_noguard": "#D08A1D"}
     for axis, metric, label in zip(
         axes,
         ("throughput_mbps", "loss_pct"),

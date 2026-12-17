@@ -1,0 +1,296 @@
+{
+  "run": "logs/failover_ff/failover_20261209T130036Z_seed2071",
+  "protocol": "EC499tests/V4_PROTOCOL.md amendment 6",
+  "conditions": {
+    "ff_off/cut_A/tcp": {
+      "n": 10,
+      "successful": 10,
+      "not_successful": {},
+      "recovered": 1,
+      "recovered_within_1s": 0,
+      "ff_group_found": 0,
+      "interruption_s": {
+        "median": 12.0,
+        "min": 3.6,
+        "max": 12.0
+      },
+      "pre_cut_mean_mbps": 47.77,
+      "last5_mean_mbps": 6.91
+    },
+    "ff_off/cut_A/udp": {
+      "n": 10,
+      "successful": 10,
+      "not_successful": {},
+      "recovered": 0,
+      "recovered_within_1s": 0,
+      "ff_group_found": 0,
+      "interruption_s": {
+        "median": 12.0,
+        "min": 12.0,
+        "max": 12.0
+      },
+      "pre_cut_mean_mbps": 20.95,
+      "last5_mean_mbps": 0.0,
+      "delivered_pct": {
+        "median": 41.92,
+        "min": 41.91,
+        "max": 41.92
+      }
+    },
+    "ff_off/cut_B/tcp": {
+      "n": 10,
+      "successful": 10,
+      "not_successful": {},
+      "recovered": 0,
+      "recovered_within_1s": 0,
+      "ff_group_found": 0,
+      "interruption_s": {
+        "median": 12.0,
+        "min": 9.7,
+        "max": 12.0
+      },
+      "pre_cut_mean_mbps": 47.82,
+      "last5_mean_mbps": 2.17
+    },
+    "ff_off/cut_B/udp": {
+      "n": 10,
+      "successful": 10,
+      "not_successful": {},
+      "recovered": 3,
+      "recovered_within_1s": 2,
+      "ff_group_found": 0,
+      "interruption_s": {
+        "median": 12.0,
+        "min": 0.0,
+        "max": 12.0
+      },
+      "pre_cut_mean_mbps": 20.94,
+      "last5_mean_mbps": 6.29,
+      "delivered_pct": {
+        "median": 41.91,
+        "min": 41.9,
+        "max": 104.86
+      }
+    },
+    "ff_on/cut_A/tcp": {
+      "n": 10,
+      "successful": 10,
+      "not_successful": {},
+      "recovered": 5,
+      "recovered_within_1s": 5,
+      "ff_group_found": 10,
+      "interruption_s": {
+        "median": 6.2,
+        "min": 0.4,
+        "max": 12.0
+      },
+      "pre_cut_mean_mbps": 47.57,
+      "last5_mean_mbps": 23.91
+    },
+    "ff_on/cut_A/udp": {
+      "n": 10,
+      "successful": 10,
+      "not_successful": {},
+      "recovered": 10,
+      "recovered_within_1s": 10,
+      "ff_group_found": 10,
+      "interruption_s": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "pre_cut_mean_mbps": 20.95,
+      "last5_mean_mbps": 20.97,
+      "delivered_pct": {
+        "median": 104.72,
+        "min": 104.7,
+        "max": 104.73
+      }
+    },
+    "ff_on/cut_A/udp/late": {
+      "n": 10,
+      "successful": 10,
+      "not_successful": {},
+      "recovered": 10,
+      "recovered_within_1s": 10,
+      "ff_group_found": 10,
+      "interruption_s": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "pre_cut_mean_mbps": 20.95,
+      "last5_mean_mbps": 20.97,
+      "delivered_pct": {
+        "median": 104.77,
+        "min": 104.77,
+        "max": 104.79
+      }
+    },
+    "ff_on/cut_B/tcp": {
+      "n": 10,
+      "successful": 10,
+      "not_successful": {},
+      "recovered": 4,
+      "recovered_within_1s": 1,
+      "ff_group_found": 10,
+      "interruption_s": {
+        "median": 12.0,
+        "min": 0.0,
+        "max": 12.0
+      },
+      "pre_cut_mean_mbps": 47.58,
+      "last5_mean_mbps": 19.13
+    },
+    "ff_on/cut_B/udp": {
+      "n": 10,
+      "successful": 10,
+      "not_successful": {},
+      "recovered": 1,
+      "recovered_within_1s": 0,
+      "ff_group_found": 10,
+      "interruption_s": {
+        "median": 12.0,
+        "min": 3.6,
+        "max": 12.0
+      },
+      "pre_cut_mean_mbps": 20.94,
+      "last5_mean_mbps": 2.1,
+      "delivered_pct": {
+        "median": 41.91,
+        "min": 41.9,
+        "max": 86.14
+      }
+    }
+  },
+  "pre_registered_expectations": {
+    "E1_ff_protects_first_link": {
+      "rule": "FF on + cut A recovers within 1 s in at least 9 of 10 UDP trials",
+      "observed": "10 of 10",
+      "met": true
+    },
+    "E2_no_recovery_without_ff": {
+      "rule": "FF off + cut A does not recover",
+      "observed": "1 of 20 recovered",
+      "met": false
+    },
+    "E3_no_recovery_for_downstream_cut": {
+      "rule": "cut B does not recover with FF on or off",
+      "observed": "8 of 40 recovered",
+      "met": false
+    }
+  },
+  "post_hoc_diagnostics": {
+    "note": "found after the run; see V4_PROTOCOL.md amendment 6, Result",
+    "ff_on_cut_A_tcp_reverse_path": [
+      {
+        "trial": "018_ff_A_tcp",
+        "recovered": true,
+        "reverse_path_uses_cut_link": false
+      },
+      {
+        "trial": "032_ff_A_tcp",
+        "recovered": false,
+        "reverse_path_uses_cut_link": true
+      },
+      {
+        "trial": "044_ff_A_tcp",
+        "recovered": true,
+        "reverse_path_uses_cut_link": false
+      },
+      {
+        "trial": "047_ff_A_tcp",
+        "recovered": true,
+        "reverse_path_uses_cut_link": false
+      },
+      {
+        "trial": "048_ff_A_tcp",
+        "recovered": false,
+        "reverse_path_uses_cut_link": true
+      },
+      {
+        "trial": "061_ff_A_tcp",
+        "recovered": true,
+        "reverse_path_uses_cut_link": false
+      },
+      {
+        "trial": "081_ff_A_tcp",
+        "recovered": false,
+        "reverse_path_uses_cut_link": true
+      },
+      {
+        "trial": "085_ff_A_tcp",
+        "recovered": false,
+        "reverse_path_uses_cut_link": true
+      },
+      {
+        "trial": "086_ff_A_tcp",
+        "recovered": false,
+        "reverse_path_uses_cut_link": true
+      },
+      {
+        "trial": "089_ff_A_tcp",
+        "recovered": true,
+        "reverse_path_uses_cut_link": false
+      }
+    ],
+    "tcp_stall_iff_reverse_path_uses_cut_link": true,
+    "unprotected_recoveries": [
+      {
+        "trial": "009_ff_B_tcp",
+        "interruption_s": 4.7,
+        "reroutes": 2,
+        "final_path_uses_cut_link": true
+      },
+      {
+        "trial": "010_noff_B_udp",
+        "interruption_s": 0.0,
+        "reroutes": 1,
+        "final_path_uses_cut_link": false
+      },
+      {
+        "trial": "015_ff_B_tcp",
+        "interruption_s": 4.8,
+        "reroutes": 2,
+        "final_path_uses_cut_link": true
+      },
+      {
+        "trial": "025_noff_B_udp",
+        "interruption_s": 1.7,
+        "reroutes": 2,
+        "final_path_uses_cut_link": false
+      },
+      {
+        "trial": "055_noff_B_udp",
+        "interruption_s": 0.7,
+        "reroutes": 1,
+        "final_path_uses_cut_link": false
+      },
+      {
+        "trial": "059_noff_A_tcp",
+        "interruption_s": 3.6,
+        "reroutes": 2,
+        "final_path_uses_cut_link": false
+      },
+      {
+        "trial": "070_ff_B_tcp",
+        "interruption_s": 4.8,
+        "reroutes": 2,
+        "final_path_uses_cut_link": true
+      },
+      {
+        "trial": "072_ff_B_tcp",
+        "interruption_s": 0.0,
+        "reroutes": 1,
+        "final_path_uses_cut_link": false
+      },
+      {
+        "trial": "087_ff_B_udp",
+        "interruption_s": 3.6,
+        "reroutes": 1,
+        "final_path_uses_cut_link": false
+      }
+    ],
+    "unprotected_recoveries_all_after_reroute": true
+  }
+}

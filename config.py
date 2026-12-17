@@ -136,6 +136,8 @@ FLOW_IDLE_TIMEOUT = get_config_val("flow_idle_timeout", "SDN_FLOW_IDLE_TIMEOUT",
 FLOW_HARD_TIMEOUT = get_config_val("flow_hard_timeout", "SDN_FLOW_HARD_TIMEOUT", 120, cast_type=int)
 FLOW_IDLE_TIMEOUT_MICE = get_config_val("flow_idle_timeout_mice", "SDN_FLOW_IDLE_TIMEOUT_MICE", FLOW_IDLE_TIMEOUT, cast_type=int)
 FLOW_IDLE_TIMEOUT_ELEPHANT = get_config_val("flow_idle_timeout_elephant", "SDN_FLOW_IDLE_TIMEOUT_ELEPHANT", max(FLOW_IDLE_TIMEOUT, 180), cast_type=int)
+# React to a switch port going down: drop the link from the topology and re-route its flows.
+HANDLE_LINK_DOWN = get_config_val("handle_link_down", "SDN_HANDLE_LINK_DOWN", True, cast_type=bool)
 ENABLE_FAST_FAILOVER = get_config_val("enable_fast_failover", "SDN_ENABLE_FAST_FAILOVER", True, cast_type=bool)
 # Training flow sizes: log-uniform light flows plus a heavy share, so deployment loads
 # (tens of Mbps per flow on 30-100 Mbps links) are inside the training distribution.

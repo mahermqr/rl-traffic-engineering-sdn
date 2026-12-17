@@ -1,0 +1,194 @@
+[
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 201,
+    "src": 301
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 201,
+    "src": 302
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 101,
+    "src": 201
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 102,
+    "src": 201
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 202,
+    "src": 301
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 202,
+    "src": 302
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 103,
+    "src": 202
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 104,
+    "src": 202
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 203,
+    "src": 303
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 203,
+    "src": 304
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 101,
+    "src": 203
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 102,
+    "src": 203
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 204,
+    "src": 303
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 204,
+    "src": 304
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 103,
+    "src": 204
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 104,
+    "src": 204
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 205,
+    "src": 305
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 205,
+    "src": 306
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 101,
+    "src": 205
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 102,
+    "src": 205
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 206,
+    "src": 305
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 206,
+    "src": 306
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 103,
+    "src": 206
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 104,
+    "src": 206
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 207,
+    "src": 307
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 207,
+    "src": 308
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 101,
+    "src": 207
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 102,
+    "src": 207
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 208,
+    "src": 307
+  },
+  {
+    "capacity_mbps": 50.0,
+    "delay_ms": 2.0,
+    "dst": 208,
+    "src": 308
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 103,
+    "src": 208
+  },
+  {
+    "capacity_mbps": 100.0,
+    "delay_ms": 2.0,
+    "dst": 104,
+    "src": 208
+  }
+]

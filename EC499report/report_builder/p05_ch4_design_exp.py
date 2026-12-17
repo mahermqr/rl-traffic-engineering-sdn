@@ -156,78 +156,23 @@ When fewer than $K=4$ loopless paths exist between a pair, two mechanisms keep t
 \end{enumerate}
 
 \paragraph{Fixed Summary Path Features vs. True Graph Invariance:}
-This 22-dimensional state representation operates on \emph{summary path statistics} rather than raw graph adjacency matrices. This design choice enables the model to ingest paths from different topologies without changing neural network weights or tensor dimensions. However, this is distinct from true graph permutation equivariance (such as that offered by Message-Passing Graph Neural Networks); our zero-shot generalization findings represent empirical transfer over the tested graph distributions, rather than a theoretical proof of arbitrary graph invariance.
+This 22-dimensional state representation operates on \emph{summary path statistics} rather than raw graph adjacency matrices. This design choice enables the model to ingest paths from different topologies without changing neural network weights or tensor dimensions. However, this is distinct from true graph permutation equivariance (such as that offered by Message-Passing Graph Neural Networks); the generalisation results show transfer to the tested graph families only, not to arbitrary graphs.
 
-\subsection{Candidate Action Space Pruning via 4-Tier Hybrid Diversity Routing}
-To bound the number of selectable routes and guarantee loop-freedom, the agent's action space $\mathcal{A}$ is constrained to $K = 4$ loopless candidate paths. Rather than relying solely on Yen's $K$-shortest paths algorithm \cite{yen1971finding}, the state manager (\code{controller/state_manager.py}) synthesizes a 4-tier hybrid candidate pool combining hop-count optimality, edge-disjoint path diversity, and dynamic non-linear load awareness. Figure~\ref{fig:yen_ksp} illustrates the underlying spur-search mechanism of Yen's algorithm utilized during candidate generation.
+\subsection{Candidate Paths}
+To keep the action space small and every route loop-free, the agent chooses among $K=4$ loopless candidate paths. They are produced by the state manager (\code{controller/state_manager.py}) from four rules, so that the set contains short paths, a path that avoids the shortest one, and a path that avoids congested links. Yen's algorithm \cite{yen1971finding} supplies the second-shortest path.
 
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[
-    scale=0.88, every node/.style={transform shape},
-    gnode/.style={circle, draw=blue!80!black, fill=blue!15, thick, minimum size=0.9cm, font=\small\bfseries},
-    rootnode/.style={circle, draw=green!70!black, fill=green!20, thick, minimum size=0.9cm, font=\small\bfseries},
-    devnode/.style={circle, draw=red!80!black, fill=red!20, thick, minimum size=0.9cm, font=\small\bfseries},
-    spurnode/.style={circle, draw=orange!80!black, fill=orange!20, thick, minimum size=0.9cm, font=\small\bfseries},
-    path1edge/.style={line width=2.5pt, color=green!60!black, ->, >=Stealth},
-    spuredge/.style={line width=2.5pt, color=orange!80!black, ->, >=Stealth, dashed},
-    normedge/.style={thick, color=gray!60!black, ->, >=Stealth},
-    maskededge/.style={line width=2pt, color=red!70!black, ->, >=Stealth, dotted}
-]
-
-% Graph Nodes
-\node[rootnode] (S) at (0, 1.8) {$S$};
-\node[devnode] (A) at (3.2, 3.5) {$v_{\text{dev}}$};
-\node[gnode] (B) at (3.2, 0.1) {$B$};
-\node[gnode] (C) at (6.8, 3.5) {$C$};
-\node[spurnode] (E) at (6.8, 0.1) {$E$};
-\node[rootnode] (D) at (10.0, 1.8) {$D$};
-
-% Edges
-\draw[path1edge] (S) -- (A);
-\draw[maskededge] (A) -- (C);
-\draw[path1edge] (C) -- (D);
-\draw[normedge] (S) -- (B);
-\draw[spuredge] (A) -- (E);
-\draw[normedge] (B) -- (E);
-\draw[spuredge] (E) -- (D);
-
-% Edge Labels explicitly placed at safe midpoints
-\node[font=\scriptsize\bfseries, color=green!60!black, fill=white, inner sep=1.5pt] at (1.2, 2.9) {Root Path};
-\node[font=\scriptsize\bfseries, color=red!70!black, fill=white, inner sep=1.5pt] at (5.0, 3.9) {Masked Edge $(v_{\text{dev}}, C)$};
-\node[font=\scriptsize\bfseries, color=green!60!black, fill=white, inner sep=1.5pt] at (8.6, 2.9) {Primary Egress};
-\node[font=\scriptsize\bfseries, color=orange!80!black, fill=white, inner sep=2pt] at (4.7, 1.8) {Spur Search};
-\node[font=\scriptsize\bfseries, color=orange!80!black, fill=white, inner sep=1.5pt] at (8.6, 0.7) {Spur Path};
-
-% Description Boxes
-\node[draw=green!60!black, fill=green!10, rounded corners=3pt, font=\scriptsize, align=left] at (2.2, -1.3) {
-\textbf{Shortest Path $P_1$ (Dijkstra):}\\
-$S \rightarrow v_{\text{dev}} \rightarrow C \rightarrow D$ (Cost = 14)
-};
-
-\node[draw=orange!80!black, fill=orange!10, rounded corners=3pt, font=\scriptsize, align=left] at (7.8, -1.3) {
-\textbf{Candidate Path $P_2$ (Spur via $E$):}\\
-$S \rightarrow v_{\text{dev}} \rightarrow E \rightarrow D$ (Cost = 18)\\
-\textit{Loop-free candidate stored in Queue $B$}
-};
-
-\end{tikzpicture}
-\caption{Loopless Candidate Route Synthesis via Yen's $K$-Shortest Paths Algorithm.}
-\label{fig:yen_ksp}
-\end{figure}
-
-The 4-tier candidate routing pipeline computes selectable paths as follows:
+The four candidates are:
 \begin{enumerate}
     \item \textbf{Tier 0 ($P_0$ --- Shortest Path):} The global minimum-hop path computed via Dijkstra's algorithm:
     \begin{equation}
     P_0 = \text{Dijkstra}(G, s, t).
     \end{equation}
-    \item \textbf{Tier 1 ($P_1$ --- Second Shortest Path):} The second loopless path $P_1 = \text{Yen}_2(G, s, t)$ produced by Yen's deviation search, providing immediate secondary topological proximity.
+    \item \textbf{Tier 1 ($P_1$ --- Second Shortest Path):} The second loopless path $P_1 = \text{Yen}_2(G, s, t)$ produced by Yen's deviation search, 
     \item \textbf{Tier 2 ($P_2$ --- Disjoint Diverse Bypass Path):} Selected from the set of loopless simple paths $\mathcal{P}_{\text{simple}}$ to minimize physical edge overlap with primary path $P_0$:
     \begin{equation}
     P_2 = \arg\min_{P \in \mathcal{P}_{\text{simple}} \setminus \{P_0, P_1\}} |E(P) \cap E(P_0)|,
     \end{equation}
-    breaking ties by path hop length. This gives an alternative that shares as few links as possible with the shortest path.
+    breaking ties by hop count, so it shares as few links as possible with the shortest path.
     \item \textbf{Tier 3 ($P_3$ --- Dynamic Load-Aware Path):} Recomputed on each routing invocation using Dijkstra's algorithm parameterized by a non-linear congestion cost function $c_{\text{dynamic}}(e)$:
     \begin{equation}
     \label{eq:dynamic_cost}
@@ -241,8 +186,8 @@ The 4-tier candidate routing pipeline computes selectable paths as follows:
     Below $55\%$ utilization, $c_{\text{dynamic}}(e)$ equals base latency $d_e$; above $55\%$, the cost increases quadratically, steering Tier 3 routing around congested core links.
 \end{enumerate}
 
-\paragraph{Active Closed-Loop Shadow Reservation and Decay:}
-Because OpenFlow port statistics polling occurs periodically (nominal interval $\Delta t = 3.0$~s in default Mininet configuration, configurable down to $1.0$~s for fast evaluation), multiple elephant flows dispatched in rapid succession can pile up on the same egress link before physical telemetry reflects the increased utilization (micro-herd effect). To prevent this, the controller applies an instantaneous shadow bandwidth reservation $u_{\text{shadow}}(e, t)$ upon path installation, which decays exponentially over time according to a configured half-life $\tau_{1/2} = 1.5$~s:
+\paragraph{Shadow reservations.}
+Because OpenFlow port statistics polling occurs periodically (nominal interval $\Delta t = 3.0$~s in default Mininet configuration, configurable down to $1.0$~s for fast evaluation), multiple elephant flows dispatched in rapid succession can pile up on the same link before the counters show the new load. To prevent this, the controller adds a temporary (``shadow'') reservation $u_{\text{shadow}}(e, t)$ upon path installation, which decays exponentially over time according to a configured half-life $\tau_{1/2} = 1.5$~s:
 \begin{equation}
 \label{eq:shadow_decay}
 u_{\text{shadow}}(e, t) = \sum_{f \in \mathcal{F}_e} \frac{R_f}{C_e} \cdot 2^{-\frac{t - t_{0, f}}{\tau_{1/2}}},
@@ -253,23 +198,6 @@ where $R_f$ is the estimated flow rate (nominal $15.0$~Mbps), $C_e$ is the link 
 u_{\text{eff}}(e, t) = u_{\text{meas}}(e, t) + u_{\text{shadow}}(e, t).
 \end{equation}
 
-\paragraph{Weighted Cost Multi-Path (WCMP) Softmax Flow Distribution:}
-When multipath distribution is enabled via OpenFlow 1.3 Select Group tables (\code{OFPGT_SELECT}), the routing module (\code{controller/routing_module.py}) calculates continuous traffic split proportions across candidate paths using a temperature-scaled Softmax over path quality scores:
-\begin{equation}
-\label{eq:wcmp_score}
-\text{score}(p) = -\left(\beta_{\text{wcmp}} \cdot \max_{e \in p} u_e + 0.05 \cdot \sum_{e \in p} d_e\right),
-\end{equation}
-where $\beta_{\text{wcmp}} = 4.0$. The normalized flow forwarding probability distribution $P(p)$ is formulated as:
-\begin{equation}
-\label{eq:wcmp_probability}
-P(p) = \frac{\exp\left(\text{score}(p) - \max_{p'} \text{score}(p')\right)}{\sum_{p'' \in \mathcal{P}} \exp\left(\text{score}(p'') - \max_{p'} \text{score}(p')\right)}.
-\end{equation}
-These continuous probabilities are discretized into integer OpenFlow bucket weights $W(p) \in [1, 100]$:
-\begin{equation}
-\label{eq:wcmp_bucket_weights}
-W(p) = \max\left(1, \, \text{round}\left(100 \cdot P(p)\right)\right),
-\end{equation}
-which are directly loaded into the OpenFlow switch bucket action list.
 
 \subsection{D3QN Neural Network Architecture}
 The D3QN neural network architecture is illustrated in Figure~\ref{fig:d3qn_network}.
@@ -402,7 +330,7 @@ A single definition (\code{controller/reward.py}) is used by the offline trainer
 \label{eq:reward_full}
 C(p) = w_H H(p) + w_D D(p) + w_J J(p) + w_L L(p) + \Gamma(u_{\max}), \qquad R(p) = -0.1\,C(p),
 \end{equation}
-where $H$ is the hop count, $D$ the end-to-end delay (ms), $J$ the jitter (ms), $L$ the packet loss (\%) and $u_{\max}$ the bottleneck utilization. The defaults are $w_H=0.35$, $w_D=0.06$, $w_J=0.25$, $w_L=0.50$ and, with $\theta=0.70$ and $w_C=1.0$,
+where $H$ is the hop count, $D$ the end-to-end delay (ms), $J$ a modelled jitter estimate (ms; a heuristic function of queueing delay and utilisation, not a measured or standardised jitter metric), $L$ the packet loss (\%) and $u_{\max}$ the bottleneck utilization. The defaults are $w_H=0.35$, $w_D=0.06$, $w_J=0.25$, $w_L=0.50$ and, with $\theta=0.70$ and $w_C=1.0$,
 \begin{equation}
 \label{eq:barrier_function}
 \Gamma(u) = w_C u^2 + 12 w_C \left(\max(0, \, u - \theta)\right)^2 .
@@ -421,12 +349,8 @@ Routing is trained as a sequential decision problem over a \emph{stream of flow 
     \end{equation}
     With $\gamma=0$ the agent optimises each placement myopically; with $\gamma>0$ it can trade immediate cost for less congestion later. Both are evaluated (Section~\ref{sec:multiseed_anova}).
     \item \textbf{Exploration and selection.} $\epsilon$ decays linearly from $1.0$ to $0.05$ over the first 60\% of episodes and is $0.02$ afterwards. Every 25 episodes the greedy policy is scored on a \emph{validation set}: the five reference fabrics plus five validation random meshes (mesh seeds 1001--1005), all with workload seed 7. The score is the mean, over these ten instances, of the policy's routing cost divided by the cost of the best load-aware heuristic (WSP or LLR) on the same instance, so $1.0$ means parity. The best-scoring weights are kept, and across independently trained runs the run with the best score is deployed. All reported results use a disjoint \emph{test} set (workload seed 42; unseen meshes use seeds 1--10), which is never used for selection.
-    \item \textbf{Why the validation set contains meshes.} A first study validated on the five fabrics only. Its selected model was among the weakest of its ten runs on unseen meshes, although eight of the ten runs outperformed the best heuristic there; fabric-only validation therefore did not reflect the intended deployment conditions. Validation meshes were added and all models were retrained. This change was made after observing test results, which is why every run's test results are reported (Table~\ref{tab:multiseed}) rather than only those of the deployed model; the first study is kept in \code{archive/study_fabric_only_validation/}.
-    \item \textbf{Why training and validation include heavy flows.} The second study trained on 1.5--20~Mbps flows and validated on the light workload only, and the controller routed each flow once, on its first packet. In the 120-trial packet-level test, whose UDP flows offer 65~Mbps, its model was worse than least-loaded routing in 4 of 6 paired comparisons and better in none. Heavy training flows (20--80~Mbps with probability 0.25), a heavy-flow validation workload, and measured-rate re-optimisation in the controller (Section~\ref{sec:reroute}) were therefore added and every model was retrained. This change, too, was made after observing test results; the second study's models, results and packet-level analysis are kept in \code{archive/v1_light_demand_results/}.
-@@TELEMETRY_ITEM@@
-    \item \textbf{Why the state contains the post-placement cost (third study).} The second study never compared D3QN with the obvious myopic rule: put the flow on the candidate whose routing cost after placement (Eq.~\ref{eq:reward_full}) is lowest. On the validation set that rule scored 0.862, better than every one of the ten second-study models (best 0.898). A pilot on validation data only (one seed, 1000 episodes) that added each candidate's post-placement cost to the state scored 0.863 with $\gamma=0$, 0.900 with $\gamma=0.5$ and 0.919 with $\gamma=0.9$. The feature was added (22-dimensional state), the rule was added as a baseline everywhere (\emph{Greedy (Min Cost)}), and every model was retrained with the unchanged protocol. Because the original test set had by then been examined twice, a fresh test set (workload seed 2031, unseen meshes 11--20, Mininet seed 2031) was fixed and written down before any third-study model was trained (\code{archive/v2_no_cost_feature/V3_PROTOCOL.md}); both test sets are reported. The second study's models and results are kept in \code{archive/v2_no_cost_feature/}.
 \end{itemize}
-An earlier version of the trainer treated every decision as an independent snapshot but still bootstrapped from a re-evaluated state of the same source/destination pair, i.e.\ from a successor decision that never occurs; the formulation above replaces it.
+The protocol above is the result of three study rounds. Each change made after a test result had been seen (validation meshes, heavy training flows, the switch-timed rate measurement, the post-placement cost feature and the fresh test set) is listed with its reason in Appendix~\ref{app:history}, and every earlier model and result is archived.
 
 \subsection{Binary SumTree Prioritized Experience Replay Architecture}
 Figure~\ref{fig:sumtree_per} depicts the binary SumTree implementation of PER.
@@ -510,141 +434,21 @@ Figure~\ref{fig:sumtree_per} depicts the binary SumTree implementation of PER.
 
 For the runtime buffer capacity $N = 5,000$ transitions and mini-batch size $B = 32$ (matching Table~\ref{tab:hyperparameters} and \code{config.py}), the total priority range $[0, p_{\text{total}}]$ is divided into $B = 32$ equal segments. A stratified random value $v_k \sim \left[k \cdot \frac{p_{\text{total}}}{B}, \, (k+1) \cdot \frac{p_{\text{total}}}{B}\right)$ is sampled from each segment and resolved to a leaf in $O(\log N)$ steps.
 
-\subsection{Health-Checked Active/Standby Multi-Controller Pool}
-For controller-endpoint recovery, the platform implements a 3-node multi-controller pool (\code{controller/ha_controller_pool.py}). Rather than employing heavyweight distributed consensus daemons (e.g., ZooKeeper or full Raft replicated state machines), the system deploys an active/standby architecture with HTTP health probing, local primary selection, and automated client failover redirection. Figure~\ref{fig:ha_failover} details the pool architecture and failover timeline.
+\subsection{Active/Standby Controller Endpoints}
+\label{sec:ha_design}
+The controller can be started as three Ryu processes on the same host (OpenFlow ports 6633--6635, REST ports 8080--8082), and Open vSwitch is given all three as controller targets. \code{controller/ha_controller_pool.py} keeps the list of endpoints, probes each with HTTP \code{GET /api/health} (timeout at most 1~s) and marks the first healthy one as active. A client request sent through \code{execute_request()} that fails with a connection error is retried on the next healthy endpoint. This is a simple active/standby list with client retry, not a distributed controller: the processes do not share or replicate state, there is no election or consensus, and all three run on one machine, so a host failure stops all of them. Two times are reported in Section~\ref{sec:ha_results}: the local bookkeeping when the active endpoint changes, and the time for a client request to succeed on the standby. Neither measures OpenFlow reconnection or packet forwarding during a failure.
 
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[
-    scale=0.80, every node/.style={transform shape},
-    cnode/.style={rectangle, draw=blue!80!black, fill=blue!10, rounded corners=5pt, thick, minimum width=3.4cm, minimum height=1.8cm, font=\small, align=center},
-    leadernode/.style={rectangle, draw=green!60!black, fill=green!15, rounded corners=5pt, very thick, minimum width=3.6cm, minimum height=2.0cm, font=\small, align=center},
-    stepbox/.style={rectangle, draw=orange!80!black, fill=orange!10, rounded corners=3pt, thick, minimum width=2.8cm, minimum height=0.9cm, font=\footnotesize\bfseries, align=center},
-    arr/.style={->, >=Stealth, thick},
-    darr/.style={<->, >=Stealth, thick, dashed}
-]
-
-% Cluster Nodes
-\node[leadernode] (c1) at (0, 3.8) {\textbf{Primary Controller}\\ OFP: \texttt{6633}, REST: \texttt{8080}\\ Active Routing Dispatcher\\ Status: \texttt{PRIMARY}};
-\node[cnode] (c2) at (-3.6, 0.4) {\textbf{Standby Backup 1}\\ OFP: \texttt{6634}, REST: \texttt{8081}\\ Ready Standby Endpoint\\ Status: \texttt{STANDBY}};
-\node[cnode] (c3) at (3.6, 0.4) {\textbf{Standby Backup 2}\\ OFP: \texttt{6635}, REST: \texttt{8082}\\ Ready Standby Endpoint\\ Status: \texttt{STANDBY}};
-
-\draw[darr, color=teal!70!black] (c1.south west) to[bend right=10] node[pos=0.5, left=2pt, font=\scriptsize\bfseries, fill=white, inner sep=2pt] {Health Probe (\texttt{/api/health})} (c2.north);
-\draw[darr, color=teal!70!black] (c1.south east) to[bend left=10] node[pos=0.5, right=2pt, font=\scriptsize\bfseries, fill=white, inner sep=2pt] {Health Probe (\texttt{/api/health})} (c3.north);
-\draw[darr, color=blue!60!black] (c2.east) -- node[below=3pt, font=\scriptsize\bfseries, fill=white, inner sep=2pt] {Standby Health Probe} (c3.west);
-
-% Failover Sequence (Right side)
-\node[stepbox, fill=red!15, draw=red!70!black] (s1) at (8.8, 4.0) {1. Primary Failure\\ \scriptsize{Process Stop / Connection Drop}};
-\node[stepbox] (s2) at (8.8, 2.7) {2. Health Probe Failure\\ \scriptsize{Connection Refused Caught}};
-\node[stepbox] (s3) at (8.8, 1.4) {3. Standby Selection\\ \scriptsize{Iterate to Next Healthy Node}};
-\node[stepbox, fill=green!20, draw=green!70!black] (s4) at (8.8, 0.1) {4. Local Bookkeeping\\ \scriptsize{Promotion Latency: \textbf{@@HA_PROMO@@ ms}}};
-\node[stepbox, fill=teal!20, draw=teal!70!black] (s5) at (8.8, -1.2) {5. Client HTTP Recovery\\ \scriptsize{Total Recovery: \textbf{@@HA_RECOVERY@@ ms}}};
-
-\draw[arr, color=gray!70!black] (s1) -- (s2);
-\draw[arr, color=gray!70!black] (s2) -- (s3);
-\draw[arr, color=gray!70!black] (s3) -- (s4);
-\draw[arr, color=gray!70!black] (s4) -- (s5);
-
-\node[font=\footnotesize\bfseries, color=blue!80!black] at (0, -1.0) {Active/Standby Controller Pool ($N=3$)};
-\node[font=\footnotesize\bfseries, color=gray!70!black] at (8.8, 4.8) {Measured Failover Stage Breakdown};
-
-\end{tikzpicture}
-\caption{3-Node Active/Standby Controller Pool and Failover Stage Timeline.}
-\label{fig:ha_failover}
-\end{figure}
-
-\paragraph{Architecture and Failover Mechanics:}
-The multi-controller pool operates as follows:
-\begin{itemize}
-    \item \textbf{Normal Operation:} Controller 1 serves as the active primary (OpenFlow port 6633, REST port 8080). Controllers 2 and 3 operate as warm standby nodes on separate ports (6634/8081 and 6635/8082). Open vSwitch instances are configured with multi-controller target strings (\code{tcp:127.0.0.1:6633}, \code{tcp:127.0.0.1:6634}, \code{tcp:127.0.0.1:6635}).
-    \item \textbf{Health Probing and Failure Detection:} Node vitality is probed via HTTP GET \code{/api/health} with a configurable timeout ($\le 1.0$~s).
-    \item \textbf{Local Promotion Bookkeeping ($@@HA_PROMO@@$~ms):} When failover is triggered, the pool updates its internal active index pointer and appends an event to the failover history log. In Python, this memory pointer reassignment and dictionary bookkeeping executes in \textbf{@@HA_PROMO@@~ms}.
-    \item \textbf{End-to-End Client HTTP Recovery ($@@HA_RECOVERY@@$~ms):} Client REST requests dispatched via \code{execute_request()} catch socket connection errors (\code{ConnectionRefusedError}, \code{URLError}) and automatically retry against the next healthy standby node, completing full end-to-end client HTTP recovery in \textbf{@@HA_RECOVERY@@~ms}.
-    \item \textbf{Process-Level Virtual Address Space Isolation:} To isolate process address spaces, the Primary, Standby 1, and Standby 2 controller instances run as completely separated operating system processes with independent virtual memory spaces (isolated heaps, stacks, and private NetworkX topology graphs). A process crash does not directly overwrite another process's memory, although all instances share host resources and can be affected by host-level failures.
-    \item \textbf{Data-Plane Continuity Limitation:} Existing Open vSwitch flow entries can continue forwarding while the controller process is unavailable. This behavior was not measured as an end-to-end, loss-free failover guarantee; flows requiring new rules or state recovery may be affected.
-\end{itemize}
-
-\subsection{OpenFlow 1.3 Group Tables and Data-Plane Protection}
+\subsection{OpenFlow Group Tables}
 \label{sec:group_tables}
-While standard OpenFlow flow entries forward packets to a single output port, OpenFlow 1.3 Group Tables (ONF TS-025 \S5.6) enable advanced multi-path forwarding, multicast replication, and data-plane link protection \cite{onf2012openflow}. A group table entry consists of a 32-bit \code{group_id}, a group type, and an ordered list of action buckets (\code{OFPBucket}), each with optional parameters such as \code{weight}, \code{watch_port}, and \code{watch_group}.
+OpenFlow 1.3 group tables (ONF TS-006, Section~5.6 \cite{onf2012openflow}) let a switch choose among several action buckets itself. When \code{SDN_ENABLE_FAST_FAILOVER} is on, \code{controller/routing_module.py} installs each flow's chosen path together with a backup path whose first hop differs, and puts a \emph{fast-failover} group (\code{OFPGT_FF}) on the ingress switch: Open vSwitch sends the flow out of the first bucket whose watched port is up, so a failure of the first link is bypassed without asking the controller. The group protects only that first link and only the direction of the flow it belongs to. The module also contains a function that builds a \emph{select} group (\code{OFPGT_SELECT}) splitting flows over several candidate paths with weights from a softmax of path load (weighted-cost multipath, WCMP; weights in Appendix~\ref{app:openflow_api}), but the live controller never calls it; the dashboard's WCMP view uses only the weight calculation in the software model. Flooding for ARP and discovery uses an ordinary \code{OFPGT_ALL} group.
 
-The prototype controller (\code{controller/routing_module.py}) configures three distinct OpenFlow 1.3 group types:
-\begin{enumerate}
-    \item \textbf{Fast Failover (\code{OFPGT_FF}):} Used to keep a backup path in the switch, so that a link failure is handled without a controller round-trip (the switch-over time was not measured). Each bucket monitors an egress switch port via \code{watch_port}. Open vSwitch checks the liveness of each bucket; as long as the primary \code{watch_port} link state is UP, all traffic traverses Bucket 0. When the primary port goes down, the datapath shifts traffic to Bucket 1 (the backup path) without control-plane intervention.
-    \item \textbf{Select (\code{OFPGT_SELECT}):} Deployed for Weighted Cost Multi-Path (WCMP) load balancing. Actions are distributed across buckets proportionally to their assigned 16-bit integer weights $W(p) \in [1, 100]$ computed via the Softmax distribution in (\ref{eq:wcmp_bucket_weights}). The switch hashes packet 5-tuples (IP source/destination, protocol, transport ports) to select a bucket, preserving per-flow packet ordering.
-    \item \textbf{All (\code{OFPGT_ALL}):} Deployed for broadcast, multicast, and flood-tree distribution, duplicating packets to all active buckets (e.g., for LLDP link discovery and ARP resolution).
-\end{enumerate}
-
-Table~\ref{tab:group_tables} summarizes the OpenFlow 1.3 group table structures and configurations implemented in the prototype.
-
-\begin{table}[htbp]
-\centering
-\caption{OpenFlow 1.3 Group Table Specifications Implemented in the Prototype}
-\label{tab:group_tables}
-\small
-\begin{tabularx}{\textwidth}{l l p{3.2cm} X}
-\toprule
-\textbf{Group Type} & \textbf{Identifier} & \textbf{Monitored Attributes} & \textbf{Operational Semantic in EC499} \\
-\midrule
-\code{OFPGT_FF} & \code{group_id = 600} & \code{watch_port = out_port}, \code{watch_group = ANY} & Instantaneous hardware failover to backup bypass upon link carrier drop. \\
-\code{OFPGT_SELECT} & \code{group_id = 500} & \code{weight = W(p)} ($1 \le W \le 100$) & 5-tuple flow hashing across candidate paths scaled by Softmax load scores. \\
-\code{OFPGT_ALL} & \code{group_id = 100} & None (applies all buckets) & Multicast broadcast duplication for topology discovery and ARP handling. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Closed-Loop Control Execution Timeline}
-Figure~\ref{fig:control_sequence} illustrates the sequence of telemetry ingestion, inference, and software flow-rule installation.
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[
-    scale=0.88, every node/.style={transform shape},
-    lifeline/.style={thick, dashed, color=gray!60!black},
-    entity/.style={rectangle, draw=blue!80!black, fill=blue!15, rounded corners=3pt, thick, minimum width=2.4cm, minimum height=0.8cm, font=\small\bfseries, align=center},
-    msg/.style={->, >=Stealth, thick},
-    note/.style={rectangle, draw=teal!70!black, fill=teal!10, rounded corners=2pt, font=\scriptsize, align=center}
-]
-
-% Lifelines
-\node[entity] (sw) at (0, 0) {OVS Switch\\(Data Plane)};
-\node[entity] (ryu) at (4.0, 0) {Ryu Controller\\(Control Plane)};
-\node[entity] (drl) at (8.0, 0) {D3QN Engine\\(AI Plane)};
-\node[entity] (tcam) at (12.0, 0) {OVS Flow Table\\(Software Data Plane)};
-
-\draw[lifeline] (sw) -- (0, -7.0);
-\draw[lifeline] (ryu) -- (4.0, -7.0);
-\draw[lifeline] (drl) -- (8.0, -7.0);
-\draw[lifeline] (tcam) -- (12.0, -7.0);
-
-% Sequence Messages with padded badges
-\draw[msg, color=blue!80!black] (4.0, -0.9) -- node[above, font=\scriptsize, fill=white, inner sep=1.5pt] {\texttt{OFPPortStatsRequest} ($\Delta t = 1.0$ s)} (0, -1.3);
-\draw[msg, color=orange!80!black] (0, -1.7) -- node[above, font=\scriptsize, fill=white, inner sep=1.5pt] {\texttt{OFPPortStatsReply} (Byte/Packet deltas)} (4.0, -2.1);
-
-\node[note] at (4.0, -2.8) {Feature Normalization\\$\mathbf{s}_t \in \mathbb{R}^{22}$ ($+0.30$ ms)};
-
-\draw[msg, color=teal!80!black] (4.0, -3.5) -- node[above, font=\scriptsize, fill=white, inner sep=1.5pt] {Forward State $\mathbf{s}_t$} (8.0, -3.8);
-
-\node[note] at (8.0, -4.5) {PyTorch Forward Pass\\$\arg\max Q(s,a)$ ($0.24$ ms)};
-
-\draw[msg, color=purple!80!black] (8.0, -5.2) -- node[above, font=\scriptsize, fill=white, inner sep=1.5pt] {Selected Path $a^*$} (4.0, -5.5);
-\draw[msg, color=red!70!black] (4.0, -6.0) -- node[pos=0.25, above, font=\scriptsize, fill=white, inner sep=1.5pt] {\texttt{OFPFlowMod} (\texttt{OFPFC\_ADD})} (12.0, -6.4);
-
-\node[note] at (12.0, -6.8) {Flow Rule Dispatched\\Illustrative Estimate: $<3.2$ ms};
-
-\end{tikzpicture}
-\caption{End-to-End Control-Loop Telemetry and Inference Execution Timeline.}
-\label{fig:control_sequence}
-\end{figure}
-
-The illustrated timing is a component-level estimate from the prototype during rapid telemetry evaluation ($\Delta t = 1.0$~s). In nominal long-run Mininet emulation, the polling interval is set to $\Delta t = 3.0$~s via \code{config.py} to minimize OpenFlow control channel overhead. It excludes polling delay, controller scheduling, switch transport, and rule-application variability, so it is not an end-to-end bound.
+Fast-failover was switched off in the routing trials, so that every policy forwarded each flow on a single path, and was tested on its own afterwards (Section~\ref{sec:failover_test}). The select group has not been tested at packet level.
 
 \subsection{Measured-Rate Re-Optimisation}
 \label{sec:reroute}
 A path is chosen on a flow's first packet, before the controller can know how fast the flow will be, so that decision uses the configured default demand (\code{SDN_DEFAULT_FLOW_RATE_MBPS}). Once OpenFlow flow statistics report the flow's measured rate, \code{RoutingModule.reoptimize_flows()} asks the \emph{same} policy again with the measured rate. The flow's own measured load is removed from its current path while deciding, so it is not counted twice, and the flow is moved only if the policy now prefers another candidate path. A hold time of 2~s, a minimum rate change of $\max(2\text{ Mbps}, 25\%)$ and at most three moves per flow prevent oscillation. The mechanism applies identically to D3QN, LLR, Greedy and SPF (SPF never changes its choice), so packet-level comparisons remain like for like; it can be disabled with \code{SDN_ENABLE_FLOW_REROUTE=false}. Re-routes are counted and shown on the dashboard.
 
-\paragraph{Section Synthesis and Transition to Experiments:}
-The architectural components designed in Section~\ref{sec:design}---including the normalized 22-dimensional state encoder, the D3QN inference network, the 4-tier hybrid candidate path generation pipeline, and the OpenFlow 1.3 flow and group table dispatchers---establish the foundational framework for adaptive, congestion-aware traffic engineering. To rigorously evaluate the stability, convergence characteristics, routing optimality, and empirical performance envelope of this integrated platform, Section~\ref{sec:experiments} details the experimental evaluation testbeds, baseline algorithms, and multi-topology benchmark scenarios.
+
 
 % ----------------------------------------------------------------------------
 % 4.2 EXPERIMENTS
@@ -653,35 +457,37 @@ The architectural components designed in Section~\ref{sec:design}---including th
 \label{sec:experiments}
 
 \subsection{Evaluation Environment and Testbed Provisioning}
-The packet-run manifest identifies a VMware Linux host, kernel 7.0.0-31\footnote{The Linux kernel version 7.0.0-31 and Python 3.14.4 correspond to the bleeding-edge Ubuntu rolling release virtual machine testbed active in Spring 2026 on which the packet evaluation experiments were directly executed and recorded.}, Open vSwitch 3.7.1, Mininet 2.3.0, iperf 2.2.1, and runner Python 3.14.4; Ryu uses a separate Python 3.10 environment. Appendix~\ref{app:manual} retains the supplied VM configuration. GPU training and historical OS versions are not inferred from this manifest. Table~\ref{tab:hyperparameters} lists current code defaults; experiment scripts may override them.
+The packet-run manifest identifies a VMware Linux host, kernel 7.0.0-31, Open vSwitch 3.7.1, Mininet 2.3.0, iperf 2.2.1, and runner Python 3.14.4; Ryu uses a separate Python 3.10 environment. Appendix~\ref{app:manual} retains the supplied VM configuration. GPU training and historical OS versions are not inferred from this manifest. Table~\ref{tab:hyperparameters} lists the settings used to train both models.
 
 \begin{table}[htbp]
 \centering
-\caption{D3QN Routing Agent and PER Hyperparameter Specifications}
+\caption{Training settings of D3QN (base) and of the final D3QN}
 \label{tab:hyperparameters}
 \footnotesize
-\begin{tabularx}{\textwidth}{l X l}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Hyperparameter} & \textbf{Physical Meaning / Role} & \textbf{Configured Value} \\
+\textbf{Setting} & \textbf{Value} \\
 \midrule
-State Dimension & Number of continuous normalized features & $22$ ($5K+2$) \\
-Candidate Path Action Count $K$ & Number of loopless candidate routes & $4$ \\
-Shared Hidden Layers & Fully connected feature extraction layers & $64 \to 128$ units + LayerNorm \\
-Stream Hidden Layers & Value and Advantage sub-stream layers & $64$ units each \\
-Activation Function & Non-linear neuron activation & ReLU \\
-Learning Rate $\eta$ & Adam optimizer parameter & $1.0 \times 10^{-3}$ \\
-Discount Factor $\gamma$ & Temporal discount factor & $@@DEPLOYED_GAMMA@@$ (deployed); $0$ and $0.9$ evaluated \\
-Target Soft-Update $\tau$ & Polyak tracking coefficient & $0.005$ \\
-Target Network Sync Interval & Periodic target sync step interval (fallback when $\tau=0$) & $10$ steps \\
-Gradient Clipping Norm & Maximum $L_2$ gradient clipping threshold & $1.0$ \\
-Replay Buffer Capacity $N$ & Binary SumTree transition capacity (configurable) & $5,000$ \\
-Batch Size $B$ & Minibatch SGD training size & $32$ \\
-PER Prioritization Exponent $\alpha$ & Degree of priority sampling & $0.6$ \\
-PER Importance Sampling $\beta$ & Annealed bias correction factor & $0.4 \to 1.0$ \\
-PER Minimum Priority $\epsilon_{\text{per}}$ & Small constant preventing zero priority & $0.01$ \\
-Exploration Schedule & Epsilon-greedy exploration & linear $1.0 \to 0.05$ over 60\% of episodes, then $0.02$ \\
-Training Budget & Episodes $\times$ flows per episode & $@@EPISODES@@ \times @@FLOWS@@ = @@DECISIONS@@$ decisions \\
-Model Selection & Checkpoint choice & best validation score (cost ratio to best heuristic, 5 fabrics + 5 validation meshes), every 25 episodes \\
+\multicolumn{2}{l}{\textit{D3QN (base): reinforcement learning (\texttt{benchmark\_evaluation.py})}} \\
+Input, actions & 22 features ($5K+2$), $K=4$ candidate paths \\
+Network & shared $64 \to 128$ units, value and advantage streams of 64 units; LayerNorm and ReLU; 27{,}269 parameters \\
+Optimiser, learning rate & Adam, $1.0\times10^{-3}$; gradient-norm clipping at 1.0 \\
+Discount factor $\gamma$ & $@@DEPLOYED_GAMMA@@$ deployed; $0$ and $0.9$ each trained with 5 seeds \\
+Batch size & 32 transitions \\
+Replay buffer & prioritised (SumTree), 5{,}000 transitions; $\alpha=0.6$, $\beta$ annealed $0.4\to1.0$ (+0.001 per sampled batch), minimum priority 0.01 \\
+Target network & soft (Polyak) update with rate 0.005 after every training step \\
+Exploration ($\epsilon$-greedy) & linear from 1.0 to 0.05 over the first 60\% of episodes, then 0.02 \\
+Training budget & $@@EPISODES@@$ episodes $\times$ $@@FLOWS@@$ flows $= @@DECISIONS@@$ decisions \\
+Checkpoint selection & best validation score, checked every 25 episodes (validation set of Section~\ref{sec:training_formulation}) \\
+\midrule
+\multicolumn{2}{l}{\textit{Final D3QN: regression on planner data (\texttt{v4\_train.py}, Section~\ref{sec:v4})}} \\
+Input, output & 26 values (the 22 features and a one-hot flag for Greedy's choice); predicted advantage of each of the 4 candidates over Greedy's \\
+Network & same dueling architecture; 27{,}525 parameters \\
+Optimiser & Adam, learning rate $1.0\times10^{-3}$, weight decay $10^{-5}$; batch 256; mean squared error on symmetric-log targets \\
+Stopping & at most 80 epochs; stop after 10 epochs without improvement on a 10\% hold-out of planner instances \\
+Override threshold & Greedy's path is kept unless another candidate's predicted advantage exceeds a threshold; grid $\{0, 0.25, 0.5, 1\}$, selected 0.5 \\
+Selection & 5 seeds $\times$ 4 thresholds, best validation score \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -783,9 +589,9 @@ The five benchmark topologies are:
 \begin{enumerate}
     \item \textbf{Hierarchical Tree (7 Switches, 8 Hosts):} A 3-tier enterprise tree with 1 root core switch, 2 distribution switches, and 4 access switches.
     \item \textbf{Fat-Tree Clos (20 Switches, 16 Hosts):} A full 4-ary multi-rooted datacenter fabric with 4 core switches, 8 aggregation switches, 8 edge switches, and 16 compute hosts (36 network nodes total) \cite{al2008scalable}.
-    \item \textbf{Abilene Internet2 US Backbone (12 Switches, 15 Inter-City Links):} Real-world nationwide telecommunication backbone.
+    \item \textbf{Abilene Internet2 US Backbone (12 Switches, 15 Inter-City Links):} A real US research backbone.
     \item \textbf{NSFNet Mesh (14 Switches, 21 Bi-Directional Links):} Classic irregular research WAN mesh.
-    \item \textbf{Spine-Leaf Fabric (12 Switches, 32 Hosts):} High-density cloud datacenter fabric with 4 spine switches, 8 leaf switches, and 32 attached hosts with full bipartite cross-connections.
+    \item \textbf{Spine-Leaf Fabric (12 Switches, 32 Hosts):} A two-layer data-centre fabric with 4 spine switches, 8 leaf switches, and 32 attached hosts with full bipartite cross-connections.
 \end{enumerate}
 
 \subsection{Software-Model Benchmark Protocol}
@@ -798,7 +604,6 @@ All software-model comparisons (\code{EC499tests/benchmark_routing_algorithms.py
     \item \textbf{Measurement:} after each flow is placed, the chosen path's bottleneck utilization, delay, jitter and loss are computed with the M/M/1/K model (the flow's own load included); the composite cost of Equation~(\ref{eq:reward_full}) is recorded for every algorithm. The pre-placement (``arrival'') bottleneck is stored as well.
     \item \textbf{Workload seeds:} seed 7 is reserved for validation during training and seed 42 for all reported test results.
 \end{itemize}
-Earlier versions of the harness stamped flows with the wall clock but expired them against a separate offset clock, so flows effectively never expired until a burst; that bug is fixed and the resulting load is heavier and more realistic.
 
 \subsection{Routing Baselines}
 The D3QN platform is evaluated against six routing baselines:
@@ -864,3 +669,15 @@ def _telemetry_item():
 
 
 CHAPTER_4_DESIGN_EXP = CHAPTER_4_DESIGN_EXP.replace('@@TELEMETRY_ITEM@@', _telemetry_item())
+
+
+STUDY_HISTORY_APPENDIX = r"""
+\chapter{Study History and Changes Made After Seeing Results}
+\label{app:history}
+The protocol of Chapter~\ref{chap:project} was reached in three study rounds, followed by the final-model study. Every change that was made after a test result had been seen is listed here with its reason; the earlier models, results and analyses are kept in \code{archive/}, and the final-model study has its own dated amendments in \code{EC499tests/V4_PROTOCOL.md}. Because of these changes, the test sets that had been examined were later replaced by fresh ones fixed in advance (Sections~\ref{sec:fresh_test} and~\ref{sec:v4}).
+\begin{itemize}
+""" + "    \\item \\textbf{Why the validation set contains meshes.} A first study validated on the five fabrics only. Its selected model was among the weakest of its ten runs on unseen meshes, although eight of the ten runs outperformed the best heuristic there; fabric-only validation therefore did not reflect the intended deployment conditions. Validation meshes were added and all models were retrained. This change was made after observing test results, which is why every run's test results are reported (Table~\\ref{tab:multiseed}) rather than only those of the deployed model; the first study is kept in \\code{archive/study_fabric_only_validation/}.\n    \\item \\textbf{Why training and validation include heavy flows.} The second study trained on 1.5--20~Mbps flows and validated on the light workload only, and the controller routed each flow once, on its first packet. In that study's own packet-level test (120 trials with three policies, archived; not the 160- and 200-trial runs of Chapter~\\ref{chap:project}), whose UDP flows offer 65~Mbps, its model was worse than least-loaded routing in 4 of 6 paired comparisons and better in none. Heavy training flows (20--80~Mbps with probability 0.25), a heavy-flow validation workload, and measured-rate re-optimisation in the controller (Section~\\ref{sec:reroute}) were therefore added and every model was retrained. This change, too, was made after observing test results; the second study's models, results and packet-level analysis are kept in \\code{archive/v1_light_demand_results/}.\n@@TELEMETRY_ITEM@@\n    \\item \\textbf{Why the state contains the post-placement cost (third study).} The second study never compared D3QN with the obvious myopic rule: put the flow on the candidate whose routing cost after placement (Eq.~\\ref{eq:reward_full}) is lowest. On the validation set that rule scored 0.862, better than every one of the ten second-study models (best 0.898). A pilot on validation data only (one seed, 1000 episodes) that added each candidate's post-placement cost to the state scored 0.863 with $\\gamma=0$, 0.900 with $\\gamma=0.5$ and 0.919 with $\\gamma=0.9$. The feature was added (22-dimensional state), the rule was added as a baseline everywhere (\\emph{Greedy (Min Cost)}), and every model was retrained with the unchanged protocol. Because the original test set had by then been examined twice, a fresh test set (workload seed 2031, unseen meshes 11--20, Mininet seed 2031) was fixed and written down before any third-study model was trained (\\code{archive/v2_no_cost_feature/V3_PROTOCOL.md}); both test sets are reported. The second study's models and results are kept in \\code{archive/v2_no_cost_feature/}.\n" + r"""    \item \textbf{Trainer formulation.} """ + 'An earlier version of the trainer treated every decision as an independent snapshot but still bootstrapped from a re-evaluated state of the same source/destination pair, i.e.\\ from a successor decision that never occurs; the sequential formulation of Section~\\ref{sec:training_formulation} replaces it.' + r"""
+    \item \textbf{Benchmark clock.} """ + 'Earlier versions of the harness stamped flows with the wall clock but expired them against a separate offset clock, so flows effectively never expired until a burst; that bug is fixed and the resulting load is heavier and more realistic.' + r"""
+\end{itemize}
+"""
+STUDY_HISTORY_APPENDIX = STUDY_HISTORY_APPENDIX.replace('@@TELEMETRY_ITEM@@', _telemetry_item())

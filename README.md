@@ -28,7 +28,7 @@ simulator and evaluated against six classical, load-aware and greedy baselines.
 |---|---|---|
 | Objective 1 | DQN agent for dynamic routing decisions | `agent/dqn_router.py` (dueling + double DQN, LayerNorm), `agent/prioritized_replay.py` |
 | Objective 2 | Integrate the agent with Ryu and Mininet | `controller/main_controller.py`, `controller/routing_module.py`, `topology/mininet_topo.py` |
-| Objective 3 | Reduce latency and jitter vs standard protocols | Tournament and unseen-topology results below; RFC 3393-style jitter in `controller/state_manager.py` |
+| Objective 3 | Reduce latency and jitter vs standard protocols | Tournament and unseen-topology results below; jitter is a heuristic estimate in `controller/state_manager.py`, not a measurement |
 | Objective 4 | Increase throughput by balancing link utilisation | Projected-utilisation state features + congestion barrier in `controller/reward.py` |
 | Objective 5 | Evaluate packet loss and control overhead | M/M/1/K loss model (`controller/queue_model.py`), OpenFlow message accounting in `StateManager` |
 | Procedure 4 | Train on synthetic traffic | Randomised flow streams and congestion scenarios in `EC499tests/benchmark_evaluation.py` |
@@ -41,7 +41,7 @@ simulator and evaluated against six classical, load-aware and greedy baselines.
 
 | Component | What it does | Code |
 |---|---|---|
-| Candidate paths | Up to 4 loop-free paths per pair: shortest, 2nd shortest, most edge-disjoint, load-aware Dijkstra | `controller/state_manager.py` |
+| Candidate paths | Up to 4 loop-free paths per pair: shortest, 2nd shortest, least overlap with the shortest, load-aware Dijkstra | `controller/state_manager.py` |
 | State (22 features) | Per candidate: current bottleneck utilisation, projected utilisation with this flow's demand (exposes link capacity), log-scaled delay, hop count, log-scaled routing cost after placement; plus peak network utilisation and flow demand | `StateManager.get_routing_state` |
 | Policy | Dueling Q-network with LayerNorm (27,269 parameters); invalid actions masked when fewer than 4 paths exist | `agent/dqn_router.py` |
 | Reward | One shared definition: weighted hops, delay, jitter, loss, plus a quadratic congestion barrier above 70 % utilisation, measured **after** the flow is placed | `controller/reward.py` |
@@ -84,7 +84,7 @@ had been looked at during the base-model study, so this is an additional check, 
 | Standard, 5 fabrics (fresh, seed 2031) | **19.73** | 20.93 | 21.94 | 27.57 (WSP) |
 | Standard, 10 meshes (fresh, seed 2031) | **2.002** | 2.088 | 2.002 | 2.373 (WSP) |
 | Heavy, 5 fabrics (fresh, seed 2031) | **136.20** | 140.64 | 142.12 | 170.44 (WSP) |
-| Heavy, 10 meshes (fresh, seed 2031) | **36.86** | 36.80 | 36.91 | 48.22 (WSP) |
+| Heavy, 10 meshes (fresh, seed 2031) | 36.86 | **36.80** | 36.91 | 48.22 (WSP) |
 
 The final D3QN is cheaper than D3QN (base) on 6 of 7 and costs no more than Greedy on 5 of 7: it is
 cheaper than Greedy on all 4 fabric sets and within 0.14 % of it on the mesh sets. The live controller
@@ -178,12 +178,22 @@ Workload seed 2031, unseen meshes 11–20; mean routing cost, lower is better.
 
 ### 5. Packet-level Mininet trials
 
-160 trials (run `mininet_20261127T065351Z_seed2031`, the deployed model; 2 topologies × TCP/UDP × 4 policies × 10 replicates, random order, real emulated link capacities and delays, measured-rate re-routing on for every policy). Paired by replicate on throughput and UDP loss, 95 % bootstrap intervals:
+160 trials (run `mininet_20261127T065351Z_seed2031`, D3QN (base); 2 topologies × TCP/UDP × 4 policies × 10 replicates, random order, real emulated link capacities and delays, measured-rate re-routing on for every policy). Paired by replicate on throughput and UDP loss, 95 % bootstrap intervals:
 
 * vs SPF: D3QN better in 5 of 6, SPF better in 0, unclear in 1
 * vs LLR: D3QN better in 0 of 6, LLR better in 2, unclear in 4 (LLR wins on Tree)
 * vs Greedy: D3QN better in 0 of 6, Greedy better in 2, unclear in 4 (Greedy wins on Tree)
 <!-- RESULTS:END -->
+
+**Fast-failover test (90 trials, `logs/failover_ff/`, protocol amendment 6).** On the Mininet Fat-Tree a link of a
+running flow was cut with the OpenFlow fast-failover groups on or off. With the group on, a cut of the flow's first
+link did not interrupt UDP in any of 20 trials, but TCP recovered in only 5 of 10, because the group protects only
+the forward direction and the acknowledgements' return path is not protected. Without the group, or for any other
+link, the tested controller had no link-failure handling and the flow normally stopped; the 9 of 60 that recovered did so
+only because the rate-based re-optimiser happened to move them. The select (WCMP) group is not used by the live
+controller. Run: `sudo env PYTHONPATH=/usr/lib/python3/dist-packages /usr/bin/python3
+EC499tests/failover_group_experiment.py --controller-command .venv-controller/bin/python`, then
+`python3 EC499tests/analyze_failover_experiment.py`.
 
 **Honest caveats**
 
@@ -214,11 +224,11 @@ Workload seed 2031, unseen meshes 11–20; mean routing cost, lower is better.
   candidates, 75-flow horizon, deviates from Greedy only on a significant paired advantage;
   `EC499tests/dev_strong_rollout_check.py`, development seeds 3001–3003, not test data) is 4.1 % [1.8, 6.8]
   cheaper than Greedy on standard flows and 0.9 % [−0.9, 2.5] on heavy flows. So a realisable policy *can* beat
-  Greedy with ordinary traffic, but it needs a few seconds of simulation per decision (median 2.6 s for the teacher planner on the project VM); it is the teacher for the
+  Greedy with ordinary traffic, but it needs a few seconds of simulation per decision (2.7 s on average for the teacher planner on the project VM); it is the teacher for the
   v4 study (`EC499tests/V4_PROTOCOL.md`).
 * **The final D3QN: Greedy plus learned look-ahead corrections** (`agent/v4_policy.py`, `models/dqn_router_v5.pth`,
-  `EC499tests/V4_PROTOCOL.md`). The strong planner (24 shared futures, 75-flow horizon) labelled decisions on
-  training-only topologies with each candidate's long-run advantage over Greedy's choice. A dueling network
+  `EC499tests/V4_PROTOCOL.md`). The strong planner (24 shared futures, 75-flow horizon) labelled decisions on the
+  five fabrics and 40 random meshes (training-only seeds; imagined flows from the same distribution as the test traffic) with each candidate's long-run advantage over Greedy's choice. A dueling network
   (22 features + Greedy's choice) learned to predict it; the policy overrides Greedy only when the predicted advantage
   exceeds τ. Five seeds × τ ∈ {0, 0.25, 0.5, 1} are selected on validation only. Round 1 used 5,300 decisions
   (61 of 160 instances; seed 2, τ = 1, validation 0.8563). The final model used all
@@ -245,8 +255,9 @@ Workload seed 2031, unseen meshes 11–20; mean routing cost, lower is better.
   short path over a 30 Mbps bypass link (predicted advantage 3.1 > τ = 0.5; `EC499tests/check_mininet_first_decision.py`).
   On the Fat-Tree it is slightly better than Greedy for TCP (+0.7 [+0.3, +1.2] Mbps) and level for UDP.
   The earlier round-1 run (`mininet_20261129T235822Z_seed2031`, 199 trials, `logs/mininet_final/`) showed the same
-  Tree loss (35.7 / 29.8 Mbps against 45.8 / 48.6). The learned corrections do not transfer to capacity tiers unlike
-  the training topologies.
+  Tree loss (35.7 / 29.8 Mbps against 45.8 / 48.6). The likely cause is the load, not the topology: the Tree was in the
+  training data, but every training workload started congested while Mininet starts idle. In all these runs the background
+  stream covered only about 4 of the 15 measured seconds (1 s or less on the Fat-Tree).
 * Heavy-flow test (40 flows of 15–60 Mbps per fabric, test seed 42, `logs/heavy_load_tournament_results.json`):
   D3QN 129.35, Greedy 127.35, WSP 164.52 (best classical). D3QN is cheapest on 1 of the 5 fabrics
   (Spine-Leaf); OSPF is cheapest on the Tree, Greedy on Fat-Tree and Abilene, and ECMP on NSFNET.
@@ -281,7 +292,8 @@ Workload seed 2031, unseen meshes 11–20; mean routing cost, lower is better.
   repeatedly. `mininet_20261126T072745Z_seed2027` (`archive/mininet_pre_dedup_fix/`) treated packets arriving
   during rule installation as new flows and used a flow's first statistics sample as a rate. Rates are now
   timed by the switch-reported duration, the first sample is only a baseline, and repeat packets of a
-  just-routed flow follow its existing path. The controller was not changed after those fixes.
+  just-routed flow follow its existing path. The controller was next changed after all reported trials (load guard,
+  link-down handler, two fixes; `EC499tests/V4_PROTOCOL.md`, amendments 7 and 8).
 
 ---
 
@@ -298,22 +310,22 @@ Workload seed 2031, unseen meshes 11–20; mean routing cost, lower is better.
 │   ├── policy_selector.py       Shared D3QN path selection (pure / safety modes)
 │   ├── traditional_routing.py   OSPF, Dijkstra SPF, ECMP, WSP, LLR + path metrics
 │   ├── queue_model.py           M/M/1/K delay and loss model
-│   ├── ha_controller_pool.py    Active/standby controller pool
+│   ├── ha_controller_pool.py    Controller endpoint list with client HTTP retry
 │   ├── web_dashboard.py         REST API + dashboard server
 │   └── static/index.html        Dashboard UI
 ├── topology/                    Reference fabrics, random meshes, Mininet topologies, traffic generator
 ├── models/dqn_router.pth        Deployed checkpoint
 ├── logs/                        Benchmark JSON, training runs, figures (logs/plots/)
 ├── EC499tests/                  Trainer, benchmarks, experiment suites, test suites
-├── EC499report/                 Thesis (Project_Report_EC499_Final.pdf/.tex), its builder (report_builder/),
-│                                figures and data (report_artifacts/), manual and handout (docs/), poster source
-├── archive/                     Earlier studies (fabric-only selection, v1 light demand, v2 without the cost
+├── EC499report/                 Final corrected thesis (vy.pdf/.tex), earlier version
+│                                (Project_Report_EC499_Final.tex), its builder (report_builder/),
+│                                figures and data (report_artifacts/), user manual (docs/)
+├── archive/ (not on GitHub)     Earlier studies (fabric-only selection, v1 light demand, v2 without the cost
 │                                feature) and earlier Mininet analyses, kept for the disclosures in the report
-├── EC499poster/                 A1 poster (PDF + web page), built by EC499report/build_poster.py
-├── reference/                   Report-writing guidelines supplied for the course
+├── EC499poster/                 A1 poster (PDF)
 ├── .venv/, .venv-controller/    Python environments (main/Mininet runner and Ryu controller)
-├── EC499slides/                 Defense slides (HTML deck, PDF, PPTX)
-├── scripts/                     Helper scripts (interpreter discovery, code export)
+├── EC499slides/                 Defense slides (PDF)
+├── scripts/                     Helper scripts (interpreter discovery, retraining, README tables)
 ├── config.py                    Central configuration (env vars / config.json / defaults)
 └── run_*.sh, reproduce_all.sh   Launchers
 ```
@@ -326,8 +338,12 @@ Use Python 3.9–3.11 for the live Ryu controller (Ryu 4.34 does not support Pyt
 benchmarks and the dashboard also run on newer Python versions.
 
 ```bash
+git clone https://github.com/mahermqr/rl-traffic-engineering-sdn.git
+cd rl-traffic-engineering-sdn
+sudo apt install mininet openvswitch-switch iperf   # only for the live system
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
+python3.10 -m venv .venv-controller && .venv-controller/bin/python -m pip install -r requirements.txt   # Ryu
 ```
 
 | Task | Command |
@@ -346,11 +362,11 @@ python -m pip install -r requirements.txt
 | Final D3QN on the earlier test sets (once; refuses to rerun) | `cd EC499tests && python evaluate_improved_existing_tests.py --model ../models/dqn_router_v5.pth --out ../logs/final_v5_existing_tests.json` |
 | Confirmation / retrained-model tests (once each; amendment 3) | `cd EC499tests && python evaluate_confirmation_test.py` (see `run_followup_studies.sh`) |
 | Dashboard only (simulation mode) | `python controller/web_dashboard.py --port 8080` → http://localhost:8080 |
-| Controller + live traffic + dashboard | `./run_system.sh` |
-| Rebuild the thesis PDF (needs tectonic) | `python EC499report/report_builder/build_report.py` |
-| Rebuild slides, handout and poster | `python EC499slides/build_slides.py` (animated PPTX + HTML deck + PDF), `python EC499report/build_defense_docs.py`, `python EC499report/build_poster.py` |
+| Live system: Ryu + Mininet + dashboard | `./run_live.sh tree` (needs `.venv-controller` with Python 3.10) |
+| Rebuild the final thesis (needs tectonic) | `python EC499report/report_builder/make_vy.py && cd EC499report && tectonic vy.tex` |
+| Rebuild the earlier thesis version | `python EC499report/report_builder/build_report.py` |
 | Retrain every model and regenerate every simulation result (hours) | `scripts/retrain_all.sh [JOBS]` |
-| Tests + README + thesis + slides + handout + poster in one go | `./reproduce_all.sh` (add `--rerun` to rerun the benchmarks first) |
+| Tests + README tables + earlier thesis version in one go | `./reproduce_all.sh` (add `--rerun` to rerun the benchmarks first) |
 | Packet-level Mininet trials (needs sudo, Mininet, OVS) | `cd EC499tests && sudo ./run_mininet_experiment.sh --matrix --replicates 10` |
 
 ### Dashboard
@@ -359,8 +375,8 @@ The dashboard shows live topology load, an explainable route predictor (the path
 failover) and an on-demand head-to-head tournament of D3QN, D3QN (base) and all baselines including Greedy; the
 tournament reproduces `run_routing_tournament` exactly (checked by the unit tests). The **Official Benchmark
 Scoreboard** panel displays the saved results of the original and the fresh test set with D3QN and D3QN (base) side by side, highlighting the best
-value per column, and the one-shot test of the final D3QN with its pre-registered verdict. The HA panel shows the failover times measured by
-`./run_ha_test.sh` rather than fixed numbers. The header badge reads
+value per column, and the one-shot test of the final D3QN with its pre-registered verdict. The controller panel shows the HTTP retry times measured by
+`./run_ha_test.sh` (three REST servers, not Ryu controllers). The header badge reads
 `SIMULATION ONLINE` unless `SDN_RUNTIME_MODE=live`.
 
 ---
@@ -393,7 +409,7 @@ Precedence: CLI arguments > environment variables > optional `config.json` > def
   title = {Reinforcement Learning for Adaptive Traffic Engineering in Software-Defined Networks},
   year = {2026},
   publisher = {Department of Computer Engineering, Faculty of Engineering, University of Tripoli},
-  howpublished = {\url{https://github.com/maheralqadhi/EC499-SDN-Adaptive-TE-RL}}
+  howpublished = {\url{https://github.com/mahermqr/rl-traffic-engineering-sdn}}
 }
 ```
 

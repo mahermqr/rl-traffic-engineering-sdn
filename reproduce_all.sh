@@ -20,9 +20,10 @@ fi
 if [[ "$MODE" != "--test-only" ]]; then
   "$PYTHON_BIN" "$PROJECT_DIR/scripts/update_readme_results.py"
   "$PYTHON_BIN" "$PROJECT_DIR/EC499report/report_builder/build_report.py"
-  "$PYTHON_BIN" "$PROJECT_DIR/EC499report/build_poster.py"   # before the slides: the closing slide shows the poster
-  "$PYTHON_BIN" "$PROJECT_DIR/EC499slides/build_slides.py"   # animated PPTX + HTML deck + PDF (build_deck.py)
-  "$PYTHON_BIN" "$PROJECT_DIR/EC499report/build_defense_docs.py"
+  # Poster (first: the closing slide shows it), slides and defence documents. Their builders are not in the public repository.
+  for builder in EC499report/build_poster.py EC499slides/build_slides.py EC499report/build_defense_docs.py; do
+    if [[ -f "$PROJECT_DIR/$builder" ]]; then "$PYTHON_BIN" "$PROJECT_DIR/$builder"; else echo "Skipped (not in this repository): $builder"; fi
+  done
 fi
 
 echo "Reproducibility workflow completed. Packet-level Mininet trials are opt-in:"

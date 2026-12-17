@@ -1,0 +1,33 @@
+{
+  "completed_utc": "20261209T132905Z",
+  "cut": "A",
+  "cut_at": 25.0,
+  "cut_at_actual_s": 25.01,
+  "delivered_pct": 104.78,
+  "duration": 35,
+  "ff": true,
+  "ff_group_found": true,
+  "first_good_bin_after_cut_s": 0.0,
+  "interruption_s": 0.0,
+  "last5_mean_mbps": 20.97,
+  "path_state": {
+    "cut": [
+      "e0_0",
+      "a0_0"
+    ],
+    "first_hop": "a0_0",
+    "first_hop_port": 1,
+    "group": "group_id=78142,type=ff,bucket=watch_port:1,actions=output:1,bucket=watch_port:2,actions=output:2",
+    "ingress_action": "group:78142"
+  },
+  "pre_cut_mean_mbps": 20.949,
+  "protocol": "udp",
+  "raw_directory": "logs/failover_ff/failover_20261209T130036Z_seed2071/023_ff_A_udp_late",
+  "recovered": true,
+  "reference_mbps": 20.0,
+  "replicate": 6,
+  "secondary": true,
+  "started_utc": "20261209T132750Z",
+  "status": "success",
+  "trial": "023_ff_A_udp_late"
+}

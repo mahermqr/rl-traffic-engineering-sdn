@@ -1,0 +1,34 @@
+{
+  "completed_utc": "20261209T142344Z",
+  "cut": "B",
+  "cut_at": 8.0,
+  "cut_at_actual_s": 8.013,
+  "delivered_pct": null,
+  "duration": 20,
+  "ff": true,
+  "ff_group_found": true,
+  "first_good_bin_after_cut_s": 4.8,
+  "interruption_s": 4.8,
+  "last5_mean_mbps": 47.828,
+  "path_state": {
+    "cut": [
+      "a0_0",
+      "c2"
+    ],
+    "first_hop": "a0_0",
+    "first_hop_port": 1,
+    "group": "group_id=78142,type=ff,bucket=watch_port:1,actions=output:1,bucket=watch_port:2,actions=output:2",
+    "ingress_action": "group:78142",
+    "second_action": "output:4"
+  },
+  "pre_cut_mean_mbps": 47.543,
+  "protocol": "tcp",
+  "raw_directory": "logs/failover_ff/failover_20261209T130036Z_seed2071/070_ff_B_tcp",
+  "recovered": true,
+  "reference_mbps": 47.543,
+  "replicate": 10,
+  "secondary": false,
+  "started_utc": "20261209T142220Z",
+  "status": "success",
+  "trial": "070_ff_B_tcp"
+}

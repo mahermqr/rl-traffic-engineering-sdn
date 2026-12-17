@@ -2079,7 +2079,7 @@
                 <button class="scenario-btn btn-danger" onclick="triggerScenarioCongestion()" title="Saturate core links to 96% and watch D3QN offload traffic in real-time">
                     <span>Congest core links</span>
                 </button>
-                <button class="scenario-btn btn-danger" onclick="triggerScenarioFiberCut()" title="Sever primary core backbone link and observe sub-millisecond D3QN failover">
+                <button class="scenario-btn btn-danger" onclick="triggerScenarioFiberCut()" title="Sever a core backbone link and watch new flows avoid it">
                     <span>Cut a link</span>
                 </button>
                 <button class="scenario-btn btn-warning" id="btnScenarioControllerFail" onclick="triggerScenarioControllerFail()" title="Simulate a primary controller crash and fail over to Standby Backup 1">
@@ -3598,8 +3598,8 @@
                         </p>
                         <ul style="font-size:0.8rem; line-height:1.6; color:var(--text-secondary); margin-left:18px;">
                             <li><strong>Congest core links:</strong> Saturates trunk core links to 96%. D3QN immediately detects the overload and detours traffic across underutilized aggregation links.</li>
-                            <li><strong>Cut a link:</strong> Simulates an instant physical fiber severance. The controller recalculates paths avoiding the broken link in sub-millisecond time.</li>
-                            <li><strong>6-Protocol Tournament:</strong> Runs the same flow stream through D3QN, OSPF, ECMP, WSP, LLR, Greedy (Min Cost) and Dijkstra.</li>
+                            <li><strong>Cut a link:</strong> Simulates an instant physical fiber severance. The controller recalculates the candidate paths so new flows avoid the broken link.</li>
+                            <li><strong>Tournament:</strong> Runs the same flow stream through D3QN, OSPF, ECMP, WSP, LLR, Greedy (Min Cost) and Dijkstra.</li>
                             <li><strong>Reset:</strong> Fully restores severed and degraded links, flushes temporary bursts, and resets baseline.</li>
                         </ul>
                     </div>
@@ -4529,6 +4529,16 @@
                 yaxis: { title: 'Mean Flow Latency (ms)', gridcolor: theme.gridColor, tickfont: theme.tickFont, rangemode: 'tozero', automargin: true }
             };
 
+            if (!algos.length) {   // no sweep data: say so instead of showing empty axes
+                layout.xaxis = { visible: false };
+                layout.yaxis = { visible: false };
+                layout.annotations = [{
+                    text: 'No load sweep was run for this tournament.<br>The other tabs show its results.',
+                    xref: 'paper', yref: 'paper', x: 0.5, y: 0.5, showarrow: false,
+                    font: { size: 16, color: theme.fontColor }
+                }];
+            }
+
             const config = {
                 responsive: true,
                 scrollZoom: true,
@@ -4915,7 +4925,7 @@
         function resolveActiveScenario(topo, stats, ha, flows) {
             if (topo && Array.isArray(topo.severed_links) && topo.severed_links.length > 0) {
                 const s = topo.severed_links[0];
-                return `Backbone Fiber Cut (Edge s${s[0]} → s${s[1]}) -> D3QN Detour Active`;
+                return `Link s${s[0]} ↔ s${s[1]} is down; flows are routed around it`;
             }
             if (ha && (ha.role === 'none' || ha.cluster_status === 'CRITICAL_ALL_DOWN' || ha.is_all_failed)) {
                 return "All controllers down (0/3); switches keep their installed rules";
@@ -5113,6 +5123,9 @@
                     const decEl = document.getElementById('kpiDecisionLatency') || document.getElementById('kpiDecisionVal');
                     if (decEl) decEl.textContent = overheadRes.decisions_measured
                         ? `${Number(overheadRes.mean_decision_latency_ms).toFixed(2)} ms` : '—';
+                    const pill = document.getElementById('kpiDecisionPill');
+                    if (pill) pill.textContent = !overheadRes.decisions_measured ? 'no decision yet'
+                        : overheadRes.mean_decision_latency_ms < 1 ? '< 1 ms' : `< ${Math.ceil(overheadRes.mean_decision_latency_ms)} ms`;
                     const rrEl = document.getElementById('kpiReroutes');
                     if (rrEl) rrEl.textContent = String(overheadRes.flow_reroutes || 0);
                 }
@@ -5140,6 +5153,25 @@
             }
         }
 
+        // The example buttons must name switches of the network on screen (the defaults are for the Tree).
+        function updateExamplePairs(nodes) {
+            const buttons = [...document.querySelectorAll('[onclick^="setDemoPair("]')];
+            const ids = new Set(nodes.map(n => Number(n.id)));
+            let pairs = [[4, 7, 8, 'edge to edge'], [5, 6, 5, 'between pods'], [2, 3, 12, 'core']];
+            if (nodes.length !== 7 || !pairs.every(([a, b]) => ids.has(a) && ids.has(b))) {
+                const edge = nodes.filter(n => n.type === 'edge'), core = nodes.filter(n => n.type !== 'edge');
+                const E = edge.length >= 4 ? edge : nodes, C = core.length >= 2 ? core : nodes;
+                pairs = [[E[0], E[E.length - 1], 8, 'edge to edge'], [E[1], E[E.length >> 1], 5, 'edge to edge'],
+                         [C[0], C[C.length - 1], 12, 'core']].map(([a, b, d, t]) => [a.id, b.id, d, t, a.label, b.label]);
+            }
+            buttons.forEach((btn, i) => {
+                if (!pairs[i]) return;
+                const [a, b, d, t, la, lb] = pairs[i];
+                btn.setAttribute('onclick', `setDemoPair(${a}, ${b}, ${d})`);
+                btn.textContent = `${la || 's' + a} → ${lb || 's' + b} (${t})`;
+            });
+        }
+
         function populateNodeSelectors(nodes) {
             const srcSel = document.getElementById('srcSelect');
             const dstSel = document.getElementById('dstSelect');
@@ -5152,6 +5184,7 @@
             const newOptionIds = nodes.map(n => String(n.id)).join(',');
 
             if (currentOptionIds !== newOptionIds) {
+                updateExamplePairs(nodes);
                 const optionsHtml = nodes.map(n => {
                     const role = n.type ? ` (${n.type})` : '';
                     const lbl = n.label || `Switch s${n.id}`;
@@ -5664,7 +5697,7 @@
                 const verdictMsg = res.verdict || '';
                 const dqnWins = (res.overall_winner || '').startsWith('D3QN');
                 const heading = dqnWins
-                    ? `Verdict: D3QN has the lowest composite routing cost (best on ${res.dqn_metric_wins}/${res.metric_count} metrics).`
+                    ? `Verdict: ${escapeHtml(res.overall_winner)} has the lowest composite routing cost (best on ${res.dqn_metric_wins}/${res.metric_count} metrics).`
                     : `Verdict: ${escapeHtml(res.overall_winner || 'A baseline')} has the lowest composite routing cost (D3QN best on ${res.dqn_metric_wins || 0}/${res.metric_count || 0} metrics).`;
                 vBox.style.borderColor = dqnWins ? '' : 'rgba(245, 158, 11, 0.45)';
                 vBox.style.background = dqnWins ? '' : 'rgba(245, 158, 11, 0.08)';
@@ -6062,6 +6095,8 @@
                             const best = adv.length ? Math.max(...adv) : 0;
                             const vTxt = cmp.v4_deviates_from_greedy
                                 ? `takes ${cmp.v4_path.map(n => 's' + n).join(' → ')} instead of Greedy's path (predicted long-run advantage ${best.toFixed(2)} > τ = ${cmp.v4_tau}).`
+                                : cmp.v4_guarded
+                                ? `follows Greedy. The network is outside the load conditions the model was trained on (busiest link at least 90 % full), so its correction is not used.`
                                 : `keeps Greedy's path (no candidate's predicted long-run advantage exceeds τ = ${cmp.v4_tau}).`;
                             (banner.querySelector(':scope > div') || banner).innerHTML += `<div style="margin-top:4px;"><strong>Why D3QN chose this path:</strong> ${vTxt}</div>` + ((res.base_path && JSON.stringify(res.base_path) !== JSON.stringify(res.chosen_path)) ? `<div style="margin-top:4px;"><strong>D3QN (base) network</strong> would pick ${res.base_path.map(n => 's' + n).join(' → ')}.</div>` : '');
                         }
@@ -6154,7 +6189,7 @@
             const list = flows || [];
             if (countEl) countEl.textContent = list.length;
 
-            const flowsSig = list.map(f => `${f.flow_id || f.dpid}_${(f.mbps || 0).toFixed(1)}_${(f.pps || 0).toFixed(0)}`).join('|');
+            const flowsSig = list.map(f => `${f.flow_id || f.dpid}_${(f.mbps || 0).toFixed(1)}_${(f.pps || 0).toFixed(0)}_${f.path}_${f.src_ip}`).join('|');
             if (flowsSig === lastFlowsSignature && tbody.children.length > 0) return;
             lastFlowsSignature = flowsSig;
 
@@ -6163,13 +6198,14 @@
                 return;
             }
 
-            tbody.innerHTML = list.map(f => {
+            tbody.innerHTML = list.map((f, i) => {
+                const last = (f.path_nodes && f.path_nodes.length) ? f.path_nodes[f.path_nodes.length - 1] : null;
                 const pathStr = Array.isArray(f.path) ? f.path.map(x => `s${x}`).join(' → ') : (f.path || `s${f.dpid}`);
                 return `
                     <tr>
-                        <td><strong>${f.flow_id || 'f_' + (f.dpid || 1)}</strong></td>
+                        <td><strong>${f.flow_id || 'f_' + (RUNTIME_MODE === 'live' ? i + 1 : (f.dpid || 1))}</strong></td>
                         <td>s${f.dpid || f.src || 1}</td>
-                        <td>s${f.dst || (Array.isArray(f.path) ? f.path[f.path.length-1] : 7)}</td>
+                        <td>s${f.dst || last || (Array.isArray(f.path) ? f.path[f.path.length-1] : '?')}</td>
                         <td><span style="font-family:'JetBrains Mono',monospace;">${f.src_ip || '10.0.1.1'}</span></td>
                         <td><span style="font-family:'JetBrains Mono',monospace;">${f.dst_ip || '10.0.2.1'}</span></td>
                         <td><span style="font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--accent-violet);">${(f.mbps || 0).toFixed(1)} Mbps</span></td>
@@ -6344,6 +6380,8 @@
             if (bannerIcon) bannerIcon.textContent = '';
             const t = scenarioText.toLowerCase();
             const kinds = [
+                [/ is down/, 'Link down', 'var(--accent-amber)'],
+                [/heavy traffic/, 'Heavy traffic', 'var(--accent-rose)'],
                 [/congest|saturat/, 'Congestion', 'var(--accent-rose)'],
                 [/surge|burst/, 'Traffic burst', 'var(--accent)'],
                 [/sever|degrad|cut/, 'Link fault', 'var(--accent-amber)'],
@@ -6585,7 +6623,10 @@
                     badge.style.background = 'rgba(245, 158, 11, 0.08)';
                 } else {
                     const portStr = ofpPort ? ` :${ofpPort}` : ' :6633';
-                    badge.innerHTML = `<span></span> <span style="color:var(--accent-emerald);">●</span> 3 Controllers (Master Active${portStr})`;
+                    const up = Array.isArray(data.nodes_detail) ? data.nodes_detail.filter(n => n.health !== 'UNREACHABLE').length : null;
+                    if (up !== null) window.__controllersUp = up;
+                    const nUp = window.__controllersUp || 3;
+                    badge.innerHTML = `<span></span> <span style="color:var(--accent-emerald);">●</span> ${nUp} Controller${nUp > 1 ? 's' : ''} (Active${portStr})`;
                     badge.style.borderColor = 'rgba(16, 185, 129, 0.35)';
                     badge.style.background = 'transparent';
                 }
@@ -6936,6 +6977,51 @@
             }
         }
 
+        // Live (Mininet) mode: the buttons change the real emulated network, and the answer is what really happened.
+        async function liveAction(action, params = {}) {
+            try {
+                const q = new URLSearchParams(params).toString();
+                const res = await fetch(`/api/simulate/${action}${q ? '?' + q : ''}`, { method: 'POST' }).then(r => r.json());
+                const ok = res.status === 'success';
+                showToast(res.message || (ok ? 'Done.' : 'The action failed.'), ok ? 'success' : 'warning');
+                if (ok) updateScenarioBanner(res.active_scenario);
+                for (const wait of [1200, 6000]) setTimeout(async () => { await fetchTelemetry(null, true); runRoutePrediction(); }, wait);
+            } catch (e) {
+                showToast('The controller did not answer: ' + e.message, 'error');
+            }
+        }
+
+        function enableLiveMode() {
+            const val = id => (document.getElementById(id) || {}).value;
+            const link = () => { const [u, v] = (val('chaosLinkSelect') || '').split('-'); return { u, v }; };
+            const needLink = f => () => link().v ? f(link()) : showToast('Choose a target link first.', 'warning');
+            Object.assign(window, {
+                triggerScenarioCongestion: () => liveAction('core_jamming'),
+                triggerScenarioFiberCut: () => liveAction('link_fail'),
+                triggerScenarioReset: () => liveAction('reset'),
+                quickFailSelectedLink: needLink(l => liveAction('link_fail', l)),
+                quickPutTrafficOnSelectedLink: needLink(l => liveAction('apply_flow', { src: l.u, dst: l.v, demand: 35, direct: 1 })),
+                quickRestoreLinks: () => liveAction('link_restore'),
+                quickClearFlows: () => liveAction('clear_flows'),
+                applyFlow: () => liveAction('apply_flow', { src: val('srcSelect'), dst: val('dstSelect'), demand: val('demandSlider') || 5, duration: 180 }),
+                engagePresenterHoldIfCycling: async () => {}
+            });
+            const label = (sel, text, title) => {
+                const e = document.querySelector(sel); if (!e) return;
+                (e.querySelector('span') || e).textContent = text; e.title = title;
+            };
+            label('[onclick="triggerScenarioCongestion()"]', 'Heavy traffic', 'Starts real 35 Mbps flows between the two sides of the Mininet network for 60 s');
+            label('[onclick="triggerScenarioFiberCut()"]', 'Cut a link', 'Takes a real link down in Mininet');
+            label('[onclick="triggerScenarioReset()"]', 'Reset', 'Brings all links up and stops the test traffic');
+            for (const id of ['btnScenarioControllerFail', 'btnDriverToggle']) {   // need standbys / the simulator
+                const e = document.getElementById(id); if (e) e.style.display = 'none';
+            }
+            for (const id of ['topoSelectHeader', 'topoSelect', 'modalTopoSelect']) {
+                const e = document.getElementById(id);
+                if (e) { e.disabled = true; e.title = 'The network is fixed while Mininet runs.'; }
+            }
+        }
+
         async function quickPutTrafficOnSelectedLink() {
             let u = null, v = null;
             const linkSel = document.getElementById('chaosLinkSelect');
@@ -7104,7 +7190,7 @@
                 }
             } else {
                 // Fail primary controller
-                updateScenarioBanner("Fail the primary controller (:6633 Dead) -> Raft Promotion Active");
+                updateScenarioBanner("Primary controller (:6633) stopped; the standby is taking over");
                 showToast("Stopping the primary controller (:6633)...", "error");
                 try {
                     await engagePresenterHoldIfCycling('HA failover demo hold');
@@ -7612,6 +7698,7 @@
             detectV4Model();
             fetch('/api/health').then(r => r.json()).then(h => {
                 RUNTIME_MODE = (h && h.runtime_mode) || 'simulation';
+                if (RUNTIME_MODE === 'live') enableLiveMode();
             }).catch(() => {});
             const urlScroll = new URLSearchParams(window.location.search).get('scroll');
             if (urlScroll) {

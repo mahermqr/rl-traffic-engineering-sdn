@@ -8,7 +8,8 @@ Provides an active/standby pool of 3 controllers:
 
 Features:
   - Automatic active/standby promotion when the active controller stops (measured client recovery: tens of ms)
-  - Transparent failover request routing with zero packet/request loss
+  - Client requests that fail with a connection error are retried on the next healthy endpoint
+    (packet loss during a failure has not been measured)
   - Full cluster telemetry, failover latency measurement, and health reporting
   - Programmatic cluster lifecycle management (spawn, kill, restart, recover)
 """

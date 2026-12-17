@@ -1,76 +1,102 @@
-# Chapter 5: Conclusion
+# Chapter 5: Conclusion (every number is read from the saved results; see results_data.py)
+
+import results_data as _rd
+
+_K = _rd.key_numbers()
+_MNP = _rd.mininet_phrases()
+_P = '\\%'
+
+
+def _f(x, nd=2):
+    return f"{x:.{nd}f}"
+
+
+def _signed(x, nd=2):
+    return f"{x:+.{nd}f}".replace('-', '$-$')
+
+
+def _main_results():
+    base = _K['best_baseline'].split(' (')[0]
+    clear, unclear, n = _rd.consistency_lists()
+    vg = _K['vs_greedy_pct']
+    fr = _rd.fresh_test()
+    fg = fr['workloads']['standard']['fabric']['vs_greedy_pct'] if fr else None
+    cls_lost = sum(1 for i in range(_K['topo_count'])
+                   if _rd.TOURNAMENT['routing_cost'][_rd.DQN][i]
+                   > min(_rd.TOURNAMENT['routing_cost'][a][i] for a in _rd.CLASSICAL) + 1e-9)
+    p1 = (f"In the closed-loop software model, D3QN (base) has a lower mean routing cost than each of the five classical "
+          f"methods on the reference fabrics ({_f(_K['dqn_cost'])} against {_f(_K['base_cost'])} for {base}, the strongest) "
+          f"and is cheaper than all of them on {_K['unseen_classical_wins']} of {_K['unseen_count']} unseen random meshes. "
+          f"This is an advantage on average: on {cls_lost} of {_K['topo_count']} fabrics the classical method that suits "
+          f"that fabric best is cheaper (Section~\\ref{{sec:results}}), and over {n} paired seed--fabric cases the "
+          f"advantage is reliable against {_rd.join_names(clear)} but not against {_rd.join_names(unclear)}.")
+    p2 = (f"Against the Greedy rule, which computes the same cost for every candidate and takes the cheapest, D3QN (base) "
+          f"is level: {abs(vg):.1f}{_P} {'dearer' if vg > 0 else 'cheaper'} on the original test set"
+          + (f" and {abs(fg):.1f}{_P} {'dearer' if fg > 0 else 'cheaper'} on the fresh one" if fg is not None else '')
+          + ". With a discount factor of zero and the post-placement cost in its state, the best it can do is reproduce "
+          "Greedy, and the agents trained to look ahead ($\\gamma=0.9$) were worse. ")
+    fs = _rd.foresight()
+    sp = _rd.strong_planner_dev()
+    if fs:
+        st, hv = fs['summary']['standard'], fs['summary']['heavy']
+        p2 += (f"The foresight analysis (Section~\\ref{{sec:foresight}}) shows that Greedy is not optimal: knowing the "
+               f"actual future flows would make it {_f(st['rollout_gain_over_greedy_pct']['mean'], 1)}{_P} cheaper on "
+               f"standard and {_f(hv['rollout_gain_over_greedy_pct']['mean'], 1)}{_P} cheaper on heavy traffic. ")
+    if sp:
+        x = sp['summary']['standard']
+        p2 += (f"Without that knowledge, only a variance-reduced planner that simulates many possible futures beat Greedy "
+               f"({_f(x['mean_gain_pct'], 1)}{_P} on development data), and it needs seconds per decision.")
+    t3, r3 = _rd.final_untouched()
+    p3 = ''
+    if r3:
+        h, s = r3['gain']['heavy/fabric'], r3['gain']['standard/fabric']
+        p3 = (f"The final D3QN learns from that planner when to override Greedy, at the cost of one forward pass. On its own "
+              f"untouched test set it is {_f(h['mean'])}{_P} cheaper than Greedy under heavy load (95{_P} interval "
+              f"{_f(h['ci95'][0])} to {_f(h['ci95'][1])}) and level under standard load ({_signed(s['mean'])}{_P}, interval "
+              f"{_signed(s['ci95'][0])} to {_signed(s['ci95'][1])}), and it is never significantly worse than Greedy on the "
+              "two earlier test sets (Section~\\ref{sec:v4}). ")
+    m = _rd.mininet_final()
+    if m:
+        def d(topo, proto):
+            return m['pairs'][(topo, proto, 'd3qn_final_vs_greedy')]['throughput_mbps']['mean_improvement']
+        p3 += (f"In Mininet it is close to Greedy on the Fat-Tree ({_signed(d('fattree', 'tcp'), 1)}~Mbps for TCP, "
+               f"{_signed(d('fattree', 'udp'), 1)}~Mbps for UDP) but clearly worse on the Tree ({_signed(d('tree', 'tcp'), 1)} "
+               f"and {_signed(d('tree', 'udp'), 1)}~Mbps). The trials start from an idle network, which the model never "
+               "saw in training (Section~\\ref{sec:mininet_final}).")
+    p4 = ("The practical gain from learning is therefore small. A Greedy rule built on the same cost model needs no "
+          "training and is nearly as good; the final model adds a few per cent under heavy load on congested networks like "
+          "those it was trained on, and can be worse elsewhere. The more lasting results of the project are the platform, which "
+          "connects learning, an OpenFlow controller and a dashboard and can be rerun from saved data, and the evaluation "
+          "method: a learned router should be compared with the greedy rule that optimises its own objective, on test sets "
+          "fixed before training, and checked at packet level under loads it was not trained on.")
+    return '\n\n'.join(x for x in (p1, p2, p3, p4) if x)
+
+
+_ALL = _rd.all_test_counts()
 
 CHAPTER_5_CONCLUSION = r'''
 \chapter{Conclusion}
 \label{chap:conclusion}
 
 \section{Work Completed}
-The project developed a software-defined traffic-engineering prototype that combines network-state monitoring, candidate-path generation, a trained routing agent, and OpenFlow rule installation. The implementation also includes routing baselines, a web dashboard, automated tests, and an active/standby controller-endpoint pool. The resulting system provides a practical environment for inspecting route choices and repeating controlled comparisons.
-
-The work met the implementation objectives by connecting the learning components to the controller and providing saved test outputs. The routing problem is trained as a sequential decision over streams of flow arrivals, with one reward definition shared by training, the live controller, the benchmarks and the dashboard, and models are selected on a validation set that is disjoint from the test set. The @@NTESTS@@ automated checks pass for the behaviours covered by the suite, and the packet experiment completed @@MN_N@@ trials with @@MN_VERSION@@.
+The project built a software-defined traffic-engineering prototype that combines network-state monitoring, candidate-path generation, a trained routing agent and OpenFlow rule installation, together with routing baselines, a web dashboard, automated tests and a list of standby controller endpoints. Routing is trained as a sequence of decisions over a stream of flow arrivals, with one cost definition shared by training, the controller, the benchmarks and the dashboard, and models are chosen on a validation set kept apart from the test sets. The @@NTESTS@@ unit and integration tests (one Mininet-only test is skipped without Mininet), @@N_E2E@@ end-to-end tests and @@N_API@@ API tests pass, and the packet-level experiments completed @@MN_N@@ trials with D3QN (base), @@MNF_N@@ trials with the final model and @@FO_N@@ trials of the fast-failover groups, which protect the first link of a flow but not its return path or any other link (Section~\ref{sec:failover_test}).
 
 \section{Main Results and Usefulness}
-In the closed-loop software model, the deployed D3QN policy has a lower mean composite routing cost than the five classical routing methods (@@DQN_COST@@ versus @@BASE_COST@@ for @@BASE_NAME@@ and @@OSPF_COST@@ for OSPF), with mean modelled delay of @@DQN_LAT@@~ms against @@BASE_LAT@@~ms and @@OSPF_LAT@@~ms, and is cheaper than all of them on @@UNSEEN_CLS_WINS@@ of @@UNSEEN_N@@ unseen random topologies. @@CONSISTENCY_SENTENCE@@ @@HEAVY_SENTENCE@@ @@CONCLUSION_CAVEAT@@
+@@MAIN_RESULTS@@
 
-@@GREEDY_SENTENCE@@ @@FRESH_SENTENCE@@ The honest summary of the learning result is therefore that a dueling double DQN, trained from the reward alone, learns to approximate the one-step minimum-cost choice to within a few percent and so improves on conventional routing on average, but this project gives no consistent evidence that it does better than computing that choice directly: it is cheaper than Greedy on one test set and dearer on the other. The added value of reinforcement learning over Greedy would have to come from information or look-ahead that Greedy lacks; the $\gamma=0.9$ models, which do look ahead, were worse on average in this benchmark. @@FORESIGHT_SENTENCE@@
-
-@@MN_SUMMARY@@ The detailed comparisons and intervals are reported in Chapter~\ref{chap:project}. The practical lesson is that a trained policy should be assessed against simple load-aware methods, and against a greedy rule that optimises its own objective, for the intended workload.
-
-The recovery tests separately demonstrate local standby selection and client HTTP retry. The reported @@HA_PROMO@@~ms bookkeeping observation and @@HA_RECOVERY@@~ms client-recovery observation describe different operations; neither establishes uninterrupted packet forwarding.
+The controller-endpoint test shows only that a client request is retried on a standby process on the same host (@@HA_RECOVERY@@~ms); it does not show uninterrupted forwarding.
 
 \section{Limitations}
-The results are limited to software models and packet emulation on a virtualised host. The route selector uses 22 summary features and at most four candidates, so it cannot represent every possible network state or route@@MN_LIMIT@@. Modelled jitter and loss must be distinguished from iperf and ICMP measurements. In addition, the fixed-duration background stream can finish before the measured packet transfer ends.
-
-The endpoint pool does not maintain consistent replicated controller state, and its HTTP tests do not measure OpenFlow reconnection or packet continuity. Hardware-switch performance, production availability, and arbitrary-topology generalisation remain unverified. Within these limits, the project delivers a working platform, repeatable procedures, and recorded results that can support further development.
+The results come from a queue model and from packet emulation on one virtual machine. In the model, delay and loss follow an M/M/1/K queue and jitter is a heuristic estimate. In Mininet there were 10 repeats per condition on one host, the background stream could end before the measured transfer, and TCP retransmissions were not recorded. The route selector sees 22 summary features and at most four candidates, so it cannot represent every network state or route, and the final model was trained only on congested networks and lost to Greedy on the Mininet Tree. Changes made afterwards (a load guard, link-failure handling and two controller fixes, Section~\ref{sec:after_eval}) have not been measured in packet trials. In the tested version, the fast-failover group protects only the first link of a flow in one direction and the controller does not react to other link failures; the WCMP group is not used by the live controller, and the controller endpoints share one host and no state. Hardware switches, production traffic and other network classes remain untested.
 '''
 
-from results_data import key_numbers as _key_numbers, test_count as _test_count
-_K = _key_numbers()
-from results_data import mininet_phrases as _mnp
-import results_data as _rd  # noqa: E402
-_MNP = _mnp()
-
-
-def _conclusion_caveat():
-    fr, ur = _K['fab_ratio'], _K['unseen_ratio']
-    d = 'DQN (Ours)'
-    best_fab_base = min((a for a in fr if a != d), key=lambda a: fr[a])
-    best_uns = min((a for a in ur if a != d), key=lambda a: ur[a])
-    txt = (f"Weighting every topology equally (cost relative to the cheapest algorithm on that topology), D3QN scores "
-           f"{fr[d]:.3f} on the reference fabrics against {fr[best_fab_base]:.3f} for {best_fab_base}, and "
-           f"{ur[d]:.3f} on the unseen meshes against {ur[best_uns]:.3f} for {best_uns} (1.000 = cheapest everywhere). ")
-    lost = _K['topo_count'] - _K['topo_wins']
-    if lost:
-        import results_data as _rd
-        t = _rd.TOURNAMENT
-        margins = []
-        for i, topo in enumerate(t['topologies']):
-            costs = {a: t['routing_cost'][a][i] for a in t['routing_cost']}
-            best = min(costs.values())
-            if costs[d] > best:
-                margins.append(f"{_rd._short(topo)} by {100.0 * (costs[d] - best) / best:.1f}\\%")
-        txt += (f"D3QN is not the cheapest algorithm on {lost} of the "
-                f"{_K['topo_count']} fabrics (it is above the cheapest on {', '.join(margins)}).")
-    return txt
-
-
 for _tok, _val in {
-    '@@DQN_COST@@': f"{_K['dqn_cost']:.2f}", '@@BASE_COST@@': f"{_K['base_cost']:.2f}",
-    '@@OSPF_COST@@': f"{_K['ospf_cost']:.2f}", '@@BASE_NAME@@': _K['best_baseline'],
-    '@@DQN_LAT@@': f"{_K['dqn_lat']:.1f}", '@@BASE_LAT@@': f"{_K['base_lat']:.1f}",
-    '@@OSPF_LAT@@': f"{_K['ospf_lat']:.1f}", '@@CONCLUSION_CAVEAT@@': _conclusion_caveat(), '@@MN_N@@': str(_MNP['n']), '@@MN_VERSION@@': _MNP['version'], '@@MN_SUMMARY@@': _MNP['summary'].replace('%', '\\%'), '@@MN_LIMIT@@': ('' if _MNP['current'] else ', and the packet-level trials have not yet been repeated with the current model') + ('' if _MNP['link_specs'] else ', and the reported packet-level trials were run before the controller loaded the real emulated link capacities and delays'), '@@UNSEEN_WINS@@': str(_K['unseen_wins']), '@@HEAVY_SENTENCE@@': _rd.heavy_sentence(),
-    '@@UNSEEN_N@@': str(_K['unseen_count']), '@@NTESTS@@': str(_test_count()),
-    '@@UNSEEN_CLS_WINS@@': str(_K['unseen_classical_wins']), '@@GREEDY_SENTENCE@@': _rd.greedy_sentence(),
-    '@@FRESH_SENTENCE@@': _rd.fresh_sentence(),
-    '@@CONSISTENCY_SENTENCE@@': _rd.consistency_sentence(),
-    '@@FORESIGHT_SENTENCE@@': (_rd.foresight_sentence() + ' ' + _rd.v4_sentence() + ' ' + _rd.final_existing_sentence()
-                               + ((' In Mininet, however, the final model (like its first-round version) was clearly worse than Greedy on the Tree '
-                                  if _rd.mininet_final()['model'] == 'final' else
-                                  ' In Mininet, however, the planner-taught model (first-round version) was clearly worse than Greedy on the Tree ')
-                                  + 'topology, whose link capacities differ from the training topologies (Section~\\ref{sec:mininet_final}), so its '
-                                  'gain is shown only for the kinds of network it was trained on.' if _rd.mininet_final() else '')).strip(),
+    '@@MAIN_RESULTS@@': _main_results(),
+    '@@NTESTS@@': str(_ALL[0]), '@@N_E2E@@': str(_ALL[1]), '@@N_API@@': str(_ALL[2]),
+    '@@MN_N@@': str(_MNP['n']),
+    '@@FO_N@@': str(sum(c['n'] for c in (_rd.failover() or {}).get('conditions', {}).values())),
+    '@@MNF_N@@': str((_rd.mininet_final() or {}).get('trials', 0)),
 }.items():
     CHAPTER_5_CONCLUSION = CHAPTER_5_CONCLUSION.replace(_tok, _val)
 
-import results_data as _rd_ha  # noqa: E402
-CHAPTER_5_CONCLUSION = _rd_ha.fill_ha(CHAPTER_5_CONCLUSION)
+CHAPTER_5_CONCLUSION = _rd.fill_ha(CHAPTER_5_CONCLUSION)

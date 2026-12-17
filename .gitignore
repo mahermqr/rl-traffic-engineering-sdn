@@ -40,6 +40,7 @@ ec499_env/
 # Logs & Runtime Process State
 logs/*.log
 logs/mininet_trials/
+logs/link_specs_*.json
 *.log
 **/*.log
 !logs/mininet_matrix/*.csv
@@ -52,8 +53,6 @@ Thumbs.db
 *~
 
 # IDE & Editor User State
-.vscode/*
-!.vscode/launch.json
 .idea/
 *.sublime-workspace
 
@@ -77,3 +76,47 @@ report_artifacts/*.bbl
 report_artifacts/*.blg
 report_artifacts/*.out
 report_artifacts/*.toc
+
+# Kept on this computer only
+/reference/
+/EC499report/docs/EXAMINER_GUIDE.*
+/EC499report/docs/DEMO_SCRIPT.*
+/EC499report/docs/DEFENSE_GUIDE.*
+/EC499report/build_defense_docs.py
+
+# Presentation sources (contain speaker notes): only the PDFs are published
+/EC499slides/*
+!/EC499slides/EC499_Defense_Slides.pdf
+/EC499poster/*
+!/EC499poster/GRADUATION_PROJECT_POSTER.pdf
+/EC499report/build_poster.py
+/EC499report/package_submission.py
+/EC499report/docs/mahermqr.*
+/scripts/convert_codebase_to_markdown.py
+
+# Editor and assistant settings
+/.vscode/
+/.agents/
+
+# Superseded, duplicate or unused files
+/EC499report/Project_Report_EC499_Final.pdf
+/EC499report/engineering_logo.pdf
+/EC499report/uot_logo.pdf
+/EC499report/report_artifacts/references.bib
+/EC499report/report_artifacts/data/fh_smoke.json
+/EC499report/report_artifacts/figures/engineering_logo.pdf
+/EC499report/report_artifacts/figures/ha_cluster_3node_modal.png
+/EC499report/report_artifacts/figures/vy/handout_fabric_cost.png
+/logs/failover_ff/smoke_*/
+/logs/training_runs/*/*.png
+/logs/plots/ablation_study_bootstrap.png
+/logs/plots/dashboard_*.png
+/logs/plots/ha_cluster_failover_summary.png
+/logs/plots/held_out_topologies_generalization.png
+/logs/plots/mininet_measured_trials_final.png
+/logs/plots/mininet_measured_trials_v5.png
+/logs/plots/multiple_model_seeds_hierarchical.png
+/logs/plots/multiseed_paired_effects.png
+/logs/plots/optimisation_oracle_gap.png
+/logs/plots/policy_mode_ablation.png
+/logs/plots/unseen_topologies_routing_cost.png

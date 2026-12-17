@@ -5,11 +5,10 @@ authors:
     given-names: "Maher Abdulnasir"
     email: "ma.alqadhi@uot.edu.ly"
     affiliation: "Department of Computer Engineering, Faculty of Engineering, University of Tripoli"
-    orcid: "https://orcid.org/0009-0000-0000-0000"
 title: "Reinforcement Learning for Adaptive Traffic Engineering in an SDN Network"
 version: 1.0.0
 date-released: 2026-06-15
-repository-code: "https://github.com/maheralqadhi/EC499-SDN-Adaptive-TE-RL"
+repository-code: "https://github.com/mahermqr/rl-traffic-engineering-sdn"
 keywords:
   - software-defined-networking
   - openflow

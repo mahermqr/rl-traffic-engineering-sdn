@@ -1176,6 +1176,134 @@ class TestRewardBenchmarkAndScoreboard(unittest.TestCase):
             self.assertFalse(d['deviated'])
             fh._place(sm, i, d['path'], (src, dst, mbps, _))
 
+    def test_final_policy_load_guard(self):
+        """Outside the trained load range the final D3QN follows Greedy; inside it the guard changes nothing."""
+        from v4_policy import V4Policy, default_model_path
+        path = default_model_path()
+        if not os.path.exists(os.path.splitext(path)[0] + '_range.json'):
+            self.skipTest('training range file missing')
+        import evaluate_foresight_headroom as fh
+        from benchmark_routing_algorithms import generate_flow_specs
+        from topology_library import get_topology
+        g, meta = get_topology('tree')
+        guarded, plain = V4Policy(path), V4Policy(path, guard=False)
+        sm = StateManager()
+        sm.set_topology('tree', g, meta)
+        for e in sm.graph.edges():                       # idle network: never seen in training
+            sm.link_utilization[e] = 0.0
+            sm._recalculate_link_metrics(e)
+        cands = sm.get_candidate_paths(4, 7, k=4)
+        d, p = (x.select(sm, 4, 7, candidate_paths=cands, demand_mbps=15.0) for x in (guarded, plain))
+        self.assertTrue(p['deviated'])
+        self.assertTrue(d['guarded'])
+        self.assertEqual(d['path'], sm.greedy_min_cost_path(cands, 15.0))
+        sm = fh._fresh_state('tree', g, meta)            # benchmark start: core at 90 %
+        for i, flow in enumerate(generate_flow_specs(meta['edge_nodes'], len(g), seed=7, count=40)):
+            c = sm.get_candidate_paths(flow[0], flow[1], k=4)
+            a, b = (x.select(sm, flow[0], flow[1], candidate_paths=c, demand_mbps=flow[2]) for x in (guarded, plain))
+            self.assertEqual(a['path'], b['path'])
+            fh._place(sm, i, a['path'], flow)
+
+    def test_live_flow_table_has_one_row_per_running_flow(self):
+        """Live mode: only the ingress entry of a flow that still carries traffic is listed."""
+        sm = StateManager()
+        now = time.time()
+        for dpid in (5, 7):                                   # both switches of the path report the flow
+            sm.flow_stats[(dpid, '10.0.0.4', '10.0.0.8')] = {'mbps': 20.0, 'pps': 1700.0}
+            sm.raw_flow_stats[(dpid, '10.0.0.4', '10.0.0.8')] = {'timestamp': now}
+        sm.record_flow_path(5, '10.0.0.4', '10.0.0.8', [5, 7])
+        sm.flow_stats[(4, '10.0.0.1', '10.0.0.8')] = {'mbps': 9.0, 'pps': 1.0}      # finished long ago
+        sm.raw_flow_stats[(4, '10.0.0.1', '10.0.0.8')] = {'timestamp': now - 60}
+        sm.record_flow_path(4, '10.0.0.1', '10.0.0.8', [4, 6, 3, 7])
+        rows = sm.get_live_flow_records()
+        self.assertEqual([(r['dpid'], r['path_nodes'], r['mbps']) for r in rows], [(5, [5, 7], 20.0)])
+        sm.record_flow_path(7, '10.0.0.4', '10.0.0.8', [7, 3])            # a decision made in the middle of the path
+        self.assertEqual(len(sm.get_live_flow_records()), 1)
+        sm.raw_flow_stats.clear()
+        for t in (0, 3, 6, 9):                                            # steady 8 Mbps at both switches
+            for dpid in (5, 7):
+                sm.update_flow_stats(dpid, '10.0.0.4', '10.0.0.8', t * 100, t * 1_000_000, t)
+        self.assertAlmostEqual(sm.get_live_flow_records()[0]['mbps'], 8.0)
+        sm.update_flow_stats(5, '10.0.0.4', '10.0.0.8', 900, 9_000_000, 12)             # the sender stopped
+        self.assertEqual(sm.get_live_flow_records(), [])
+
+    def test_live_buttons_drive_mininet_control(self):
+        """Dashboard actions become validated control calls; impossible ones give a reason."""
+        import live_control as lc
+        from topology_library import get_topology
+        sm = StateManager()
+        sm.set_topology('tree', *get_topology('tree'))
+        hosts = [{'name': f'h{i}', 'ip': f'10.0.0.{i}', 'switch': 4 + (i - 1) // 2} for i in range(1, 9)]
+        calls = []
+
+        def fake(path, data=None):
+            calls.append((path, data))
+            return {'hosts': hosts, 'stopped': 2}
+
+        class Routing:
+            @staticmethod
+            def _decide(a, b, cands, mbps):
+                return {'status': 'success', 'path': cands[0]}
+        real, lc.call = lc.call, fake
+        try:
+            lc.handle('link_fail', {}, {'u': ['5'], 'v': ['7']}, sm, Routing)
+            self.assertEqual(calls[-1], ('/link', {'u': 5, 'v': 7, 'up': False}))
+            lc.handle('apply_flow', {}, {'src': ['4'], 'dst': ['7'], 'demand': ['12']}, sm, Routing)
+            self.assertEqual((calls[-1][1]['src'], calls[-1][1]['dst'], calls[-1][1]['mbps']), ('h1', 'h7', 12.0))
+            lc.handle('apply_flow', {}, {'src': ['5'], 'dst': ['7'], 'demand': ['35'], 'direct': ['1']}, sm, Routing)
+            self.assertEqual(calls[-1][0], '/flow')
+            for action, query in (('controller_fail', {}), ('apply_flow', {'src': ['1'], 'dst': ['7']})):
+                with self.assertRaises(lc.LiveError):
+                    lc.handle(action, {}, query, sm, Routing)
+        finally:
+            lc.call = real
+
+    def test_only_the_senders_switch_decides_a_path(self):
+        """A packet-in from the middle of a path follows the existing decision instead of making a new one."""
+        from unittest import mock
+        from routing_module import RoutingModule
+        from topology_library import get_topology
+        sm = StateManager()
+        sm.set_topology('tree', *get_topology('tree'))
+        for i, (u, v) in enumerate(sm.graph.edges()):
+            sm.graph[u][v]['port'] = i + 1
+        sm.ip_to_location['10.0.0.1'] = (4, 1)
+        rm = RoutingModule.__new__(RoutingModule)
+        rm.state_manager, installed, sent = sm, [], []
+        rm._install_path = lambda path, *a, **k: installed.append(list(path))
+        rm._send_packet_out = lambda dp, msg, actions: sent.append(actions)
+        now = time.time()
+        rm.active_flows = {(4, '10.0.0.1', '10.0.0.7'): dict(path=[4, 2, 1, 3, 7], dst_port=3, dst_mac='x', is_elephant=False,
+                                                            decided_at=now, installed_at=now)}
+        dp = mock.Mock()
+        self.assertTrue(rm._forward_mid_path(dp, None, 1, '10.0.0.1', '10.0.0.7', now=now))
+        dp.ofproto_parser.OFPActionOutput.assert_called_with(sm.graph[1][3]['port'])
+        self.assertEqual((len(sent), installed), (1, []))                  # rules are on their way: only forward
+        self.assertTrue(rm._forward_mid_path(dp, None, 1, '10.0.0.1', '10.0.0.7', now=now + 60))
+        self.assertEqual(installed, [[1, 3, 7]])                           # the rule had expired: repair the path
+        self.assertFalse(rm._forward_mid_path(dp, None, 5, '10.0.0.1', '10.0.0.7', now=now))   # not on the path
+        self.assertFalse(rm._forward_mid_path(dp, None, 4, '10.0.0.1', '10.0.0.7', now=now))   # the sender's switch
+
+    def test_link_down_moves_flows_to_a_working_path(self):
+        from routing_module import RoutingModule
+        from topology_library import get_topology
+        sm = StateManager()
+        sm.set_topology('tree', *get_topology('tree'))
+        rm = RoutingModule.__new__(RoutingModule)
+        installed = []
+        rm.state_manager, rm.k_candidate_paths = sm, 4
+        rm.logger = __import__('logging').getLogger('test')
+        rm._decide = lambda a, b, c, d: {'status': 'success', 'path': sm.greedy_min_cost_path(c, d)}
+        rm._install_selected = lambda path, *a, **k: installed.append(list(path))
+        now = time.time()
+        rec = dict(dst_dpid=7, dst_port=1, dst_mac='x', src_mac='y', path=[5, 7], demand=20.0, is_elephant=False,
+                   decided_at=now, installed_at=now, reroutes=0)
+        rm.active_flows = {(5, '10.0.0.4', '10.0.0.8'): rec, (4, '10.0.0.1', '10.0.0.5'): dict(rec, path=[4, 6], dst_dpid=6)}
+        self.assertTrue(sm.inject_link_failure(5, 7))
+        self.assertEqual(rm.handle_link_down(5, 7), 1)
+        self.assertEqual(installed, [[5, 2, 1, 3, 7]])
+        self.assertEqual(sm.flow_paths[(5, '10.0.0.4', '10.0.0.8')], [5, 2, 1, 3, 7])
+
     def test_random_topology_builder_leaves_global_rng_alone(self):
         import random as _random
         _random.seed(7)

@@ -1,0 +1,34 @@
+{
+  "completed_utc": "20261209T133105Z",
+  "cut": "B",
+  "cut_at": 8.0,
+  "cut_at_actual_s": 8.008,
+  "delivered_pct": 95.89,
+  "duration": 20,
+  "ff": false,
+  "ff_group_found": false,
+  "first_good_bin_after_cut_s": 1.7,
+  "interruption_s": 1.7,
+  "last5_mean_mbps": 20.973,
+  "path_state": {
+    "cut": [
+      "a0_1",
+      "c3"
+    ],
+    "first_hop": "a0_1",
+    "first_hop_port": 2,
+    "group": null,
+    "ingress_action": "output:2",
+    "second_action": "output:3"
+  },
+  "pre_cut_mean_mbps": 20.942,
+  "protocol": "udp",
+  "raw_directory": "logs/failover_ff/failover_20261209T130036Z_seed2071/025_noff_B_udp",
+  "recovered": true,
+  "reference_mbps": 20.0,
+  "replicate": 7,
+  "secondary": false,
+  "started_utc": "20261209T133006Z",
+  "status": "success",
+  "trial": "025_noff_B_udp"
+}

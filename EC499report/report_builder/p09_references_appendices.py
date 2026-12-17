@@ -51,8 +51,14 @@ Jain, R., Chiu, D.-M., and Hawe, W. R. (1984). ``A quantitative measure of fairn
 \bibitem[Jain et al.(2013)]{jain2013b4}
 Jain, S., Kumar, A., Mandal, S., Ong, J., Poutievski, L., Singh, A., Venkata, S., Wanderer, J., Zhou, J., Zhu, M., \emph{et al.} (2013). ``B4: Experience with a globally-deployed software defined wan,'' \emph{ACM SIGCOMM Computer Communication Review}, vol.~43, no.~4, pp. 3--14.
 
+\bibitem[Kool et al.(2019)]{kool2019attention}
+Kool, W., van Hoof, H., and Welling, M. (2019). ``Attention, learn to solve routing problems!'' in \emph{International Conference on Learning Representations (ICLR)}, 2019.
+
 \bibitem[McKeown et al.(2008)]{mckeown2008openflow}
 McKeown, N., Anderson, T., Balakrishnan, H., Parulkar, G., Peterson, L., Rexford, J., Shenker, S., and Turner, J. (2008). ``OpenFlow: Enabling innovation in campus networks,'' \emph{ACM SIGCOMM Computer Communication Review}, vol.~38, no.~2, pp. 69--74, doi: 10.1145/1355734.1355746.
+
+\bibitem[Mitzenmacher(2001)]{mitzenmacher2001power}
+Mitzenmacher, M. (2001). ``The power of two choices in randomized load balancing,'' \emph{IEEE Transactions on Parallel and Distributed Systems}, vol.~12, no.~10, pp. 1094--1104.
 
 \bibitem[Mnih et al.(2015)]{mnih2015human}
 Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A.~A., Veness, J., Bellemare, M.~G., Graves, A., Riedmiller, M., Fidjeland, A.~K., Ostrovski, G., \emph{et al.} (2015). ``Human-level control through deep reinforcement learning,'' \emph{Nature}, vol.~518, no.~7540, pp. 529--533, doi: 10.1038/nature14236.
@@ -63,23 +69,17 @@ Moy, J. (1998). \emph{{OSPF Version 2}}, IETF RFC 2328, Apr. 1998.
 \bibitem[Open Networking Foundation(2012)]{onf2012openflow}
 {Open Networking Foundation} (2012). \emph{{OpenFlow Switch Specification Version 1.3.0}}, ONF TS-006, Jun. 2012.
 
-\bibitem[Schaul et al.(2016)]{schaul2016prioritized}
-Schaul, T., Quan, J., Antonoglou, I., and Silver, D. (2016). ``Prioritized experience replay,'' in \emph{International Conference on Learning Representations (ICLR)}.
-
-\bibitem[Stampa et al.(2017)]{stampa2017deep}
-Stampa, G., Arias, M., S\'{a}nchez-Charles, D., Munt\'{e}s-Mulero, V., and Cabellos, A. (2017). ``A deep-reinforcement learning approach for software-defined networking routing optimization,'' in \emph{Proceedings of the 13th ACM International Conference on Emerging Networking Experiments and Technologies (CoNEXT)}, pp. 48--49, 2017.
-
-\bibitem[Kool et al.(2019)]{kool2019attention}
-Kool, W., van Hoof, H., and Welling, M. (2019). ``Attention, learn to solve routing problems!'' in \emph{International Conference on Learning Representations (ICLR)}, 2019.
-
-\bibitem[Mitzenmacher(2001)]{mitzenmacher2001power}
-Mitzenmacher, M. (2001). ``The power of two choices in randomized load balancing,'' \emph{IEEE Transactions on Parallel and Distributed Systems}, vol.~12, no.~10, pp. 1094--1104.
-
 \bibitem[Perry et al.(2023)]{perry2023dote}
 Perry, Y., Vargas Frujeri, F., Hoch, C., Kandula, S., Menache, I., Schapira, M., and Tamar, A. (2023). ``DOTE: Rethinking (predictive) WAN traffic engineering,'' in \emph{Proceedings of the 20th USENIX Symposium on Networked Systems Design and Implementation (NSDI)}, 2023.
 
+\bibitem[Schaul et al.(2016)]{schaul2016prioritized}
+Schaul, T., Quan, J., Antonoglou, I., and Silver, D. (2016). ``Prioritized experience replay,'' in \emph{International Conference on Learning Representations (ICLR)}.
+
 \bibitem[Silver et al.(2018)]{silver2018residual}
 Silver, T., Allen, K., Tenenbaum, J., and Kaelbling, L. (2018). ``Residual policy learning,'' arXiv:1812.06298.
+
+\bibitem[Stampa et al.(2017)]{stampa2017deep}
+Stampa, G., Arias, M., S\'{a}nchez-Charles, D., Munt\'{e}s-Mulero, V., and Cabellos, A. (2017). ``A deep-reinforcement learning approach for software-defined networking routing optimization,'' in \emph{Proceedings of the 13th ACM International Conference on Emerging Networking Experiments and Technologies (CoNEXT)}, pp. 48--49, 2017.
 
 \bibitem[Sutton and Barto(2018)]{sutton2018reinforcement}
 Sutton, R. S. and Barto, A. G. (2018). \emph{Reinforcement Learning: An Introduction}, 2nd~ed.\hskip 1em plus 0.5em minus 0.4em\relax MIT Press.
@@ -87,11 +87,11 @@ Sutton, R. S. and Barto, A. G. (2018). \emph{Reinforcement Learning: An Introduc
 \bibitem[Valadarsky et al.(2017)]{valadarsky2017learning}
 Valadarsky, A., Schapira, M., Shahaf, D., and Tamar, A. (2017). ``Learning to route,'' in \emph{Proceedings of the 16th ACM Workshop on Hot Topics in Networks (HotNets)}, pp. 185--191, 2017.
 
-\bibitem[Vera and Banerjee(2021)]{vera2021bayesian}
-Vera, A. and Banerjee, S. (2021). ``The Bayesian prophet: A low-regret framework for online decision making,'' \emph{Management Science}, vol.~67, no.~3, pp. 1368--1391.
-
 \bibitem[Van Hasselt et al.(2016)]{vanhasselt2016deep}
 Van~Hasselt, H., Guez, A., and Silver, D. (2016). ``Deep reinforcement learning with double Q-learning,'' in \emph{Proceedings of the AAAI Conference on Artificial Intelligence}, vol.~30, no.~1, pp. 2094--2100.
+
+\bibitem[Vera and Banerjee(2021)]{vera2021bayesian}
+Vera, A. and Banerjee, S. (2021). ``The Bayesian prophet: A low-regret framework for online decision making,'' \emph{Management Science}, vol.~67, no.~3, pp. 1368--1391.
 
 \bibitem[Wang et al.(2016)]{wang2016dueling}
 Wang, Z., Schaul, T., Hessel, M., Hasselt, H., Lanctot, M., and Freitas, N. (2016). ``Dueling network architectures for deep reinforcement learning,'' in \emph{International Conference on Machine Learning (ICML)}, pp. 1995--2003.
@@ -134,7 +134,7 @@ Therefore, $\frac{1}{|\mathcal{A}|} \sum_{a \in \mathcal{A}} Q(s, a) = V(s) + 0 
 \label{app:openflow_api}
 
 \section{OpenFlow 1.3 Instruction Pipeline Architecture}
-In OpenFlow 1.3 (ONF TS-025 \S5.1), packet processing follows an explicit instruction pipeline rather than the legacy OpenFlow 1.0 action set:
+In OpenFlow 1.3 (ONF TS-006, Section~5.1 \cite{onf2012openflow}), packet processing follows an explicit instruction pipeline rather than the legacy OpenFlow 1.0 action set:
 \begin{itemize}
     \item \textbf{Instruction Sets vs. Action Sets:} An OpenFlow 1.3 flow entry contains an \emph{Instruction Set}. The instruction \code{OFPIT_APPLY_ACTIONS} applies its specified action list immediately to the packet without modifying the cumulative Action Set. In contrast, \code{OFPIT_WRITE_ACTIONS} merges actions into the switch's persistent Action Set for deferred execution upon pipeline termination. The EC499 prototype deploys single-table matching (Table 0) with \code{OFPIT_APPLY_ACTIONS} to execute \code{OFPAT_OUTPUT} immediately, avoiding pipeline state overhead.
     \item \textbf{Multipart Statistics Mechanics:} OpenFlow 1.3 consolidates all asynchronous telemetry queries into unified Multipart Requests (\code{OFPT_MULTIPART_REQUEST = 18}) and Multipart Replies (\code{OFPT_MULTIPART_REPLY = 19}). Port counter polling utilizes multipart type \code{OFPMP_PORT_STATS} (Type 4), and flow rule inspection uses \code{OFPMP_FLOW_STATS} (Type 1), replacing the discrete messages of OpenFlow 1.0.
@@ -168,7 +168,14 @@ Table~\ref{tab:flow_table_spec} defines the exact fields programmed into Open vS
 \end{table}
 
 \section{OpenFlow 1.3 Group Table Specifications}
-Table~\ref{tab:group_table_spec} specifies the exact OpenFlow 1.3 Group Table structures implemented in \code{controller/routing_module.py} for data-plane fast failover and WCMP load balancing.
+Table~\ref{tab:group_table_spec} gives the OpenFlow 1.3 group entries that \code{controller/routing_module.py} can install. The fast-failover group is tested in Section~\ref{sec:failover_test}; the select group is not used by the live controller and has not been tested (Section~\ref{sec:group_tables}).
+
+For a select (WCMP) group, each candidate path $p$ receives a score from its bottleneck utilisation and total delay,
+\begin{equation}
+\label{eq:wcmp_score}
+\text{score}(p) = -\left(\beta_{\text{wcmp}} \max_{e \in p} u_e + 0.05 \sum_{e \in p} d_e\right), \qquad \beta_{\text{wcmp}} = 4,
+\end{equation}
+the scores are turned into shares with a softmax, $P(p) = \exp(\text{score}(p)) / \sum_{p'} \exp(\text{score}(p'))$, and the shares become integer bucket weights $W(p) = \max(1, \operatorname{round}(100\,P(p)))$. The switch hashes each flow's 5-tuple to one bucket, so packets of one flow stay on one path.
 
 \begin{table}[htbp]
 \centering
@@ -177,12 +184,12 @@ Table~\ref{tab:group_table_spec} specifies the exact OpenFlow 1.3 Group Table st
 \footnotesize
 \begin{tabularx}{\textwidth}{l l l X}
 \toprule
-\textbf{Group Field} & \textbf{FF Group (\S5.6.1)} & \textbf{Select Group (\S5.6.1)} & \textbf{Operational Semantics} \\
+\textbf{Group Field} & \textbf{FF group} & \textbf{Select group} & \textbf{Operational Semantics} \\
 \midrule
 \code{group_id} & $600$ & $500$ & 32-bit unique group identifier on switch datapath \\
 \code{type} & \code{OFPGT_FF} & \code{OFPGT_SELECT} & Fast Failover vs. Weighted Multipath selection \\
 \code{bucket.weight} & Unused ($0$) & $1 \le W(p) \le 100$ & Proportional flow distribution weight from WCMP Softmax \\
-\code{bucket.watch_port} & Egress port number & \code{OFPP_ANY} & Hardware link liveness monitoring port for instantaneous shift \\
+\code{bucket.watch_port} & Egress port number & \code{OFPP_ANY} & Port whose link state decides whether the bucket is used \\
 \code{bucket.watch_group} & \code{OFPG_ANY} & \code{OFPG_ANY} & Secondary group chaining monitor \\
 \code{bucket.actions} & \code{OFPAT_OUTPUT:port} & \code{OFPAT_OUTPUT:port} & Datapath forwarding action applied to selected bucket \\
 \bottomrule
@@ -211,7 +218,7 @@ The delivery test suite contains the following @@NTESTS@@ unit and integration c
 This appendix records implementation details that support the project description without interrupting the main account.
 
 \section{Candidate Paths and Input Features}
-The input vector always contains 18 summary features (four per candidate path plus two global features), even when graph size changes. Unavailable candidate positions are padded with worst-case values, and both action selection and the learning target are restricted to the available candidate count. The benefit is a fixed neural interface. The limitation is that different graph and traffic states can produce similar summaries. Candidate ordering and tie-breaking can also affect which action index represents a path.
+The input vector always contains 22 summary features (five per candidate path plus two global features; Table~\ref{tab:state_vector}), even when the graph size changes. The final D3QN appends a four-value flag marking Greedy's candidate, giving 26 inputs. Unavailable candidate positions are padded with worst-case values, and both action selection and the learning target are restricted to the available candidate count. The benefit is a fixed neural interface. The limitation is that different graph and traffic states can produce similar summaries. Candidate ordering and tie-breaking can also affect which action index represents a path.
 
 \section{Replay Priorities and Storage}
 The SumTree stores cumulative priorities in \code{float64}. A priority update propagates a difference through the ancestors of the corresponding leaf; a regression test applies 20{,}000 random updates and checks that the root still equals the sum of the leaves to six decimal places.
@@ -227,7 +234,8 @@ A pool member is selected through local state and health probing. The @@HA_PROMO
 \section{Supporting Files}
 The delivery contains the controller, routing, agent, topology, and test source; the model checkpoint; the final model-result artifacts; and the packet run \code{@@MININET_RUN_ID@@}. The packet bundle includes environment information, trial conditions, raw measurements, summaries, and analysis JSON. These files provide the basis for checking the reported tables.
 
-\chapter{User \& Administrator Deployment Manual and Operational Runbook}
+@@STUDY_HISTORY@@
+\chapter{User Manual}
 \label{app:manual}
 
 \section{System Prerequisites and Dependencies}
@@ -278,7 +286,7 @@ python3.10 -m venv .venv-controller
 .venv-controller/bin/python -m pip install -r requirements.txt
 \end{lstlisting}
 
-\section{Automated Execution Runbook}
+\section{Running the Tests and Experiments}
 
 \subsection{1. Execute Unit \& Integration Tests (@@NTESTS@@ Tests)}
 To assert software integrity across all @@NTESTS@@ automated unit and integration tests:
@@ -299,7 +307,7 @@ To evaluate severe core link saturation, flow avalanches, and link failures:
 ./.venv/bin/python EC499tests/stress_test_blind_topologies.py
 \end{lstlisting}
 
-\subsection{4. Evaluate Zero-Shot Random Graph Generalization}
+\subsection{4. Evaluate Generalisation to Unseen Random Graphs}
 To test the pre-trained model on arbitrary unseen random graphs:
 \begin{lstlisting}[language=bash]
 ./EC499tests/run_random_blind_test.sh --nodes 25 --flows 200
@@ -438,8 +446,8 @@ python EC499tests/ablate_reward_weights.py
 cd EC499tests && ./run_experiment_suite_parallel.sh 3 5
 \end{lstlisting}
 
-\subsection{Configuring Shadow Reservations and TCAM Allocation}
-Operators can tune active shadow reservation parameters and TCAM allocation timeouts directly in \texttt{config.py} or via the corresponding environment variables:
+\subsection{Configuring Shadow Reservations and Rule Timeouts}
+Shadow-reservation and flow-rule timeout settings can be changed in \texttt{config.py} or via the corresponding environment variables:
 \begin{itemize}
     \item \code{SDN_SHADOW_DECAY_HALF_LIFE}: Half-life decay duration in seconds (default: $1.5\text{ s}$). Controls how fast temporary flow reservations decay between OpenFlow telemetry polling cycles.
     \item \code{SDN_FLOW_IDLE_TIMEOUT_MICE}: Idle timeout for wildcard aggregated mice flows (default: $60\text{ s}$).
@@ -447,12 +455,12 @@ Operators can tune active shadow reservation parameters and TCAM allocation time
 \end{itemize}
 
 \clearpage
-\subsection{Operational Troubleshooting and Recovery Runbook}
-Table~\ref{tab:troubleshooting_guide} provides network operators with a rapid diagnostic and remediation matrix for common runtime anomalies encountered in production software-defined fabrics:
+\subsection{Troubleshooting}
+Table~\ref{tab:troubleshooting_guide} lists common problems when running the prototype and how to fix them:
 
 \begin{table}[H]
 \centering
-\caption{Operational Troubleshooting and Anomaly Remediation Runbook}
+\caption{Common Problems and Fixes}
 \label{tab:troubleshooting_guide}
 \small
 \begin{tabularx}{\textwidth}{p{2.8cm} p{2.8cm} p{3.8cm} X}
@@ -486,3 +494,6 @@ import results_data as _rd_ha  # noqa: E402
 REFERENCES_AND_APPENDICES = _rd_ha.fill_ha(REFERENCES_AND_APPENDICES)
 REFERENCES_AND_APPENDICES = REFERENCES_AND_APPENDICES.replace(
     '@@MININET_RUN_ID@@', str(((_rd_ha.mininet() or {}).get('environment') or {}).get('run_id', 'not run')))
+
+from p05_ch4_design_exp import STUDY_HISTORY_APPENDIX as _HIST  # noqa: E402
+REFERENCES_AND_APPENDICES = REFERENCES_AND_APPENDICES.replace('@@STUDY_HISTORY@@', _HIST)

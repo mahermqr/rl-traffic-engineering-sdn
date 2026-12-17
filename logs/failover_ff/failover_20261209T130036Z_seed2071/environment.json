@@ -1,0 +1,825 @@
+{
+  "conditions": [
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 4,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 2,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 7,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 9,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 3,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 1,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 4,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 5,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 7,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 9,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 2,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 7,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 10,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 25.0,
+      "duration": 35,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 1,
+      "secondary": true
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 6,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 5,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 8,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 4,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 9,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 2,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 25.0,
+      "duration": 35,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 10,
+      "secondary": true
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 1,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 25.0,
+      "duration": 35,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 6,
+      "secondary": true
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 7,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 7,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 8,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 8,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 10,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 10,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 7,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 6,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 2,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 5,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 3,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 1,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 6,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 8,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 2,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 3,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 2,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 9,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 4,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 6,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 9,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 1,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 4,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 8,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 3,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 3,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 3,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 25.0,
+      "duration": 35,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 7,
+      "secondary": true
+    },
+    {
+      "cut": "A",
+      "cut_at": 25.0,
+      "duration": 35,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 8,
+      "secondary": true
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 8,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 6,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 6,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 25.0,
+      "duration": 35,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 5,
+      "secondary": true
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 8,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 6,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 10,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 5,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 7,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 7,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 25.0,
+      "duration": 35,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 4,
+      "secondary": true
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 2,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 10,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 25.0,
+      "duration": 35,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 3,
+      "secondary": true
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 5,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 4,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 10,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 10,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 1,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 5,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 25.0,
+      "duration": 35,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 2,
+      "secondary": true
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 1,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 4,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 8,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 25.0,
+      "duration": 35,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 9,
+      "secondary": true
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 9,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 9,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 4,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 5,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 3,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 2,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "udp",
+      "replicate": 5,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 1,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 6,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 9,
+      "secondary": false
+    },
+    {
+      "cut": "B",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": false,
+      "protocol": "tcp",
+      "replicate": 3,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "tcp",
+      "replicate": 10,
+      "secondary": false
+    },
+    {
+      "cut": "A",
+      "cut_at": 8.0,
+      "duration": 20,
+      "ff": true,
+      "protocol": "udp",
+      "replicate": 1,
+      "secondary": false
+    }
+  ],
+  "created_utc": "20261209T130036Z",
+  "iperf": "iperf version 2.2.1 (4 Nov 2024) pthreads",
+  "kernel": "7.0.0-31-generic",
+  "limit": null,
+  "main_controller_sha256": "eaf26c1b8179118d147742180bce62f6e6a52ec92d0440deb8a0ee33ce392f4c",
+  "model_sha256": "fcf46d9e165532c678c6e4c5e00b836f79efa87a9303e17af866a8fb5e4ce54c",
+  "n_conditions": 90,
+  "ovs": "ovs-vsctl (Open vSwitch) 3.7.1",
+  "protocol": "EC499tests/V4_PROTOCOL.md amendment 6",
+  "routing_module_sha256": "c3ec79727d4988060586677d2ef6a66adf7161b8dbb4957279ddd6a6674303f2",
+  "seed": 2071
+}

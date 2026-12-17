@@ -104,6 +104,8 @@ class MainController(app_manager.RyuApp):
                 for s in get_switch(self, None):
                     self.state_manager.register_switch(s.dp.id)
                 for link in get_link(self, None):
+                    if (link.src.dpid, link.dst.dpid) in self.state_manager.failed_links:
+                        continue  # port is down; Ryu has not dropped the link yet
                     cap, delay = self._link_spec(link.src.dpid, link.dst.dpid)
                     self.state_manager.update_link(
                         link.src.dpid, link.dst.dpid, link.src.port_no, link.dst.port_no,
@@ -111,6 +113,10 @@ class MainController(app_manager.RyuApp):
                     )
             except Exception:
                 pass
+
+            if getattr(self.routing_module, 'forget_flows_requested', False):      # set by the dashboard's Reset
+                self.routing_module.forget_flows_requested = False
+                self.routing_module.forget_flows()
 
             # Revisit flow paths using the rates measured in the previous poll.
             try:
@@ -288,15 +294,18 @@ class MainController(app_manager.RyuApp):
         dpid = ev.msg.datapath.id
         self.state_manager.record_stats_reply(byte_size=len(body) * 48 + 16)
 
+        # A switch can hold two rules for one flow (active path and an older or backup rule of lower priority).
+        # Only the rule that matches packets counts; mixing their counters would freeze the measured rate.
+        active = {}
         for stat in body:
-            match = stat.match
-            src_ip = match.get('ipv4_src', '')
-            dst_ip = match.get('ipv4_dst', '')
-            if src_ip or dst_ip:
-                self.state_manager.update_flow_stats(
-                    dpid, src_ip, dst_ip, stat.packet_count, stat.byte_count, stat.duration_sec,
-                    getattr(stat, 'duration_nsec', 0)
-                )
+            key = (stat.match.get('ipv4_src', ''), stat.match.get('ipv4_dst', ''))
+            if any(key) and (key not in active or stat.priority > active[key].priority):
+                active[key] = stat
+        for (src_ip, dst_ip), stat in active.items():
+            self.state_manager.update_flow_stats(
+                dpid, src_ip, dst_ip, stat.packet_count, stat.byte_count, stat.duration_sec,
+                getattr(stat, 'duration_nsec', 0)
+            )
 
     @set_ev_cls(ofp_event.EventOFPPortStatsReply, MAIN_DISPATCHER)
     def _port_stats_reply_handler(self, ev):
@@ -331,6 +340,29 @@ class MainController(app_manager.RyuApp):
         self.state_manager.update_link(src, dst, src_port, dst_port, capacity_mbps=cap, delay_ms=delay)
         self.logger.info("[Topology] Discovered Link: Switch %s (port %s) <-> Switch %s (port %s)",
                          src, src_port, dst, dst_port)
+
+    @set_ev_cls(event.EventPortModify)
+    def port_modify_handler(self, ev):
+        """A switch port went down or came back: update the topology and move the flows that used the link."""
+        if not getattr(config, 'HANDLE_LINK_DOWN', True):
+            return
+        dpid, port = ev.port.dpid, ev.port.port_no
+        sm = self.state_manager
+        down_ports = self.__dict__.setdefault('_down_ports', set())
+        (down_ports.add if ev.port.is_down() else down_ports.discard)((dpid, port))
+        if ev.port.is_down():
+            edge = next(((u, v) for u, v, d in sm.graph.edges(data=True) if u == dpid and d.get('port') == port), None)
+            if edge and sm.inject_link_failure(*edge):
+                for e in (edge, edge[::-1]):
+                    sm.link_utilization[e] = 0.0
+                moved = self.routing_module.handle_link_down(*edge)
+                self.logger.info("[Topology] Link down: s%s <-> s%s; %d flow(s) moved", *edge, moved)
+        else:
+            edge = next((e for e, d in sm.failed_links.items() if e[0] == dpid and d.get('port') == port), None)
+            # Each end reports on its own: the link is up only when neither end is down.
+            far = sm.failed_links.get(edge[::-1], {}).get('port') if edge else None
+            if edge and (edge[1], far) not in down_ports and sm.restore_link(*edge):
+                self.logger.info("[Topology] Link up: s%s <-> s%s", *edge)
 
     def close(self):
         """Stops background components before Ryu tears down the app."""

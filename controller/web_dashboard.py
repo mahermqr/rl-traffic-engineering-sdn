@@ -380,6 +380,8 @@ class DashboardServer:
         When a controller is crashed, its port is closed to cause real socket ECONNREFUSED.
         When recovered, the port is rebound and listens again.
         """
+        if getattr(config, 'RUNTIME_MODE', 'simulation') == 'live':
+            return      # placeholder sockets would look like standby controllers; only real ones count in live mode
         is_ryu_running = (self.controller is not None) or ('ryu' in sys.modules) or bool(os.environ.get("RYU_ACTIVE"))
         for nid in ('primary', 'backup1', 'backup2'):
             # Ryu natively binds and manages primary's OFP port (6633); never bind it when Ryu is running
@@ -449,11 +451,27 @@ class DashboardServer:
                 except Exception:
                     pass
 
+    def _probe_live_standbys(self):
+        """Live mode: a standby counts as running only if something listens on its OpenFlow port."""
+        now = time.time()
+        if now - getattr(self, '_ha_probe_at', 0.0) < 10.0:
+            return
+        self._ha_probe_at = now
+        import socket
+        for nid in ('backup1', 'backup2'):
+            try:
+                with socket.create_connection(('127.0.0.1', int(self.ha_nodes[nid]['ofp_port'])), timeout=0.3):
+                    self.ha_nodes[nid]['is_alive'] = True
+            except OSError:
+                self.ha_nodes[nid]['is_alive'] = False
+
     def _evaluate_ha_cluster(self):
         """
         Dynamically evaluates the active leader based on priority order of alive nodes.
         Returns (active_node_id, cluster_mode). If all controllers are dead, returns (None, 'CRITICAL_ALL_DOWN_FAIL_SECURE').
         """
+        if getattr(config, 'RUNTIME_MODE', 'simulation') == 'live':
+            self._probe_live_standbys()
         for nid in ('primary', 'backup1', 'backup2'):
             if self.ha_nodes[nid]['is_alive']:
                 mode = "NOMINAL_ACTIVE" if nid == 'primary' else "DEGRADED_STANDBY_FAILOVER"
@@ -728,7 +746,8 @@ class DashboardServer:
 
                             if not alive:
                                 st_role = "OFFLINE"
-                                st_state = "CRASHED (DEAD NODE)"
+                                st_state = ("OFFLINE (NOT STARTED)" if getattr(config, 'RUNTIME_MODE', 'simulation') == 'live'
+                                            else "CRASHED (DEAD NODE)")
                                 st_health = "UNREACHABLE"
                                 st_desc = f"Node offline / failed; connection refused on port {n_info['ofp_port']}"
                             elif is_curr:
@@ -740,7 +759,7 @@ class DashboardServer:
                                 st_role = "SLAVE"
                                 st_state = "HOT-STANDBY"
                                 st_health = "READY"
-                                st_desc = "Hot standby ready for instantaneous failover"
+                                st_desc = "Standby endpoint, used if the active one stops responding"
 
                             nodes_detail.append({
                                 "id": nid,
@@ -994,12 +1013,8 @@ class DashboardServer:
                 if not self._is_authorized():
                     self._send_error_json("Unauthorized", code=401)
                     return
-                if p.startswith('/api/simulate/') and getattr(config, 'RUNTIME_MODE', 'simulation') == 'live':
-                    self._send_error_json(
-                        "Simulation mutations are disabled in live OpenFlow mode; use physical/Mininet controls",
-                        code=409,
-                    )
-                    return
+                live_action = (p[len('/api/simulate/'):] if p.startswith('/api/simulate/')
+                               and getattr(config, 'RUNTIME_MODE', 'simulation') == 'live' else None)
                 body_data = {}
                 try:
                     content_len = int(self.headers.get('Content-Length', 0))
@@ -1019,6 +1034,22 @@ class DashboardServer:
                     except Exception as exc:
                         self._send_error_json(f"Invalid JSON body: {exc}", code=400)
                         return
+
+                if live_action:     # the buttons act on the running Mininet network
+                    import live_control
+                    if getattr(controller, 'logger', None):
+                        controller.logger.info('[Dashboard] action %s %s from %s', live_action, parsed.query,
+                                               self.headers.get('User-Agent', '')[:40])
+                    try:
+                        res = live_control.handle(live_action, body_data, parse_qs(parsed.query), state_manager,
+                                                  getattr(controller, 'routing_module', None))
+                        server_inst.active_scenario = state_manager.active_scenario = res['active_scenario']
+                        self._send_json(res)
+                    except live_control.LiveError as exc:
+                        self._send_error_json(str(exc), code=409)
+                    except (TypeError, ValueError) as exc:
+                        self._send_error_json(str(exc), code=400)
+                    return
 
                 try:
                     query = parse_qs(parsed.query)
@@ -1225,7 +1256,7 @@ class DashboardServer:
                         pass
 
             def _send_error_json(self, error_msg, code=500):
-                payload = json.dumps({"status": "error", "error": error_msg}).encode('utf-8')
+                payload = json.dumps({"status": "error", "error": error_msg, "message": error_msg}).encode('utf-8')
                 self.send_response(code)
                 self.send_header('Content-Type', 'application/json')
                 self.send_header('Content-Length', str(len(payload)))
@@ -1570,7 +1601,7 @@ class DashboardServer:
                 if d.get('status') != 'success':
                     return {"v4_available": False}
                 return {"v4_available": True, "v4_path": d['path'], "v4_deviates_from_greedy": bool(d['deviated']),
-                        "v4_advantages": d['advantages'], "v4_tau": d['tau']}
+                        "v4_advantages": d['advantages'], "v4_tau": d['tau'], "v4_guarded": bool(d.get('guarded'))}
 
             def _get_model_prediction(self, src, dst, demand=5.0):
                 if src == dst:
@@ -1930,7 +1961,7 @@ class DashboardServer:
                     vals = {a: algo_metrics[a][metric] for a in algorithms_to_run}
                     best_val = (max if metric == 'jains_fairness' else min)(vals.values())
                     winners[metric] = sorted(a for a, v in vals.items() if abs(v - best_val) <= 1e-9)
-                dqn_metric_wins = sum(1 for m_ in winners.values() if 'D3QN (base)' in m_)
+                dqn_metric_wins = sum(1 for m_ in winners.values() if ours in m_)
                 overall_winner = min(algorithms_to_run, key=lambda a: algo_metrics[a]['routing_cost'])
                 dqn_res = algo_metrics[ours]
                 base_res = algo_metrics[primary_baseline]

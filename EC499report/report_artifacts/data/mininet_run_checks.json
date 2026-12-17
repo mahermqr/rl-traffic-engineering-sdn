@@ -1,0 +1,9 @@
+{
+ "run_id": "mininet_20261127T065351Z_seed2031",
+ "checks": {
+  "min_decisions": 4,
+  "max_decisions": 6,
+  "max_reroute_rate": 79.2,
+  "reroutes": 67
+ }
+}

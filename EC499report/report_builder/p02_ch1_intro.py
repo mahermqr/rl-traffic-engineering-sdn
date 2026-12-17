@@ -20,7 +20,7 @@ The project objectives are to:
     \item Integrate the agent with a Ryu/OpenFlow controller and provide a dashboard for inspecting the system.
     \item Implement comparable shortest-path, equal-cost, widest-path, and least-loaded baselines for software-model testing.
     \item Test the software and compare routing behaviour using model-based experiments and separate Mininet packet measurements.
-    \item Provide a health-checked active/standby pool and test client HTTP recovery when an endpoint fails.
+    \item Provide a health-checked list of active/standby controller endpoints and test client HTTP recovery when an endpoint fails.
 \end{enumerate}
 
 \section{Importance of the Project}
@@ -36,14 +36,14 @@ The work was organised around implementation followed by functional and performa
     \item Connect routing decisions to the Ryu controller's flow-rule installation path.
     \item Add the dashboard, routing baselines, and active/standby endpoint pool.
     \item Run the automated software checks and the five-topology software-model comparison.
-    \item Execute the separate 160-trial Mininet experiment, retain its raw outputs, and analyse throughput, UDP datagram loss, ICMP diagnostics, and decision time.
+    \item Run the packet-level Mininet experiments (160 trials with the base model, then 200 trials adding the final model), retain their raw outputs, and analyse throughput, UDP datagram loss, ICMP diagnostics, and decision time.
 \end{enumerate}
 Chapter~\ref{chap:project} describes the final implementation and test procedures. The full source is supplied separately; supporting commands and specifications are included in the appendices.
 
 \section{Project Scope and Deliverables}
 The completed deliverables are the Python implementation, trained model, controller application, web dashboard, automated tests, experiment scripts, saved data, and this report. The evaluation covers five software-model fixtures and packet emulation on Tree and Fat-Tree networks.
 
-The routing policy selects one of up to four loopless candidate paths. It uses ten summary features, rather than a complete graph representation. The controller pool supports local endpoint selection and HTTP retry; it does not maintain a replicated consensus log. The platform was tested on a virtualised Linux host. Hardware-switch performance, production availability, and generalisation to arbitrary networks are outside the demonstrated scope.
+The routing policy selects one of up to four loopless candidate paths. It uses 22 summary features (five per candidate path and two global features), rather than a complete graph representation. The controller pool is a list of controller endpoints on one host with health checks and client HTTP retry; it does not replicate controller state. The platform was tested on a virtualised Linux host. Hardware-switch performance, production availability, and generalisation to arbitrary networks are outside the demonstrated scope.
 
 \section{Report Organisation}
 The report follows the department's graduation-project template:
@@ -71,8 +71,8 @@ Obj.~1 & Network state manager \& 4-tier candidate routing & Section~\ref{sec:de
 Obj.~2 & D3QN routing agent with SumTree PER & Section~\ref{sec:design} & Section~\ref{sec:results}, App.~\ref{app:math_proofs} \\
 Obj.~3 & Ryu OpenFlow controller \& real-time dashboard & Section~\ref{sec:design} & Section~\ref{sec:testing}, App.~\ref{app:manual} \\
 Obj.~4 & Baseline routing heuristics (SPF, ECMP, WSP, LLR, MILP) & Section~\ref{sec:design}, \ref{sec:experiments} & Section~\ref{sec:results} \\
-Obj.~5 & 5-topology software tournament \& 120-run Mininet emulation & Section~\ref{sec:experiments} & Section~\ref{sec:mininet_eval}, App.~\ref{app:test_suite} \\
-Obj.~6 & Active/standby controller pool \& transparent HTTP failover & Section~\ref{sec:design} & Section~\ref{sec:results}, App.~\ref{app:viva_voce} \\
+Obj.~5 & 5-topology software tournament; Mininet runs of 160 trials (base model) and 200 trials (final model) & Section~\ref{sec:experiments} & Section~\ref{sec:mininet_eval}, App.~\ref{app:test_suite} \\
+Obj.~6 & Active/standby controller endpoints \& client HTTP retry & Section~\ref{sec:design} & Section~\ref{sec:results}, App.~\ref{app:viva_voce} \\
 \bottomrule
 \end{tabularx}
 \end{table}

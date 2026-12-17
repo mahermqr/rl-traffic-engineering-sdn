@@ -11,7 +11,7 @@ The software-model study uses the following metrics. Packet-emulation measuremen
 \begin{enumerate}
     \item \textbf{Bottleneck Utilization:} The tournament reports the mean of sampled per-path bottleneck utilizations; peak network load is a different statistic (\lowerbetter).
     \item \textbf{End-to-End Latency ($D$):} Mean packet transit delay in milliseconds (\lowerbetter).
-    \item \textbf{Modelled Jitter Proxy ($J$):} A bounded queue-delay and utilization-based heuristic in milliseconds (\lowerbetter).
+    \item \textbf{Modelled jitter ($J$):} a heuristic estimate in milliseconds computed from queueing delay and utilisation; it is not measured and is not a standard jitter metric such as RFC~3393 delay variation (\lowerbetter).
     \item \textbf{Packet Drop Rate ($P_{\text{loss}}$):} Percentage of transmitted packets dropped due to buffer overflow (\lowerbetter).
     \item \textbf{Jain's Fairness Index ($\mathcal{J}$):} In the tournament, applies the Jain formula to sampled path-bottleneck utilizations, rather than measured per-flow throughput \cite{jain1984quantitative} (where higher values indicate more balanced load distribution, $\higherbetter$):
     \begin{equation}
@@ -19,43 +19,24 @@ The software-model study uses the following metrics. Packet-emulation measuremen
     \mathcal{J} = \frac{\left( \sum_{k=1}^K x_k \right)^2}{K \sum_{k=1}^K x_k^2}.
     \end{equation}
     \item \textbf{Composite Routing Cost ($C$):} Equation~(\ref{eq:reward_full}) evaluated for every routed flow after placement; the single objective on which all algorithms are compared (\lowerbetter).
-    \item \textbf{High-Availability Failover Latency ($\tau_{\text{fail}}$):} Milliseconds required to promote a standby controller and resume client HTTP REST service (\lowerbetter).
+    \item \textbf{Controller-endpoint recovery time:} milliseconds until a client REST request succeeds on the standby endpoint after the active one stops (\lowerbetter).
 \end{enumerate}
 
 \subsection{Test Procedures and Recorded Data}
 The checks address three different aspects of the completed system. Functional tests exercise the software interfaces and data structures; the software-model comparisons examine routing decisions under controlled synthetic conditions; and Mininet runs real traffic through a software forwarding plane. Controller HTTP recovery is measured separately.
 
-For each Mininet condition, the runner starts a fresh controller and network, launches the background stream, performs an unscored transport warm-up, records ping output, and runs the measured iperf transfer. The matrix uses Tree and Fat-Tree networks, SPF/LLR/D3QN policies, TCP/UDP, and ten repeats per condition. The default measured transfer lasts 15~s, UDP offered rate is 65~Mbps, background rate is 45~Mbps, and configured warm-up is 4~s. The timed background stream begins before warm-up and ping, so it does not necessarily cover the entire measured transfer. Table~\ref{tab:test_outputs} categorizes the validation checks, experimental procedures, and recorded artifact formats produced across the evaluation phases.
-
-\begin{table}[htbp]
-\centering
-\caption{Tests and Recorded Outputs}
-\label{tab:test_outputs}
-\small
-\begin{tabularx}{\textwidth}{p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
-\toprule
-Check & Procedure or equipment & Recorded output \\
-\midrule
-Software functions & \code{EC499tests/test_suite.py} & Named pass/fail checks for the covered behaviours. \\
-Model routing & Seeded graph and traffic fixtures & Routing-result JSON and corresponding figures. \\
-Packet forwarding & Mininet, Open vSwitch, iperf, and ping & Trial conditions; raw client/server CSVs; ping text; OVS flow/port dumps; controller logs. \\
-HTTP recovery & Active/standby endpoint pool and injected endpoint failure & Selection history and client recovery timing. \\
-\bottomrule
-\end{tabularx}
-\end{table}
+For each Mininet condition, the runner starts a fresh controller and network, launches the background stream, performs an unscored transport warm-up, records ping output, and runs the measured iperf transfer. The matrix uses Tree and Fat-Tree networks, SPF/LLR/D3QN policies, TCP/UDP, and ten repeats per condition. The default measured transfer lasts 15~s, UDP offered rate is 65~Mbps, background rate is 45~Mbps, and configured warm-up is 4~s. The timed background stream begins before warm-up and ping, so it does not necessarily cover the entire measured transfer. Functional tests, software-model comparisons, packet trials and the controller-endpoint test each save their raw outputs (JSON, CSV, ping text, Open vSwitch dumps and controller logs) under \code{logs/}.
 
 The final packet run is identified as \code{@@MININET_RUN@@}. Its trial manifest, environment record, and raw outputs are retained with the delivery. Analysis files contain the condition summaries and confidence intervals used in the result tables. Appendix~\ref{app:manual} gives the commands for repeating the tests.
 
-\subsection{Automated Test Suite and Functional Verification}
-To check selected software behavior, the platform includes a @@NTESTS@@-test automated unit, integration, and failover test suite (\code{test_suite.py}). The suite verifies:
+\subsection{Automated Test Suites}
+The project has three automated test suites, @@N_ALLT@@ tests in total:
 \begin{itemize}
-    \item Neural model weight lifecycle, Polyak soft updates, and dueling aggregation identifiability.
-    \item Binary SumTree priority insertion, proportional sampling, and $O(\log N)$ arithmetic.
-    \item Active/standby pool initialization, cascaded local failover bookkeeping, endpoint formatting, and API-level behavior. The suite does not implement or validate Raft consensus, quorum election, or OpenFlow reconnection timing.
-    \item REST API mutations, topology discovery, and dynamic link failure rerouting.
-    \item The training formulation: terminal transitions regress to the immediate reward, the bootstrap ignores non-existent next-state actions, the state exposes link capacity through projected utilization, and the benchmark and topology generator leave the global random-number generators untouched.
+    \item \code{EC499tests/test_suite.py}: @@NTESTS@@ unit and integration tests, run by \code{run_tests.sh} and before every rebuild by \code{reproduce_all.sh}. They cover the network and its target update, the dueling aggregation, the SumTree arithmetic, the endpoint pool, the REST API, link-failure handling in the software model, and the training formulation (terminal transitions, masking of non-existent next-state actions, the projected-utilisation feature, and seeded random-number use). Appendix~\ref{app:test_suite} lists them.
+    \item \code{EC499tests/test_e2e_opaque_box.py}: @@N_E2E@@ end-to-end tests that drive the dashboard server through HTTP only, including malformed requests, endpoint failover and checks that the delivered files exist.
+    \item \code{EC499tests/test_challenger2_api_ha.py}: @@N_API@@ tests of the REST API and the endpoint-pool state.
 \end{itemize}
-The checked-in suite contains @@NTESTS@@ tests. Runtime is environment-dependent and should be reported from the delivery machine rather than treated as a performance result.
+All three suites pass; one test of the first suite checks the Mininet link specifications and is skipped in a Python environment without Mininet. In this report ``the @@NTESTS@@ tests'' always means the first suite. The tests check functions, not routing quality, which is measured separately below.
 
 \subsection{Checks Against the Project Objectives}
 Table~\ref{tab:claim_evidence} links the implemented functions to the checks and results used to assess them.
@@ -76,9 +57,9 @@ Robustness to Training Seed & Validation-based selection, 5 seeds per configurat
 Generalization to Unseen Graphs & Fixed-width path features & \code{EC499tests/evaluate_unseen_topologies.py} & Table~\ref{tab:unseen}: cheaper than every classical method on @@UNSEEN_CLS_WINS@@ of @@UNSEEN_N@@ unseen meshes; Greedy cheapest on @@UNSEEN_GREEDY_WINS@@ \\
 Untouched Test Data & Fresh test set fixed before training & \code{EC499tests/evaluate_fresh_test.py} & Table~\ref{tab:fresh_test} \\
 $O(\log N)$ Replay Scaling & Complete Binary SumTree Data Structure & \code{agent/prioritized_replay.py} & \code{test_sumtree_arithmetic}: PASS \\
-Local Promotion Bookkeeping & Local Active Pointer Reassignment & \code{controller/ha_controller_pool.py} & Measured local bookkeeping: \textbf{@@HA_PROMO@@ ms} \\
-Client HTTP Recovery & Client Retry Loop with Standby Redirection & \code{controller/ha_controller_pool.py} & Measured HTTP recovery: \textbf{@@HA_RECOVERY@@ ms} \\
-Automated Verification & @@NTESTS@@ Unit \& Integration Tests & \code{test_suite.py} & @@NTESTS@@/@@NTESTS@@ tests pass \\
+Endpoint switch-over & Local change of the active endpoint & \code{controller/ha_controller_pool.py} & Measured local bookkeeping: \textbf{@@HA_PROMO@@ ms} \\
+Client HTTP Recovery & Client retry on the standby endpoint & \code{controller/ha_controller_pool.py} & Measured HTTP recovery: \textbf{@@HA_RECOVERY@@ ms} \\
+Automated Verification & Unit, integration, end-to-end and API tests & \code{EC499tests/} & @@NTESTS@@ + @@N_E2E@@ + @@N_API@@ = @@N_ALLT@@ tests pass (one Mininet-only test is skipped where Mininet is not installed) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -96,49 +77,20 @@ Table~\ref{tab:tournament_results} gives the closed-loop tournament of Section~\
 
 @@TOURNAMENT_TABLE@@
 
-Figure~\ref{fig:radar_tournament} provides a normalized visual comparison; Table~\ref{tab:tournament_results} should be used for numerical conclusions.
-
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=0.68\textwidth]{proposal_tournament_radar.png}
-\caption{Multi-Dimensional Routing Tournament Radar Performance Comparison Across Algorithms.}
-\label{fig:radar_tournament}
-\end{figure}
 
 Key observations:
 \begin{itemize}
     \item \textbf{Composite objective against classical routing.} Averaged over the five fabrics, D3QN has a lower routing cost than every classical method (@@DQN_COST@@ versus @@BASE_COST@@ for the strongest of them, @@BASE_NAME@@, and @@OSPF_COST@@ for OSPF). @@PER_FABRIC_TEXT@@ @@RATIO_TEXT@@
-    \item \textbf{Against Greedy minimum cost.} @@GREEDY_SENTENCE@@ This is expected once the state contains the post-placement cost of every candidate (Section~\ref{sec:benchmark_protocol}): with $\gamma=0$ the ideal policy is exactly Greedy, so the network can at best reproduce it, and in practice it makes some choices that Greedy would not. The learned policy is therefore best described as a fast learned approximation of one-step cost minimisation, not as an improvement on it.
+    \item \textbf{Against Greedy minimum cost.} @@GREEDY_SENTENCE@@ This is expected once the state contains the post-placement cost of every candidate (Section~\ref{sec:state_space}): with $\gamma=0$ the ideal policy is exactly Greedy, so the network can at best reproduce it, and in practice it makes some choices that Greedy would not. The learned policy is therefore best described as a fast learned approximation of one-step cost minimisation, not as an improvement on it.
     \item \textbf{Latency and loss.} Mean delay is @@DQN_LAT@@~ms versus @@BASE_LAT@@~ms (@@BASE_NAME@@) and @@OSPF_LAT@@~ms (OSPF); mean estimated loss is @@DQN_LOSS@@\% versus @@BASE_LOSS@@\% and @@OSPF_LOSS@@\%.
     \item @@SECONDARY_TEXT@@
     \item @@STATIC_TEXT@@
 \end{itemize}
 
-\subsection{Latency, Jitter, and Packet Loss Distributions}
-Figure~\ref{fig:routing_cdfs} shows the Cumulative Distribution Functions (CDFs) of end-to-end latency and jitter.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.82\textwidth]{routing_cdfs_latency_jitter.png}
-\caption{Cumulative Distribution Functions (CDFs) of End-to-End Latency and Jitter Across Protocols.}
-\label{fig:routing_cdfs}
-\end{figure}
-
-In the tournament data, the 99th-percentile per-flow delay is @@P99_DQN@@~ms for D3QN, @@P99_BASE@@~ms for @@BASE_NAME@@ and @@P99_OSPF@@~ms for OSPF. This comparison is specific to the tested workload and queue model.
+\paragraph{Tail delay.} In the tournament data the 99th-percentile per-flow delay is @@P99_DQN@@~ms for D3QN, @@P99_BASE@@~ms for @@BASE_NAME@@ and @@P99_OSPF@@~ms for OSPF (queue model, test workload only).
 
 @@MININET_SECTION@@
 
-\subsection{Traffic Load Scaling and Congestion Transition}
-Figure~\ref{fig:traffic_load_scaling} illustrates network performance across scaled traffic injection rates ($10$~Mbps to $100$~Mbps).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.80\textwidth]{traffic_load_scaling_curves.png}
-\caption{Traffic Load Scaling Curves Demonstrating Modelled Congestion Response.}
-\label{fig:traffic_load_scaling}
-\end{figure}
-
-In the plotted model, static protocols show a sharp latency increase above approximately $70$~Mbps as queues fill. The thresholded congestion term (\ref{eq:barrier_function}) and path selection reduce this increase in the tested scenario; the plot does not establish a universal flat-latency guarantee.
 
 \subsection{Model-Seed and Workload Checks}
 \label{sec:multiseed_anova}
@@ -157,36 +109,17 @@ Figure~\ref{fig:training_convergence} shows the training curves of the deployed 
 
 \paragraph{Workload seeds.} @@WORKLOAD_TEXT@@
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.80\textwidth]{multiseed_paired_effects.png}
-\caption{Paired differences between pure D3QN and each baseline over five workload seeds and five fabrics, with two-way cluster-bootstrap 95\% confidence intervals.}
-\label{fig:multiseed_effects}
-\end{figure}
 
 \paragraph{Variance components.} @@VARIANCE_TEXT@@
 
 \subsection{Checks of Policy Mode and Network Components}
 Two software-model comparisons check the effect of policy mode and of individual learning components:
 
-\paragraph{1. Policy-Mode Ablation (Pure vs. Safety-Gated D3QN):}
-Figure~\ref{fig:policy_ablation} compares pure D3QN with the heuristic \code{safety} mode in \code{controller/policy_selector.py}. Safety mode normalizes Q-values and subtracts a cost based on projected utilization above 70\%, delay, loss, and hops; it is not a hard capacity guarantee. @@POLICY_TEXT@@ All other results in this chapter use pure mode.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.78\textwidth]{policy_mode_ablation.png}
-\caption{Policy-Mode Ablation Comparing Pure D3QN Against Safety-Gated D3QN Across 25 Paired Workload-Seed Evaluations.}
-\label{fig:policy_ablation}
-\end{figure}
+\paragraph{1. Pure versus safety-gated policy.}
+Pure D3QN is compared with the heuristic \code{safety} mode in \code{controller/policy_selector.py}. Safety mode normalizes Q-values and subtracts a cost based on projected utilization above 70\%, delay, loss, and hops; it is not a hard capacity guarantee. @@POLICY_TEXT@@ All other results in this chapter use pure mode.
 
-\paragraph{2. Component-Wise Architectural Ablation:}
-Figure~\ref{fig:ablation_bootstrap} evaluates the step-by-step impact of individual DRL enhancements across four architectural stages: (i) Plain DQN (a local single-stream, uniform-replay baseline), (ii) Double DQN without dueling, (iii) Dueling Double DQN without PER, and (iv) Full D3QN with Prioritized Experience Replay. 
+\paragraph{2. Component ablation.} Four variants are compared: (i) Plain DQN (a local single-stream, uniform-replay baseline), (ii) Double DQN without dueling, (iii) Dueling Double DQN without PER, and (iv) Full D3QN with Prioritized Experience Replay. 
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.80\textwidth]{ablation_study_bootstrap.png}
-\caption{Bootstrap Confidence Distributions of Component Ablations Across Stages: Local Plain DQN, Double DQN, Dueling DDQN without PER, and Full D3QN.}
-\label{fig:ablation_bootstrap}
-\end{figure}
 
 Each variant was trained with the same sequential trainer and evaluated on 5 workload seeds $\times$ 5 fabrics (\code{ablation_study_results.json}):
 
@@ -194,7 +127,7 @@ Each variant was trained with the same sequential trainer and evaluated on 5 wor
 
 @@ABLATION_TEXT@@
 
-\paragraph{3. Reward Sensitivity with Retraining:}
+\paragraph{3. Reward sensitivity with retraining.}
 The congestion barrier has two free parameters, the threshold $\theta$ and the congestion weight $w_C$. Nine agents were retrained from scratch on a $3\times3$ grid ($\theta\in\{0.6,0.7,0.8\}$, $w_C\in\{0.5,1,2\}$, all other weights at their defaults) and evaluated on the same 5 workload seeds $\times$ 5 fabrics with the \emph{default} routing cost, so every setting is judged on one objective (\code{reward_sensitivity_retraining_results.json}, Figure~\ref{fig:reward_sensitivity}). @@SENSITIVITY_TEXT@@
 
 \begin{figure}[htbp]
@@ -204,26 +137,8 @@ The congestion barrier has two free parameters, the threshold $\theta$ and the c
 \label{fig:reward_sensitivity}
 \end{figure}
 
-\subsection{Stress-Test Results}
-Figure~\ref{fig:stress_test} and Figure~\ref{fig:blind_stress} evaluate platform resilience under severe core link saturation ($95\%$ capacity) and 500-flow concurrent synchronized traffic bursts.
+\paragraph{4. Static stress scenarios.} Two open-loop scenarios on the five fabrics (cores held at 95\% load, and 500 simultaneous flows) compare D3QN with Dijkstra SPF only (\code{stress_test_load_balancing.py}, \code{stress_test_blind_topologies.py}). D3QN moves traffic off the saturated cores, but any load-aware policy does the same here, so these are sanity checks, not evidence against load-aware heuristics.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.80\textwidth]{stress_test_load_balancing.png}
-\caption{Stress Testing Under Asymmetric Core Link Saturation and Synchronized High-Concurrency Bursts.}
-\label{fig:stress_test}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.80\textwidth]{blind_topologies_stress_benchmark.png}
-\caption{Stress Benchmarks Across Irregular and Complex Topologies.}
-\label{fig:blind_stress}
-\end{figure}
-
-These are static, open-loop scenarios (fixed link loads, no flow accumulation) on the five reference fabrics, which are part of the training distribution; they compare D3QN with Dijkstra SPF only. They show that the policy moves traffic off saturated or slow cores, but any load-aware policy does the same in these scenarios, so they are a sanity check rather than evidence of superiority over load-aware heuristics (for that, see Tables~\ref{tab:tournament_results} and~\ref{tab:unseen}).
-
-\clearpage
 \subsection{Generalization to Unseen Random Topologies}
 The deployed model was evaluated without any retraining on @@UNSEEN_N@@ random connected meshes of 10--20 nodes whose topology seeds are disjoint from the meshes used in training (\code{EC499tests/evaluate_unseen_topologies.py}). The closed-loop protocol is identical to Table~\ref{tab:tournament_results}, against all six baselines.
 
@@ -233,19 +148,7 @@ D3QN is cheaper than every classical method on @@UNSEEN_CLS_WINS@@ of the @@UNSE
 
 @@HELDOUT_TEXT@@
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{held_out_topologies_generalization.png}
-\caption{Held-out topologies: routing cost of a model that never saw the five fabrics in training or checkpoint selection, compared with the same configuration trained with them and with WSP (5 workload seeds per fabric).}
-\label{fig:held_out}
-\end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.85\textwidth]{unseen_topologies_routing_cost.png}
-\caption{Mean composite routing cost per unseen random mesh (log scale); lower is better.}
-\label{fig:unseen}
-\end{figure}
 
 @@HEAVY_SECTION@@
 
@@ -257,82 +160,51 @@ D3QN is cheaper than every classical method on @@UNSEEN_CLS_WINS@@ of the @@UNSE
 
 @@FINAL_EXISTING_SECTION@@
 
-\subsection{Comparison with a Peak-Utilisation Optimisation Reference}
-To establish an exact theoretical reference bound, the Unsplittable Multi-Commodity Flow (UMCF) problem was formulated as a mixed-integer linear program (MILP) and solved to global optimality using the HiGHS branch-and-cut solver via \code{scipy.optimize.milp} (\code{experiment_phase1_suite.py}).
-
-\paragraph{MILP Optimization Formulation:}
-Given active commodities $\mathcal{K}$ with bandwidth demands $d_k$, candidate path sets $\mathcal{P}_k$, and directional edge capacities $C_e$:
+\subsection{Peak Utilisation Compared with a MILP Optimum}
+\label{sec:milp}
+This comparison answers a narrower question than the rest of the chapter: how close does each policy come to the lowest possible \emph{peak} link utilisation? For 20 flows placed at once on each fabric, the unsplittable multi-commodity flow problem over the same candidate paths was solved exactly as a mixed-integer linear program with HiGHS (\code{scipy.optimize.milp}, \code{experiment_phase1_suite.py}):
 \begin{align}
 \min_{\alpha, \mathbf{x}} \quad & \alpha \notag \\
 \text{subject to} \quad & \sum_{p \in \mathcal{P}_k} x_{k, p} = 1 \quad \forall k \in \mathcal{K} \label{eq:milp_choice} \\
 & \sum_{k \in \mathcal{K}} \sum_{p \in \mathcal{P}_k : e \in p} d_k x_{k, p} \le \alpha \cdot C_e \quad \forall e \in E \label{eq:milp_cap} \\
-& x_{k, p} \in \{0, 1\} \quad \forall k \in \mathcal{K}, \, p \in \mathcal{P}_k, \quad 0 \le \alpha \le 5.0 \notag
+& x_{k, p} \in \{0, 1\}, \quad 0 \le \alpha \le 5, \notag
 \end{align}
-Constraint~(\ref{eq:milp_choice}) enforces unsplittable single-path assignment. Constraint~(\ref{eq:milp_cap}) minimizes the global maximum link utilization multiplier $\alpha$. Solver feasibility and optimality tolerances were configured to $10^{-6}$. In all benchmark evaluations, the implementation accepts a solver result only when \code{status = 0}; the summary does not retain each solver certificate. Within those restricted instances, $\alpha^*$ represents the proven global optimum under the candidate path sets.
-
-Figure~\ref{fig:oracle_gap} illustrates the optimality gap comparisons across benchmark fabrics.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.80\textwidth]{optimisation_oracle_gap.png}
-\caption{Optimality Gap Between D3QN and the Exact HiGHS MILP Solver.}
-\label{fig:oracle_gap}
-\end{figure}
-
-\paragraph{Quantitative Gaps:}
-From \code{optimisation_oracle_results.json} (20-flow static instances):
+where $d_k$ is the demand of flow $k$, $\mathcal{P}_k$ its candidate paths and $C_e$ the capacity of link $e$. Constraint~(\ref{eq:milp_choice}) puts each flow on exactly one path, and $\alpha^*$ is the smallest achievable peak utilisation. A solution is used only if the solver reports optimality (status~0).
 
 @@ORACLE_TABLE@@
 
-The MILP minimises only the peak utilization multiplier $\alpha$ on a static 20-flow matrix, whereas D3QN optimises the multi-objective cost on dynamic flow streams. The oracle is therefore a reference point for the peak-utilization statistic on these instances, not a matched optimum for the objective D3QN is trained on. @@ORACLE_TEXT@@ In these instances HiGHS needed @@ORACLE_TIME@@~ms per solve, while one D3QN decision takes well under a millisecond.
+\textbf{How to read Table~\ref{tab:oracle}.} The percentage in brackets is how far a policy's peak utilisation is above $\alpha^*$. It is \emph{not} an optimality gap for D3QN: D3QN minimises the composite cost of Equation~(\ref{eq:reward_full}), in which peak utilisation is only one term next to delay, jitter, loss and hops, and it routes flows one at a time as they arrive, whereas the MILP sees all 20 flows at once and optimises peak utilisation alone. A policy can therefore have a large excess here and still a low routing cost. @@ORACLE_TEXT@@ The table shows that D3QN does not minimise peak utilisation; it does not show how far D3QN is from the best achievable routing cost, which was not computed. HiGHS needed @@ORACLE_TIME@@~ms per instance, against well under a millisecond per D3QN decision.
 
-\subsection{Active/Standby Controller Pool Failover Benchmarks}
-Figure~\ref{fig:ha_dashboard} depicts the live operational web management dashboard displaying real-time topology status, link rates, and active controller pool health.
+\subsection{Dashboard and Controller-Endpoint Recovery}
+\label{sec:ha_results}
+Figure~\ref{fig:ha_dashboard} shows the web dashboard with the topology, link rates, routing decisions and endpoint status.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{dashboard_upper_panoramic.png}
-\caption{Panoramic View of the Real-Time Operational Web Telemetry Dashboard.}
+\caption{The web dashboard.}
 \label{fig:ha_dashboard}
 \end{figure}
 
-The redundancy architecture operates a 3-node active/standby controller pool (Primary on port \code{6633}, Standby Backup 1 on \code{6634}, Standby Backup 2 on \code{6635}). Under empirical failure injection, performance is evaluated across two critical failure regimes:
+The endpoint list of Section~\ref{sec:ha_design} was tested by stopping the active controller process while a client sent REST requests, all on one host. Changing the active endpoint in the local list took \textbf{@@HA_PROMO@@~ms} (mean of @@HA_PROMO_N@@ trials; this is only the bookkeeping inside the pool), and the client's request succeeded on the standby after \textbf{@@HA_RECOVERY@@~ms}. In one saved cascaded run (\code{logs/ha_controller_failover_results.json}) the client recovered after @@HA_RECOVERY@@~ms when the primary stopped and after @@HA_RECOVERY2@@~ms when the first standby then stopped. These numbers describe an HTTP retry against local processes. Packet forwarding during the failure, OpenFlow reconnection, and the behaviour when every controller is down were not measured; Open vSwitch keeps its installed flow entries in \code{fail_mode=secure}, so existing flows may continue, but this was not tested.
 
-\paragraph{Single and Cascaded Node Failures:}
-When an active controller node crashes (simulating hardware fault or process termination):
+\subsection{Limitations of the Evaluation}
+\label{sec:eval_limits}
 \begin{itemize}
-    \item \textbf{Internal Active Pointer Promotion Bookkeeping:} \textbf{@@HA_PROMO@@ ms} (mean of @@HA_PROMO_N@@ trials: pointer reassignment and event logging in the local pool).
-    \item \textbf{End-to-End Client HTTP REST API Recovery Time:} \textbf{@@HA_RECOVERY@@ ms} (transparent client HTTP retry catching socket connection refusal and redirecting to the standby endpoint).
-    \item \textbf{Process Crash-to-Recovery Cascade (one saved run):} \textbf{@@HA_RECOVERY@@ ms} (Primary $\to$ Backup 1) and \textbf{@@HA_RECOVERY2@@ ms} (Backup 1 $\to$ Backup 2 cascaded double fault), measured by the client in \code{logs/ha_controller_failover_results.json}.
-    \item \textbf{Failure Detection Window:} For hung or unresponsive controller processes (as opposed to immediate socket resets), watchdog heartbeat detection operates with a configurable timeout $T_{\text{detect}} \le 1.0$~second.
-    \item \textbf{Data-Plane Packet Continuity:} In-flight packet loss during the control-plane transition gap was not directly instrumented on live packet traces; however, because Open vSwitch switches operate in \textbf{Fail-Secure Mode} (\code{fail_mode=secure}), switches retain committed flow table entries in software flow tables, allowing matching traffic to continue while entries remain valid. This potential behavior was not established as uninterrupted forwarding by the HTTP test.
-\end{itemize}
-
-\paragraph{Total Cluster Outage Handling (What Happens When ALL Controllers Fail):}
-A critical requirement of resilient network engineering is specifying behavior when all controllers in the cluster fail simultaneously (e.g., complete control-plane partition or multi-node power outage). In this platform:
-\begin{enumerate}
-    \item \textbf{Fail-secure mode:} OpenFlow switches stay in \textbf{fail-secure mode} (\code{fail_mode=secure}). The switch kernel datapath does not purge existing flow entries upon control connection loss.
-    \item \textbf{Existing-Rule Forwarding:} Matching packets can continue through the software datapath while entries remain installed; idle and hard timeouts still apply. Continuity during failover was not measured with packet traces.
-    \item \textbf{Dynamic Route Update Suspension:} Dynamic D3QN rerouting and new flow setup computations are temporarily paused, since no active controller is available to process OpenFlow \code{OFPT_PACKET_IN} events. Unmatched new packets are queued or dropped locally at the edge rather than causing network loops.
-    \item \textbf{Recovery:} A background health check monitors each controller's socket. As soon as any controller node recovers (e.g., Primary reboot), the pool can select a healthy endpoint again. OpenFlow reconnection, state consistency, and routing recovery require separate verification.
-\end{enumerate}
-
-\subsection{Practical Limitations}
-The results show workload-dependent advantages and limitations; deploying DRL in production telecommunication networks entails concrete operational trade-offs:
-\begin{enumerate}
-    \item \textbf{Inference Latency vs. Metric Freshness:} The forward pass requires $0.216$--$0.279$~ms on the tested CPU. This is small relative to the evaluated flow timescale, but the polling interval ($\Delta t = 1.0$~s in high-frequency test mode, and $\Delta t = 3.0$~s in nominal Mininet emulation) introduces a corresponding lag in counter updates before physical telemetry reflects link load. Reducing $\Delta t < 100$~ms increases controller control-channel overhead.
-    \item \textbf{Offline Training Requirement:} The deployed model was trained offline for @@DECISIONS@@ routing decisions (@@TRAIN_TIME@@~s on the test machine) in the software model. Cold-starting an untrained agent directly on live links is not advisable because exploration would route traffic poorly.
-    \item \textbf{Switch Flow Table TCAM Capacity:} Dynamic per-flow rule installation consumes OpenFlow switch TCAM entries. On enterprise hardware with limited TCAM (e.g., 2,000 flow rules), wild-card flow aggregation or elephant-flow filtering must be employed.
-\end{enumerate}
-
-\subsection{Limits on Interpreting the Results}
-\begin{itemize}
-    \item \textbf{Test conditions:} Supported by seeded condition order and @@ALLTESTS@@. The packet runner launches fixed-duration background traffic before transport warm-up and ping; the background stream may therefore end before the measured iperf stream. The dataset should be interpreted as the recorded sequential workload, not constant concurrent saturation throughout every measurement.
-    \item \textbf{Meaning of the measurements:} Queue-model delay/loss/jitter, iperf UDP statistics, and ICMP RTT/echo loss are distinct constructs. The experiment does not measure synchronized one-way IPPM delay or TCP retransmission loss. RFCs provide background definitions rather than a certificate of conformance for every proxy.
-    \item \textbf{Scope of the findings:} Evaluated on five model fixtures and @@UNSEEN_N@@ unseen random meshes in the software model, with packet emulation (@@MININET_VERSION@@) on two fixtures. Ten repeats on one VM do not establish cross-host or production-network validity. The reported percentile intervals are exploratory and are not adjusted for multiple comparisons. Hardware ASIC testing on Barefoot Tofino is identified as the next evolutionary step.
+    \item \textbf{Small practical gain.} The best result for the final D3QN is about 4\% lower cost than Greedy under heavy load, on fabrics whose core is already congested; under standard load it ties with Greedy, and in Mininet it loses clearly on the Tree. A plain Greedy rule gives nearly the same benefit with no training, so the extra complexity is justified only for networks like those the model was trained on.
+    \item \textbf{Mininet procedure.} The background stream is started before the warm-up and ping and runs for a fixed time, so it can end before the measured iperf transfer does; the trials therefore do not hold the background load constant during every measurement. There are only 10 repeats per condition, all on one virtual machine, and TCP retransmissions were not recorded, so ICMP echo loss is only a reachability check. The intervals are exploratory and not corrected for multiple comparisons.
+    \item \textbf{Modelled metrics.} In the software model, delay and loss come from an M/M/1/K queue model and jitter from a heuristic; they are not packet measurements.
+    \item \textbf{Failure handling.} The fast-failover group protects only the first link of a flow, in the forward direction, and the controller has no handler for removed links (Section~\ref{sec:failover_test}); the select (WCMP) group is not used by the live controller and was not tested. The controller-endpoint test covers HTTP retry between processes on one host only.
+    \item \textbf{Operating limits.} One decision takes 0.216--0.279~ms on the test CPU, but link loads are polled every 1--3~s, so the state can be up to one polling interval old. The model was trained offline for @@DECISIONS@@ decisions (@@TRAIN_TIME@@~s); training it on live traffic would route badly while it explores. Per-flow rules use switch table entries, which are limited on hardware switches.
+    \item \textbf{Scope.} Five model fabrics, @@UNSEEN_N@@ unseen random meshes per test set and two Mininet topologies (@@MININET_VERSION@@ in the first run). The results do not establish behaviour on other network classes, on hardware or in production.
 \end{itemize}
 \subsection{Chapter Summary}
-In the closed-loop software model the trained D3QN router has a lower mean composite routing cost than all five classical routing methods (@@DQN_COST@@ versus @@BASE_COST@@ for the strongest, @@BASE_NAME@@), with lower mean delay and loss; @@CONSISTENCY_SENTENCE@@ It is cheaper than all of them on @@UNSEEN_CLS_WINS@@ of @@UNSEEN_N@@ unseen random meshes; @@MS_FAB_BEAT@@ of @@MS_N@@ independently trained models have a lower fabric cost than the best classical method (@@MS_UNSEEN_BEAT@@ of @@MS_N@@ on the unseen meshes). On this test set it does not beat the Greedy minimum-cost rule, which optimises the same cost one flow at a time: Greedy costs @@GREEDY_COST@@ on the fabrics, @@VS_GREEDY_ABS@@ than D3QN, and is cheapest on @@UNSEEN_GREEDY_WINS@@ of @@UNSEEN_N@@ meshes. @@FRESH_SENTENCE@@ @@MININET_SUMMARY@@
+\begin{itemize}
+    \item D3QN (base) has a lower mean routing cost than every classical method on the reference fabrics (@@DQN_COST@@ against @@BASE_COST@@ for @@BASE_NAME@@) and on unseen meshes, but it is level with the Greedy minimum-cost rule: dearer on the original test set, cheaper on the fresh one (Section~\ref{sec:fresh_test}).
+    \item Perfect knowledge of future flows would beat Greedy by 5--8\%, and a slow sampled-future planner beats it on development data (Section~\ref{sec:foresight}).
+    \item The final D3QN, taught by that planner, beats Greedy under heavy load on its own untouched test and ties under standard load (Section~\ref{sec:v4}); in Mininet it is close to Greedy on the Fat-Tree and clearly worse on the Tree (Section~\ref{sec:mininet_final}).
+    \item The evaluation is limited to a queue model and one emulated testbed (Section~\ref{sec:eval_limits}).
+\end{itemize}
 '''
 
 # ---------------------------------------------------------------------------
@@ -387,7 +259,7 @@ def _workload_text():
             "Paired differences in mean routing cost (baseline minus D3QN, so positive values favour D3QN) are: "
             + '; '.join(cost) + "." + reading +
             " Paired differences in mean delay are " + '; '.join(lat) +
-            ". Figure~\\ref{fig:multiseed_effects} shows all metrics.")
+            ".")
 
 
 def _consistency_sentence():
@@ -490,7 +362,6 @@ def _ablation_text():
         beat = [_ABL_NAMES.get(k, k) for k in ab if ab[k].get('routing_cost', {}).get('mean', float('inf')) < wsp]
         parts.append(f"On the same 25 instances the strongest baseline, WSP, costs {_f(wsp)}; "
                      f"{len(beat)} of the {len(ab)} variants are cheaper than it.")
-    parts.append("Figure~\\ref{fig:ablation_bootstrap} shows the intervals.")
     parts.append(_multiseed_ablation_text())
     return ' '.join(parts)
 
@@ -552,7 +423,7 @@ def _heldout_text():
                 ho = _np.mean(_np.array(d['held_out_raw']['routing_cost']), axis=0)
                 wp = _np.mean(_np.array(r['routing_cost_matrix']['WSP (Widest Path)']), axis=0)
                 txt += (f"; per fabric it is cheaper than WSP on {int((ho < wp).sum())} of {len(ho)}, so that mean is "
-                        "driven by the high-cost Tree fabric (Figure~\\ref{fig:held_out})")
+                        "driven by the high-cost Tree fabric")
             txt += ". "
     txt += (f"Its mean peak utilization is {_f(b['held_out_mean'], 1)}\\% versus {_f(b['in_curriculum_mean'], 1)}\\%, "
             f"and its mean delay {_f(l['held_out_mean'], 1)} versus {_f(l['in_curriculum_mean'], 1)}~ms.")
@@ -637,7 +508,11 @@ def _static_text():
     txt = ("\\textbf{Static protocols.} OSPF and Dijkstra SPF ignore load and keep using the jammed core. One of "
            f"them has the highest delay on {worst_lat} of {n} fabrics and the highest loss on {worst_loss} of {n}")
     if exceptions:
-        txt += "; the exceptions, with the worst algorithm in parentheses, are " + ", ".join(exceptions)
+        ex = {}
+        for e in exceptions:
+            topo, algo = e[:-1].split(' (')
+            ex.setdefault(algo, []).append(topo)
+        txt += "; " + "; ".join(f"on {_join(sorted(set(v)))} the worst is {k}" for k, v in ex.items())
     return txt + "."
 
 
@@ -695,8 +570,9 @@ def _mininet_section():
     rows = sorted(a['summaries'], key=lambda r: (r['topology'], r['protocol'], r['policy']))
     n = a['successful_trials']
     pols = [x for x in ('d3qn', 'greedy', 'llr', 'spf') if any(r['policy'] == x for r in rows)]
-    model_note = (r"These trials were run with the \textbf{deployed checkpoint} reported in Table~\ref{tab:tournament_results} "
-                  "(the model SHA-256 recorded by the run matches \\code{models/dqn_router.pth})."
+    model_note = (r"These trials were run with \textbf{D3QN (base)}, the model of Table~\ref{tab:tournament_results} "
+                  "(the model SHA-256 recorded by the run matches \\code{models/dqn_router.pth}); the final model was run "
+                  "later in a separate 200-trial matrix (Section~\\ref{sec:mininet_final})."
                   if mn['current_model'] else
                   r"\textbf{These trials were run with a previous model version}; they validate the controller and "
                   "forwarding pipeline but are not a measurement of the model in Table~\\ref{tab:tournament_results}, "
@@ -732,7 +608,7 @@ def _mininet_section():
 \label{sec:mininet_eval}
 A """ + str(n) + r"""-trial packet test was run in Linux network namespaces with Mininet and Open vSwitch (OpenFlow 1.3), using \code{EC499tests/reproduce_mininet_packet_experiment.py} (run \code{""" + str(a.get('source_run_id')) + r"""}). """ + model_note + r"""
 
-The design crosses two topologies (Fat-Tree and Tree with bypass links), two protocols (TCP and UDP constant-bit-rate), """ + _NUM.get(len(pols), str(len(pols))) + r""" routing policies (""" + _join([_MN_POL_LONG[x] for x in pols]) + r""") and 10 replicates in randomized order. Each trial records \code{iperf} throughput, UDP datagram loss, ICMP round-trip time and echo loss, Open vSwitch statistics and controller decision time. TCP retransmissions are not instrumented, so ICMP echo loss is a reachability diagnostic, not TCP loss. Intervals are 10,000-iteration bootstrap 95\% intervals from \code{analyze_mininet_measured_trials.py}. """ + (r"\textbf{Link-parameter limitation.} " + _rd.mininet_phrases()['link_note'] if _rd.mininet_phrases()['link_note'] else '') + r"""
+The design crosses two topologies (Fat-Tree and Tree with bypass links), two protocols (TCP and UDP constant-bit-rate), """ + _NUM.get(len(pols), str(len(pols))) + r""" routing policies (""" + _join([_MN_POL_LONG[x] for x in pols]) + r""") and 10 replicates in randomized order. Each trial records \code{iperf} throughput, UDP datagram loss, ICMP round-trip time and echo loss, Open vSwitch statistics and controller decision time. TCP retransmissions are not instrumented, so ICMP echo loss is a reachability diagnostic, not TCP loss. Intervals are 10,000-iteration bootstrap 95\% intervals from \code{analyze_mininet_measured_trials.py}; ICMP round-trip times and echo loss are kept in the analysis file and are not interpreted here. """ + (r"\textbf{Link-parameter limitation.} " + _rd.mininet_phrases()['link_note'] if _rd.mininet_phrases()['link_note'] else '') + r"""
 
 \begin{table}[htbp]
 \centering
@@ -749,27 +625,7 @@ Topology & Protocol & Policy & Throughput (Mbps) & UDP datagram loss (\%) \\
 \end{tabularx}
 \end{table}
 
-\begin{table}[htbp]
-\centering
-\caption{ICMP diagnostics and controller decision time: means and 95\% bootstrap intervals}
-\label{tab:mininet_diagnostics}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{l c c >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X}
-\toprule
-Topology & Protocol & Policy & RTT (ms) & ICMP echo loss (\%) & Decision time (ms) \\
-\midrule
-""" + t2 + r"""
-\bottomrule
-\end{tabularx}
-\end{table}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.88\textwidth]{mininet_measured_trials.png}
-\caption{Measured Mininet condition means: \code{iperf} throughput and UDP datagram loss by policy and topology.}
-\label{fig:mininet_measured_trials}
-\end{figure}
 
 Paired by replicate (positive values favour D3QN; 95\% intervals in brackets):
 \begin{itemize}
@@ -822,8 +678,8 @@ def _oracle_table():
             c = comp.get(a)
             cells.append(f"{_f(c['achieved_peak_util_pct'], 1)} ({_f(c['optimality_gap_pct'], 0)}\\%)" if c else '--')
         rows.append(f"{tid} & {_f(entry['theoretical_optimal_peak_pct'], 1)} & " + ' & '.join(cells) + " \\\\")
-    return ("\\begin{table}[htbp]\n\\centering\n\\caption{Peak utilization (\\%) on 20-flow static instances and gap to the "
-            "MILP optimum in parentheses.}\n\\label{tab:oracle}\n\\scriptsize\n"
+    return ("\\begin{table}[htbp]\n\\centering\n\\caption{Peak utilization (\\%) on 20-flow static instances and excess over the "
+            "MILP minimum in brackets (not an optimality gap for D3QN's own cost).}\n\\label{tab:oracle}\n\\scriptsize\n"
             "\\begin{tabularx}{\\textwidth}{l c *{4}{>{\\centering\\arraybackslash}X}}\n\\toprule\n"
             "\\textbf{Fabric} & \\textbf{MILP $\\alpha^*$} & \\textbf{Dijkstra SPF} & \\textbf{WSP} & \\textbf{LLR} & "
             "\\textbf{D3QN (base)} \\\\\n\\midrule\n" + '\n'.join(rows) + "\n\\bottomrule\n\\end{tabularx}\n\\end{table}\n")
@@ -1342,14 +1198,20 @@ def _mininet_final_section():
             "(\\code{EC499tests/check_mininet_first_decision.py}) shows why. On the empty network the round-1 model's predicted "
             "advantage for the shortest candidate, which uses one of the Tree's 30~Mbps bypass links, is 1.33, above its "
             "threshold of 1, and the final model's is 3.1, above its threshold of 0.5; both therefore override Greedy's longer "
-            "but faster path. The Tree's capacity tiers (100/50/30~Mbps with 2--8~ms delays) are unlike the training "
-            "topologies, and there the learned correction is wrong. ")
+            "but faster path. The topology itself is not new to the model: the same Tree, with the same 100/50/30~Mbps links "
+            "and delays, is one of the five training fabrics. What differs is the load. Every training workload starts with "
+            "half of the core at 90\\%, so in all 15,200 planner-labelled training states the busiest link is at least 90\\% "
+            "full, whereas a trial starts on an idle network that carries one background stream and one measured flow. The "
+            "first decision is therefore made in a state the model never saw, where its predicted advantage cannot be "
+            "trusted. ")
     if final and r1:
         body += (f"The earlier round-1 run gave the same picture (Tree, against Greedy: {pc(r1['pairs'], 'tree', 'tcp', 'd3qn_final_vs_greedy')} "
                  f"for TCP, {pc(r1['pairs'], 'tree', 'udp', 'd3qn_final_vs_greedy')} for UDP), so the retraining, which "
                  "gave the larger gain in the queue model, did not fix it. ")
-    body += ("The learned corrections therefore do not transfer to link-capacity patterns outside the training "
-             "distribution, and on this topology the packet-level results favour Greedy, not the planner-taught model. "
+    body += ("This is the most likely explanation of the loss, not a proven one: in the queue model the same model, started on "
+             "an idle Tree, was still cheaper than Greedy on average (Section~\\ref{sec:after_eval}), so the small number of "
+             "large flows in the packet trials may matter as well. On this topology the packet-level results favour Greedy, "
+             "not the planner-taught model. "
              + (f"Its mean decision time in the controller was {min(dec):.2f}--{max(dec):.2f}~ms. " if dec else '')
              + "Round-trip-time means include single trials of several hundred milliseconds or more for some policies and are "
              "not interpreted.\n")
@@ -1373,6 +1235,105 @@ Topology, protocol & """ + ' & '.join(l for _, l in pols) + r""" \\
 \end{table}
 
 """ + body)
+
+
+
+def _after_eval_section():
+    """Changes made after the packet trials (V4_PROTOCOL.md amendments 7 and 8)."""
+    d = _rd._logjson('v4_dev/load_support_check.json')
+    if not d:
+        return ''
+    S = d['summary']
+
+    def c(load, w, k):
+        e = S[f'{load}/{w}/{k}']
+        return f"{e['mean']:+.1f} [{e['ci95'][0]:+.1f}, {e['ci95'][1]:+.1f}]"
+    rows = '\n'.join(f"{int(100 * l)}\\% & {c(l, 'standard', 'none')} & {c(l, 'standard', 'box')} & {c(l, 'heavy', 'none')} & "
+                     f"{c(l, 'heavy', 'box')} \\\\" for l in (0.0, 0.3, 0.6, 0.9))
+    tree = [100 * (r['greedy'] - r['none']) / r['greedy'] for r in d['rows']
+            if r['fabric'] == 'tree' and r['load'] == 0.0 and r['workload'] == 'standard']
+    return (r"""
+\subsubsection{Changes Made After These Trials}
+\label{sec:after_eval}
+The following changes to the delivered software were made after the results above were known. No network weights were changed, no reported result was produced with them, and none of them has been measured in repeated packet trials (\code{EC499tests/V4_PROTOCOL.md}, amendments~7 and~8).
+
+\paragraph{Load guard.} The final D3QN may now override Greedy only if every feature of the state lies inside the range covered by its training data; otherwise Greedy's path is taken. The range comes from the training data alone (\code{models/dqn\_router\_v5\_range.json}). Table~\ref{tab:load_guard} compares the model with and without the guard in the queue model when the core starts at different loads, on development workloads that are not test data.
+
+\begin{table}[htbp]
+\centering
+\caption{Development check of the load guard: mean cost advantage over Greedy in \%, with 95\% bootstrap interval (positive = cheaper), by the load of the core at the start; five fabrics $\times$ five workload seeds.}
+\label{tab:load_guard}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Standard traffic} & \multicolumn{2}{c}{Heavy traffic} \\
+Core load at start & without guard & with guard & without guard & with guard \\
+\midrule
+""" + rows + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+
+On standard traffic the unguarded model is clearly worse than Greedy when the network starts idle or at 30\%, and the guard removes that loss; under heavy traffic the intervals of both versions include zero at these loads. At 90\%, where every test in this report starts, the guard changed nothing on the development workloads or on the validation set, so the queue-model results above are kept. The result differs between fabrics: on the idle Tree the unguarded model was still """ + f"{sum(tree) / len(tree):.1f}" + r"""\% cheaper than Greedy on standard traffic, so this check does not by itself explain the loss on the Mininet Tree. A packet run comparing the two versions was started and stopped early; it was not analysed.
+
+\paragraph{Link failures.} The controller now reacts when a switch port goes down: it removes the link and re-routes the running flows that used it. The test of Section~\ref{sec:failover_test} describes the controller without this handler. The handler was only checked by hand on the live Tree and Fat-Tree.
+
+\paragraph{Faults found in the controller.} Two faults were corrected that were present during the packet trials. When a switch held two rules for one flow, their counters were mixed, so the flow's measured rate could freeze at an old value; and a switch in the middle of a path could make a second routing decision for a flow that had already been routed. Both affect re-routing under any policy. Whether they changed decisions in the reported trials was not checked, which is a further limitation of the packet-level results.
+""")
+
+
+def _failover_section():
+    fo = _rd.failover()
+    if not fo:
+        return ''
+    C = fo['conditions']
+    rows = []
+    for key, ff, cut, proto in (('ff_on/cut_A/udp', 'on', 'A (first link)', 'UDP'), ('ff_on/cut_A/tcp', 'on', 'A (first link)', 'TCP'),
+                                ('ff_on/cut_A/udp/late', 'on', 'A, cut at 25 s', 'UDP'),
+                                ('ff_off/cut_A/udp', 'off', 'A (first link)', 'UDP'), ('ff_off/cut_A/tcp', 'off', 'A (first link)', 'TCP'),
+                                ('ff_on/cut_B/udp', 'on', 'B (next link)', 'UDP'), ('ff_on/cut_B/tcp', 'on', 'B (next link)', 'TCP'),
+                                ('ff_off/cut_B/udp', 'off', 'B (next link)', 'UDP'), ('ff_off/cut_B/tcp', 'off', 'B (next link)', 'TCP')):
+        c = C.get(key)
+        if not c:
+            continue
+        i = c['interruption_s']
+        rows.append(f"{ff} & {cut} & {proto} & {c['recovered']} of {c['n']} & {i['median']:.1f} [{i['min']:.1f}, {i['max']:.1f}] \\\\")
+    dg = fo['post_hoc_diagnostics']
+    tcp = C['ff_on/cut_A/tcp']
+    rev_bad = sum(x['reverse_path_uses_cut_link'] for x in dg['ff_on_cut_A_tcp_reverse_path'])
+    unp = dg['unprotected_recoveries']
+    n_unp = sum(C[k]['n'] for k in C if not k.startswith('ff_on/cut_A'))
+    before = [x for x in unp if x['interruption_s'] <= 1.0]
+    after = [x for x in unp if x['interruption_s'] > 1.0]
+    back = sum(bool(x['final_path_uses_cut_link']) for x in after)
+    e = fo['pre_registered_expectations']
+    late = C.get('ff_on/cut_A/udp/late', {})
+    return (r"""
+\subsubsection{Fast-Failover Group Test}
+\label{sec:failover_test}
+The fast-failover groups of Section~\ref{sec:group_tables} were switched off in the trials above, so they were tested separately in a run whose design and expected outcomes were written down before it started (\code{EC499tests/V4_PROTOCOL.md}, amendment~6; \code{EC499tests/failover_group_experiment.py}). The Fat-Tree carried one flow from h1 to h16 under the deployed configuration (final D3QN, measured-rate re-optimisation on, no background traffic), and one link of the flow's path, read from the installed OpenFlow rules, was taken down 8~s into a 20~s transfer. Cut~A is the first link out of the ingress switch, the one the group watches; cut~B is the next link, from the aggregation switch towards the core. Each combination of fast-failover on or off, cut A or B, and UDP at 20~Mbps or unlimited TCP was repeated 10 times in random order, and 10 further UDP trials cut link~A after 25~s, when the unused backup rules have passed their 15~s idle timeout (""" + str(sum(c['n'] for c in C.values())) + r""" trials, all completed). The receiver reported every 0.1~s. The \emph{interruption} is the time after the cut with a received rate below half of the reference (20~Mbps for UDP, the pre-cut mean for TCP), and a flow has \emph{recovered} if its rate over the last 5~s is at least 90\% (UDP) or 50\% (TCP) of the reference.
+
+\begin{table}[htbp]
+\centering
+\caption{Fast-failover test on the Fat-Tree: flows that recovered from the link cut, and interruption in seconds (median [min, max]; 12~s means no recovery before the end of the transfer).}
+\label{tab:failover}
+\small
+\begin{tabular}{lllcc}
+\toprule
+Fast-failover & Link cut & Protocol & Recovered & Interruption (s) \\
+\midrule
+""" + '\n'.join(rows) + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{The group protects the first link for traffic in the forward direction.} With fast-failover on, every UDP flow survived the cut of link~A without a single 0.1~s interval below half rate (""" + e['E1_ff_protects_first_link']['observed'] + r""", meeting the pre-registered expectation), and so did all """ + str(late.get('recovered', 0)) + r""" late cuts, so the idle timeout of the backup rules did not remove the protection within 25~s.
+    \item \textbf{It does not protect the return direction.} TCP recovered in only """ + f"{tcp['recovered']} of {tcp['n']}" + r""" of these trials. The group sits on the ingress switch of the h1$\to$h16 flow; the h16$\to$h1 path that carries TCP's acknowledgements is chosen separately and has its own group at the other end. In the """ + str(rev_bad) + r""" trials in which that return path used the cut link, the acknowledgements were lost and the transfer stalled; in the other """ + str(tcp['n'] - rev_bad) + r""" TCP was back at full rate within 0.4~s. This explanation was found after the run, from the controller logs.
+    \item \textbf{Nothing else handles a link failure.} Without fast-failover, or when the cut link is not the first one, the flow normally stopped for the rest of the transfer, because the controller has no handler for a removed link. """ + f"{len(unp)} of these {n_unp}" + r""" trials did recover, so the pre-registered expectations that none would were not met, but every one of them followed a measured-rate re-optimisation (Section~\ref{sec:reroute}) rather than any failure handling: in """ + str(len(before)) + r""" the flow had been moved off the link in the 1.5~s between reading the path and cutting it, and in """ + str(len(after)) + r""" the drop in measured rate made the controller re-decide and it happened to pick a path that avoids the dead link; in """ + str(back) + r""" of these it later moved the flow back onto that link, which it still treats as up.
+\end{itemize}
+The fast-failover group therefore works as designed, but only for the first link and one direction of a flow; it does not make the network tolerant of link failures. That would need a controller handler that removes failed links and recomputes the affected paths in both directions, or protection groups on every switch of both paths. The select (WCMP) group could not be tested at packet level, because the live controller never installs it (Section~\ref{sec:group_tables}).
+""")
 
 
 def _fresh_section():
@@ -1434,7 +1395,7 @@ _TOKENS = {
     '@@ORACLE_TABLE@@': _oracle_table(),
     '@@ORACLE_TIME@@': _oracle_time(),
     '@@ORACLE_TEXT@@': _oracle_text(),
-    '@@MININET_SECTION@@': _mininet_section() + _mininet_final_section(),
+    '@@MININET_SECTION@@': _mininet_section() + _mininet_final_section() + _failover_section() + _after_eval_section(),
     '@@HEAVY_SECTION@@': _heavy_section(),
     '@@FORESIGHT_SECTION@@': _foresight_section(),
     '@@V4_SECTION@@': _v4_section(),
@@ -1451,6 +1412,8 @@ _TOKENS = {
     '@@HELDOUT_TEXT@@': _heldout_text(),
     '@@SENSITIVITY_TEXT@@': _sensitivity_text(),
     '@@NTESTS@@': str(_rd.test_count()),
+    '@@N_E2E@@': str(_rd.all_test_counts()[1]), '@@N_API@@': str(_rd.all_test_counts()[2]),
+    '@@N_ALLT@@': str(sum(_rd.all_test_counts())),
     '@@ALLTESTS@@': '{} automated tests ({} unit, {} end-to-end, {} API)'.format(sum(_rd.all_test_counts()), *_rd.all_test_counts()),
     '@@DQN_COST@@': _f(_K['dqn_cost']), '@@BASE_COST@@': _f(_K['base_cost']), '@@OSPF_COST@@': _f(_K['ospf_cost']),
     '@@DQN_LAT@@': _f(_K['dqn_lat'], 1), '@@BASE_LAT@@': _f(_K['base_lat'], 1), '@@OSPF_LAT@@': _f(_K['ospf_lat'], 1),

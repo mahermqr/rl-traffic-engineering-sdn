@@ -419,6 +419,14 @@ class StateManager:
             else:  # same sample again, or the rule was replaced: keep the last good rate
                 mbps, pps = last.get('mbps', 0.0), last.get('pps', 0.0)
 
+        # Samples for display only: switches refresh their counters unevenly, so one poll interval can be ~15 % off.
+        hist = self.__dict__.setdefault('_rate_samples', {}).setdefault(key, [])
+        if hist and (switch_time < hist[-1][0] or bytes_count < hist[-1][1]):
+            hist.clear()
+        if not hist or switch_time - hist[-1][0] >= 0.05:
+            hist.append((switch_time, bytes_count, packets))
+        del hist[:-5]
+
         self.raw_flow_stats[key] = {
             'packets': packets,
             'bytes': bytes_count,
@@ -440,8 +448,50 @@ class StateManager:
             self.flow_paths = {}
         self.flow_paths[(dpid, src_ip, dst_ip)] = list(path)
 
+    def _smooth_rate(self, key):
+        """(Mbps, packets/s) over the last few polls for display; zero as soon as the counters stand still."""
+        h = self.__dict__.get('_rate_samples', {}).get(key) or []
+        if len(h) < 2 or h[-1][1] == h[-2][1]:
+            st = self.flow_stats.get(key, {})
+            return (0.0, 0.0) if len(h) >= 2 else (st.get('mbps', 0.0), st.get('pps', 0.0))
+        dt = h[-1][0] - h[0][0]
+        return (h[-1][1] - h[0][1]) * 8.0 / (1e6 * dt), (h[-1][2] - h[0][2]) / dt
+
+    def get_live_flow_records(self, max_age_sec=10.0, min_mbps=0.05):
+        """Running flows of a live network: one row per flow, read at its ingress switch.
+
+        Every switch on a path reports the flow, and a finished flow keeps its last rate; only the ingress
+        entry (the one with a routing decision) is used, and only while the switch still reports traffic.
+        ``mbps`` is what reaches the last switch, ``offered_mbps`` what enters the first; they differ when links drop.
+        """
+        now, records, paths = time.time(), [], dict(self.flow_paths)
+        for (dpid, src_ip, dst_ip), path in paths.items():
+            key = (dpid, src_ip, dst_ip)
+            st, raw = self.flow_stats.get(key), self.raw_flow_stats.get(key)
+            if not st or not raw or now - raw['timestamp'] > max_age_sec:
+                continue
+            # A packet that reached the controller from the middle of a path left a second decision: not a new flow.
+            if any(s == src_ip and t == dst_ip and d != dpid and dpid in p[1:] for (d, s, t), p in paths.items()):
+                continue
+            if self.ip_to_location.get(src_ip, (dpid, 0))[0] != dpid:      # not the sender's switch
+                continue
+            rate_in = self._smooth_rate(key)
+            if rate_in[0] < min_mbps:
+                continue
+            end = (path[-1], src_ip, dst_ip)
+            end_fresh = now - self.raw_flow_stats.get(end, {}).get('timestamp', 0.0) <= max_age_sec
+            rate_out = self._smooth_rate(end) if end_fresh else rate_in
+            records.append({
+                'dpid': dpid, 'src_ip': src_ip, 'dst_ip': dst_ip, 'packets': st.get('packets', 0),
+                'bytes': st.get('bytes', 0), 'mbps': round(min(rate_out[0], rate_in[0]), 2),
+                'offered_mbps': round(rate_in[0], 2), 'pps': round(rate_out[1], 1),
+                'path': ' \u2192 '.join(f's{n}' for n in path), 'path_nodes': list(path)})
+        return sorted(records, key=lambda r: -r['mbps'])
+
     def get_flow_records(self):
         """Returns structured flow table telemetry for REST and dashboard display."""
+        if getattr(config, 'RUNTIME_MODE', 'simulation') == 'live':
+            return self.get_live_flow_records()
         records = []
         with self._lock:
             flow_paths = dict(getattr(self, 'flow_paths', {}))
@@ -605,7 +655,11 @@ class StateManager:
         with self._lock:
             # End-to-end offered throughput counts each active flow once, not once per hop.
             total_mbps = sum(float(f.get('mbps', 0.0)) for f in list(self.active_dynamic_flows.values()))
-            if total_mbps == 0.0 and self.flow_stats:
+            live = getattr(config, 'RUNTIME_MODE', 'simulation') == 'live'
+            live_flows = self.get_live_flow_records() if live else []
+            if live:
+                total_mbps = sum(r['mbps'] for r in live_flows)
+            elif total_mbps == 0.0 and self.flow_stats:
                 unique_flows = {}
                 for (_dpid, src_ip, dst_ip), stats in list(self.flow_stats.items()):
                     key = (src_ip, dst_ip)
@@ -633,7 +687,11 @@ class StateManager:
             jains_index = float((sum_u ** 2) / max(1e-6, n * sum_sq_u)) if sum_sq_u > 0 else 1.0
             jains_index = min(1.0, max(0.0, jains_index))
 
-            active_cnt = len(self.active_dynamic_flows) if self.active_dynamic_flows else len({(k[1], k[2]) for k in list(self.flow_stats.keys())})
+            active_cnt = len(live_flows) if live else len(self.active_dynamic_flows) if self.active_dynamic_flows else len({(k[1], k[2]) for k in list(self.flow_stats.keys())})
+
+            if live:      # measured: what the last switch received against what entered the first one
+                offered = sum(r['offered_mbps'] for r in live_flows)
+                losses = [max(0.0, 100.0 * (1.0 - total_mbps / offered)) if offered > 0 else 0.0]
 
             summary = {
                 'total_throughput_mbps': round(float(total_mbps), 2),

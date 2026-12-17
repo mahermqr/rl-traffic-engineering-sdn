@@ -12,8 +12,8 @@ Reinforcement Learning for Adaptive Traffic Engineering in Software-Defined Netw
 8. [Implementation notes](#8-implementation-notes)
 
 Naming: **D3QN** is the final, planner-taught model (`models/dqn_router_v5.pth`); **D3QN (round 1)** is its first
-version (`models/dqn_router_v4.pth`); **D3QN (base)** is the original model (`models/dqn_router.pth`). The live
-controller routes with D3QN (base) by default (`SDN_ROUTING_POLICY=d3qn_final` selects the final model); the
+version (`models/dqn_router_v4.pth`); **D3QN (base)** is the original model (`models/dqn_router.pth`). `./run_live.sh`
+routes with the final D3QN; a controller started any other way uses D3QN (base) unless `SDN_ROUTING_POLICY=d3qn_final` is set; the
 dashboard's route predictor and tournament also offer D3QN when its model file is present.
 
 ## 1. What the system is
@@ -30,15 +30,31 @@ Deep Q-Network (D3QN).
 
 ## 2. Starting it
 
-Requirements: Linux (tested on Ubuntu), a Python virtual environment (`~/ec499_env`, `.venv` or `venv`) with
-`pip install -r requirements.txt`; Mininet and Open vSwitch for packet-level runs.
+Requirements: Linux (tested on Ubuntu 26.04) and two Python environments, because Ryu 4.34 does not run on Python 3.12 or
+later; Mininet and Open vSwitch for live mode.
 
 ```bash
-./run_system.sh
+python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
+python3.10 -m venv .venv-controller && .venv-controller/bin/python -m pip install -r requirements.txt
 ```
 
-This starts the Ryu controller on port 6633 and the dashboard on `http://localhost:8080`. Without `sudo` it also
-starts the traffic simulator (`simulate_live_traffic.py`); with `sudo` it starts the Mininet network instead.
+**Simulation** (software model, no Ryu or Mininet):
+
+```bash
+.venv/bin/python controller/web_dashboard.py --port 8080 --topo tree
+```
+
+**Live mode with Mininet** (Ryu, software switches and real traffic; asks for your password):
+
+```bash
+./run_live.sh            # or: ./run_live.sh fattree
+```
+
+In live mode the dashboard's buttons act on Mininet: Apply flow starts an iperf flow, Cut Link takes the link down, Heavy
+traffic loads the network, Reset restores it. Type `exit` at the `mininet>` prompt to stop.
+
+`./run_system.sh` is an older launcher. It looks for `ryu-manager` in the active or main environment, so it works only if that
+environment has a Python version Ryu supports. Without passwordless `sudo` it starts a traffic simulator instead of Mininet.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -47,9 +63,9 @@ starts the traffic simulator (`simulate_live_traffic.py`); with `sudo` it starts
 | `SDN_CONTROLLER_PORT` | `6633` | OpenFlow listening port |
 | `SDN_DEFAULT_TOPOLOGY` | `tree` | first topology (`tree`, `fattree`, `abilene`, `nsfnet`, `spineleaf`) |
 | `SDN_V4_MODEL_PATH` | `models/dqn_router_v5.pth` | final D3QN model used by the dashboard and the `d3qn_final` policy |
-| `SDN_ROUTING_POLICY` | `d3qn` | controller policy: `d3qn` (base), `d3qn_final`, `greedy`, `llr`, `spf` |
+| `SDN_ROUTING_POLICY` | `d3qn` (`d3qn_final` in `run_live.sh`) | controller policy: `d3qn` (base), `d3qn_final`, `greedy`, `llr`, `spf` |
 
-Example: `SDN_REST_PORT=9090 SDN_DEFAULT_TOPOLOGY=fattree ./run_system.sh`
+Example: `SDN_REST_PORT=9090 ./run_live.sh fattree`
 
 ## 3. The dashboard
 
@@ -81,9 +97,10 @@ the same code as `run_routing_tournament`, so it reproduces the benchmark number
 **Test faults.** *Cut Link*, *Degrade link* (10 % capacity) or *Traffic burst* change the network; new flows are
 then routed with the changed link state. *Restore Links* and *Reset* return to normal.
 
-**Test controller failover.** In the controller-pool dialog stop the primary or a standby controller and restart it.
-The measured failover times come from `./run_ha_test.sh` (client recovery about 22 ms in the saved run). The pool is
-active/standby: standbys do not replicate controller state, and packet loss during a failover was not measured.
+**Controller pool (simulation mode only).** In the controller-pool dialog stop the simulated primary or a standby and restart
+it. The saved time comes from `./run_ha_test.sh`: it starts three copies of the dashboard's REST server (not Ryu controllers),
+stops the active one and measures when a client request succeeds on the next (22 ms in the saved run). OpenFlow reconnection and
+packet loss were not measured. In live mode one Ryu controller runs.
 
 ## 5. REST API
 
@@ -105,19 +122,19 @@ active/standby: standbys do not replicate controller state, and packet loss duri
 ## 6. Tests
 
 ```bash
-./run_tests.sh                                   # 71 unit and integration tests
-cd EC499tests && python test_e2e_opaque_box.py  # 54 end-to-end tests against a running dashboard
-cd EC499tests && python test_challenger2_api_ha.py  # 16 API and controller-pool tests
-./run_ha_test.sh                                 # three-controller failover measurement
-./reproduce_all.sh                               # tests, then README, thesis, poster, slides and handout
+./run_tests.sh                                   # 76 unit and integration tests
+cd EC499tests && ../.venv/bin/python test_e2e_opaque_box.py  # 54 end-to-end tests
+cd EC499tests && ../.venv/bin/python test_challenger2_api_ha.py  # 16 API and controller-pool tests
+./run_ha_test.sh                                 # HTTP retry over three REST servers
+./reproduce_all.sh                               # tests, then README tables and thesis
 ```
 
 ## 7. Troubleshooting
 
-* **Port 8080 is in use.** Start on another port (`SDN_REST_PORT=8090 ./run_system.sh`) or stop the old process
+* **Port 8080 is in use.** Start on another port (`SDN_REST_PORT=8090 ./run_live.sh`) or stop the old process
   (`fuser -k 8080/tcp`).
-* **Simulator or Mininet?** With `sudo`, `./run_system.sh` runs Mininet with Open vSwitch; without it, the traffic
-  simulator drives the same controller and dashboard.
+* **Simulator or Mininet?** `./run_live.sh` runs Mininet with Open vSwitch. The header badge says whether the dashboard is live
+  or a simulation.
 * **Back to the starting state.** Press *Reset* in the dashboard or `POST /api/simulate/reset`.
 * **Figures for the report.** Saved plots are in `logs/plots/` (for example `routing_cdfs_latency_jitter.png`,
   `traffic_load_scaling_curves.png`, `pareto_weight_sensitivity.png`).
@@ -130,8 +147,11 @@ would all see the old, low load. When a flow is routed, the controller therefore
 links that decays with a half-life of 1.5 s, and the state uses the measured load plus this reservation.
 
 **Flow rules.** Every routed flow gets rules matching its source and destination IP. Flows below 5 Mbps get a
-15 s idle timeout (priority 10), flows of 5 Mbps or more a 60 s idle timeout (priority 20), all with a 120 s hard
-timeout, so short-lived small flows free their table entries sooner.
+60 s idle timeout (priority 10), flows of 5 Mbps or more a 180 s idle timeout (priority 20), all with a 120 s hard
+timeout by default (`SDN_FLOW_IDLE_TIMEOUT_MICE`, `SDN_FLOW_IDLE_TIMEOUT_ELEPHANT`, `SDN_FLOW_HARD_TIMEOUT`).
+
+**Queue model.** Delay and loss of a link come from an M/M/1/K queue with K = 256 packets, a service time equal to the link's
+base delay, and a waiting time capped at 1 s.
 
 **Reward-weight sensitivity.** `python EC499tests/ablate_reward_weights.py` places flows greedily under six weight
 profiles (a trade-off chart, not a ranking). The retraining sweep used in the thesis is

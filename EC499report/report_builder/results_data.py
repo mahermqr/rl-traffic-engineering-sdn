@@ -378,7 +378,8 @@ def per_fabric_classical(latex=True):
         rel = _pct(dq, cls[b])
         parts.append(f"{_short(topo)}: {b.split(' (')[0]}, D3QN {'+' if rel >= 0 else '−'}{abs(rel):.1f}%")
     n = len(d['topologies'])
-    s = (f"No single classical method is best on every fabric (best per fabric, and D3QN relative to it: "
+    s = (f"No single classical method is best on every fabric (best classical method per fabric, and D3QN's cost "
+         f"relative to that method: "
          + "; ".join(parts) + f"), so D3QN's mean is lower than each method's mean although the best classical "
          f"method for a given fabric beats it on {n - beaten} of {n} fabrics.")
     return s.replace('%', '\\%').replace('−', '$-$') if latex else s
@@ -390,9 +391,12 @@ def greedy_sentence(latex=True):
     if K['greedy_cost'] is None:
         return ''
     pct = K['vs_greedy_pct']
+    d = TOURNAMENT
+    le = [_short(t) for i, t in enumerate(d['topologies'])
+          if d['routing_cost'][DQN][i] <= d['routing_cost'][GREEDY][i] + 1e-9]
     s = (f"A greedy baseline that computes the same routing cost for every candidate path and takes the cheapest "
-         f"is a harder reference: D3QN's mean cost is {_rel(pct)} its {K['greedy_cost']:.2f}, and D3QN is at least as "
-         f"cheap on {K['greedy_topo_wins']} of {K['topo_count']} topologies, so the learned policy "
+         f"is a harder reference: D3QN's mean cost is {_rel(pct)} Greedy's {K['greedy_cost']:.2f}, and D3QN is at least as "
+         f"cheap as Greedy on {len(le)} of {K['topo_count']} fabrics" + (f" ({', '.join(le)})" if le else '') + ", so the learned policy "
          + ("matches one-step cost minimisation but does not beat it." if abs(pct) < 1 else
             "comes close to one-step cost minimisation but does not reach it." if pct > 0 else
             "improves on one-step cost minimisation."))
@@ -668,7 +672,11 @@ def mininet():
     # Runs made after the live link-spec fix store each trial's link_specs.json; older runs
     # used one assumed capacity/delay (SDN_DEFAULT_CAPACITY) for every discovered link.
     dirs = [t.get('raw_directory') for t in (trials or {}).get('trials', []) if t.get('raw_directory')]
-    link_specs = bool(dirs) and all(os.path.exists(os.path.join(PROJECT, d, 'link_specs.json')) for d in dirs)
+    # The raw logs (logs/mininet_trials/) are not published. Without them the check is impossible, so it is skipped:
+    # the reported run was made after the fix and each of its trials has the file.
+    raw_logs = any(os.path.isdir(os.path.join(PROJECT, d)) for d in dirs)
+    link_specs = bool(dirs) and (not raw_logs or
+                                 all(os.path.exists(os.path.join(PROJECT, d, 'link_specs.json')) for d in dirs))
     return {'analysis': analysis, 'environment': env, 'link_specs': link_specs,
             'current_model': bool(run_sha) and run_sha == current_sha and same_run}
 
@@ -693,7 +701,7 @@ def mininet_phrases():
                 continue
             key = 'd3qn' if ci[0] > 0 else 'baseline' if ci[1] < 0 else 'unclear'
             counts.setdefault(base, {'d3qn': 0, 'baseline': 0, 'unclear': 0})[key] += 1
-    version = 'the deployed model' if mn['current_model'] else 'a previous model version'
+    version = 'D3QN (base)' if mn['current_model'] else 'a previous model version'
     parts = [f"against {b}: D3QN better in {v['d3qn']}, {b} better in {v['baseline']}, no clear difference in "
              f"{v['unclear']}" for b, v in sorted(counts.items(), key=lambda kv: ('SPF', 'LLR', 'Greedy').index(kv[0]) if kv[0] in ('SPF', 'LLR', 'Greedy') else 9)]
     summary = (f"In {a['successful_trials']} packet-level Mininet trials with {version}, paired throughput and UDP-loss "
@@ -712,7 +720,8 @@ def mininet_phrases():
 
 def mininet_run_checks():
     """From the reported run's controller logs: (min, max) routing decisions per trial and the highest
-    measured rate used by a re-routing decision. None when the raw logs are not available."""
+    measured rate used by a re-routing decision. Without the raw logs, which are not published, the values
+    saved from them (data/mininet_run_checks.json) are used for the same run; otherwise None."""
     import re
     trials = _exp('mininet_measured_trials.json') or {}
     dirs = [t.get('raw_directory') for t in trials.get('trials', []) if t.get('raw_directory')]
@@ -720,7 +729,8 @@ def mininet_run_checks():
     for d in dirs:
         path = os.path.join(PROJECT, d, 'controller.log')
         if not os.path.exists(path):
-            return None
+            saved = _exp('mininet_run_checks.json') or {}
+            return saved.get('checks') if saved.get('run_id') == trials.get('environment', {}).get('run_id') else None
         text = open(path, encoding='utf-8', errors='replace').read()
         counts.append(len(re.findall(r'\[RoutingModule\] Policy=\S+ routing', text)))
         rates += [float(x) for x in re.findall(r'\[Reroute\] Policy=\S+ .*? at ([\d.]+) Mbps', text)]
@@ -990,3 +1000,8 @@ def mininet_final():
         r1.update(model='round1', name=ROUND1_NAME, round1=None,
                   path='logs/mininet_final/mininet_measured_analysis_final.json')
     return r1
+
+
+def failover():
+    """Fast-failover packet test (V4_PROTOCOL.md amendment 6), or None if it has not been analysed."""
+    return _logjson(os.path.join('failover_ff', 'failover_analysis.json'))

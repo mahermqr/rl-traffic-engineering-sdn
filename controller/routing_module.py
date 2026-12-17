@@ -82,11 +82,13 @@ class RoutingModule:
                 from v4_policy import V4Policy, default_model_path
             except ImportError:
                 from agent.v4_policy import V4Policy, default_model_path
-            self.final_policy = V4Policy(os.environ.get('SDN_V4_MODEL_PATH', default_model_path()))
+            guard = os.environ.get('SDN_D3QN_LOAD_GUARD', 'true').strip().lower() not in ('0', 'false', 'no')
+            self.final_policy = V4Policy(os.environ.get('SDN_V4_MODEL_PATH', default_model_path()), guard=guard)
             # Warm-up pass so the first routed flow does not pay PyTorch's lazy initialisation.
             import numpy as _np
             self.final_policy.advantages(_np.zeros(22, dtype=_np.float32), 0, 4)
-            self.logger.info("[RoutingModule] Loaded final D3QN (tau=%.2f)", self.final_policy.tau)
+            self.logger.info("[RoutingModule] Loaded final D3QN (tau=%.2f, load guard %s)", self.final_policy.tau,
+                             "on" if self.final_policy.range is not None else "off")
 
         self.logger.info(
             "[RoutingModule] Initialized policy=%s, D3QN mode=%s, device=%s",
@@ -163,6 +165,8 @@ class RoutingModule:
         # instead of deciding, reserving bandwidth and installing rules again for every packet.
         if self._forward_on_existing_path(datapath, msg, dpid, dst_dpid, src_ip, dst_ip):
             return
+        if self._forward_mid_path(datapath, msg, dpid, src_ip, dst_ip):
+            return
 
         # Discover diversity-aware candidate paths using StateManager
         candidate_paths = self.state_manager.get_candidate_paths(dpid, dst_dpid, k=self.k_candidate_paths)
@@ -231,6 +235,27 @@ class RoutingModule:
 
         actions = [parser.OFPActionOutput(out_port)]
         self._send_packet_out(datapath, msg, actions)
+
+    def _forward_mid_path(self, datapath, msg, dpid, src_ip, dst_ip, now=None):
+        """Packet-in from a switch in the middle of a routed flow's path; True if it was handled.
+
+        The path is decided once, at the sender's switch.  A second decision here would be re-routed on its own later
+        and could contradict the first one.  If this switch lost its rule, the rest of the path is installed again.
+        """
+        ingress = self.state_manager.ip_to_location.get(src_ip, (None, None))[0]
+        rec = self.active_flows.get((ingress, src_ip, dst_ip)) if ingress not in (None, dpid) else None
+        if not rec or dpid not in rec['path'][1:-1]:
+            return False
+        rest = rec['path'][rec['path'].index(dpid):]
+        graph = self.state_manager.graph
+        if any(not graph.has_edge(u, v) or 'port' not in graph[u][v] for u, v in zip(rest, rest[1:])):
+            return False
+        now = time.time() if now is None else now
+        if now - rec.get('installed_at', rec['decided_at']) > float(getattr(config, 'FLOW_PACKET_IN_DEDUP_SEC', 5.0)):
+            self._install_path(rest, rec['dst_port'], rec['dst_mac'], ip_src=src_ip, ip_dst=dst_ip,
+                               is_elephant=rec['is_elephant'])
+        self._send_packet_out(datapath, msg, [datapath.ofproto_parser.OFPActionOutput(graph[dpid][rest[1]]['port'])])
+        return True
 
     def _forward_on_existing_path(self, datapath, msg, dpid, dst_dpid, src_ip, dst_ip, now=None):
         """Forward a duplicate packet-in of a recently routed flow; True if it was handled."""
@@ -357,6 +382,46 @@ class RoutingModule:
             rec['installed_at'] = now
             rec['reroutes'] += 1
             sm.record_flow_path(ingress, src_ip, dst_ip, new_path)
+            sm.reroute_count = getattr(sm, 'reroute_count', 0) + 1
+            moved += 1
+        return moved
+
+    def forget_flows(self):
+        """Delete the IPv4 rules of all flows on every switch, with their records (after the traffic was stopped).
+
+        Rules outlive their traffic by up to a minute; a new flow between the same hosts would silently reuse them.
+        """
+        for dp in list(self.controller.datapaths.values()):
+            ofp, parser = dp.ofproto, dp.ofproto_parser
+            dp.send_msg(parser.OFPFlowMod(datapath=dp, command=ofp.OFPFC_DELETE, out_port=ofp.OFPP_ANY, out_group=ofp.OFPG_ANY,
+                                          match=parser.OFPMatch(eth_type=ether_types.ETH_TYPE_IP)))
+        sm = self.state_manager
+        for store in (self.active_flows, sm.flow_paths, sm.flow_stats, sm.raw_flow_stats, sm.__dict__.get('_rate_samples', {})):
+            store.clear()
+        self.logger.info("[RoutingModule] Flow rules and records cleared")
+
+    def handle_link_down(self, u, v):
+        """Re-route the running flows whose path used the failed link; returns how many were moved."""
+        sm, moved, now = self.state_manager, 0, time.time()
+        for key, rec in list(self.active_flows.items()):
+            if not any({a, b} == {u, v} for a, b in zip(rec['path'], rec['path'][1:])):
+                continue
+            ingress, src_ip, dst_ip = key
+            seen = sm.raw_flow_stats.get(key, {}).get('timestamp', rec['installed_at'])
+            candidate_paths = sm.get_candidate_paths(ingress, rec['dst_dpid'], k=self.k_candidate_paths)
+            if not candidate_paths or now - max(seen, rec['installed_at']) > 15.0:
+                self.active_flows.pop(key, None)      # finished, or no route left: decide afresh if it returns
+                sm.flow_paths.pop(key, None)
+                continue
+            decision = self._decide(ingress, rec['dst_dpid'], candidate_paths, rec['demand'])
+            path = decision.get('path')
+            if decision.get('status') != 'success' or not path:
+                continue
+            self._install_selected(path, candidate_paths, ingress, rec['dst_port'], rec['dst_mac'],
+                                   src_ip, dst_ip, rec['src_mac'], rec['is_elephant'])
+            self.logger.info("[LinkDown] %s -> %s: %s -> %s", src_ip, dst_ip, rec['path'], list(path))
+            rec.update(path=list(path), decided_at=now, installed_at=now)
+            sm.record_flow_path(ingress, src_ip, dst_ip, path)
             sm.reroute_count = getattr(sm, 'reroute_count', 0) + 1
             moved += 1
         return moved
@@ -514,7 +579,8 @@ class RoutingModule:
     def install_fast_failover_path(self, primary_path, backup_path, final_port, eth_dst, ip_src=None, ip_dst=None, group_id=600):
         """
         Installs an OpenFlow 1.3 OFPGT_FF (Fast Failover) Group on the ingress switch.
-        Switches instantaneously to backup_path in hardware if primary watch port goes down.
+        Open vSwitch uses the backup bucket when the primary watch port goes down, without a controller
+        round-trip. Not enabled in the reported packet trials and not evaluated.
         """
         ingress_dpid = primary_path[0]
         dp_ingress = self.controller.datapaths.get(ingress_dpid)

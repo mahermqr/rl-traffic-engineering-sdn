@@ -100,3 +100,96 @@ tested captured it. v4 tries improved learning methods (chosen after a literatur
    points); Fat-Tree TCP +0.7 [+0.3, +1.2] Mbps, Fat-Tree UDP +0.6 [-0.1, +1.3] Mbps. The Tree loss repeats the
    round-1 result and the offline first-decision check (advantage 3.1 > tau = 0.5 for the 30 Mbps bypass path).
    Reported as is; no model was changed.
+6. (2026-12-09, before any trial.) Packet-level test of the OpenFlow fast-failover groups, which were switched off
+   in every earlier trial and are reported in the thesis as "implemented, not evaluated". This tests a controller
+   feature, not a routing model; no model, test set or earlier result is touched.
+   - Code reading before the design: the fast-failover (FF) group is installed only on the ingress switch and
+     watches that switch's own egress port, so it can only protect the first link of a path; the backup path's
+     downstream rules are ordinary "mice" rules with a 15 s idle timeout; the controller has no handler for link
+     removal, so with FF off nothing reroutes a flow after a link cut. The select (WCMP) group is never called by
+     the live controller (`install_wcmp_multipath` has no caller), so it cannot be tested at packet level without
+     new code; the thesis will say so instead of testing it.
+   - Design (`EC499tests/failover_group_experiment.py`, output `logs/failover_ff/`): Mininet Fat-Tree (k = 4, the
+     emulated link sizes loaded as in amendment 5), deployed configuration (`SDN_ROUTING_POLICY=d3qn_final`,
+     measured-rate re-routing on), no background traffic, one flow h1 -> h16; as in the earlier runs, a
+     2 s unscored TCP warm-up from h1 to h16 installs the path before the measured transfer. Factors: FF on / off
+     (`SDN_ENABLE_FAST_FAILOVER`) x cut location (A: the first link of the flow's path out of the ingress switch,
+     the one the FF group watches; B: the next link, from the first aggregation switch towards the core) x protocol
+     (UDP at 20 Mbps; TCP unlimited) x 10 replicates = 80 trials, random order, seed 2071. The cut link is found at
+     run time from the installed OpenFlow state (ingress flow entry, FF group bucket 0, next switch's flow entry)
+     and taken down with `configLinkStatus(..., 'down')` 8 s into a 20 s transfer. Secondary condition (10 more
+     trials, same random order): FF on, cut A, UDP, cut 25 s into a 35 s transfer, to test whether protection
+     survives the 15 s idle timeout of the unused backup rules.
+   - Measurements: receiver-side iperf reports every 0.1 s. Interruption = total time after the cut in 0.1 s
+     intervals with received rate below 50 % of the reference (UDP: 20 Mbps; TCP: the flow's mean rate in the 5 s
+     before the cut). Recovered = mean rate in the last 5 s at least 90 % (UDP) / 50 % (TCP) of the reference.
+     Also recorded: UDP datagram loss, the FF group and buckets found, and OVS dumps before and after the cut.
+   - Expectations written now: (E1) FF on + cut A recovers in at least 9 of 10 UDP trials with interruption
+     of at most 1 s; (E2) FF off + cut A does not recover; (E3) cut B does not recover with FF on or off. A trial in
+     which no FF group is found when FF is on is counted as not protected. The run is done once and reported
+     whatever it shows; the controller is not changed before the run is reported.
+   - Smoke test (before the run): up to 3 trials with `--limit 3` (`logs/failover_ff/smoke_*`) check only that the
+     runner finds the path, cuts the link and parses the receiver output. They are not analysed or reported; any
+     runner bug they reveal is fixed and listed here before the full run.
+     Smoke test 1 (`smoke_20261209T125247Z`): path finding and the cut worked; the UDP client never started because
+     the UDP options were placed between `-c` and the destination address. Fixed; smoke test repeated.
+     Smoke test 2 (`smoke_20261209T125640Z`): all three trials ran and parsed correctly. Full run started (2026-12-09).
+   Result (2026-12-09): run `logs/failover_ff/failover_20261209T130036Z_seed2071`, 90 of 90 trials completed, analysis
+   `logs/failover_ff/failover_analysis.json`. (E1) met: with FF on, a cut of the first link left the UDP flow
+   uninterrupted at 0.1 s resolution in 10 of 10 trials, and also in 10 of 10 late cuts (25 s), so the 15 s idle
+   timeout of the backup rules did not remove the protection. Not pre-registered as an expectation: with FF on and
+   cut A, TCP recovered in only 5 of 10 trials (each within 0.4 s); in all 5 failures, and in none of the
+   successes, the reverse path chosen for h16 -> h1 used the cut link, so the acknowledgements were lost - the
+   group protects only the forward direction at the ingress switch. (E2) not met: 1 of 20 FF-off cut-A trials
+   recovered (TCP, after 3.6 s). (E3) not met: 8 of 40 cut-B trials recovered. Reading the controller logs and the
+   OVS dumps after the run: every one of these 9 recoveries followed a measured-rate re-optimisation of the flow
+   (Section "Measured-Rate Re-Optimisation"), not any failure handling. In 3 trials (interruption at most 0.7 s)
+   the flow was moved in the 1.5 s between reading the path and the cut; in 6 it was moved after the cut, when its
+   measured rate fell, to a candidate that happened to avoid the dead link, and in 3 of these it was later moved
+   back onto it, because the controller still treats the link as up. Reported as is; the controller was not changed.
+7. (2026-12-14, before any trial listed here.) Load guard of the final D3QN, and a corrected explanation.
+   - Correction: the thesis and amendment 5 explained the loss on the Mininet Tree by link capacities "unlike the
+     training topologies". That is wrong. The Tree with the same 100/50/30 Mbps links and delays is one of the five
+     training fabrics. What was never trained is the LOAD: all training, validation and test workloads of the queue
+     model start with half of the core at 90 %, so in all 15,200 planner-labelled training states the busiest link
+     is at least 90 % full. Mininet starts with an idle network. Offline, the model keeps the good path over the core
+     when the core is at 90 % and wrongly avoids it when the network is idle.
+   - This was found after the results of amendment 5 were known, while looking at a wrong decision on the live
+     dashboard. The change below is therefore post hoc.
+   - Change (decision rule only, the network weights and tau are unchanged): the model may override Greedy only if
+     every feature of the state (existing candidates and the two global features) is inside the minimum-maximum range
+     of the training states; otherwise Greedy's path is taken. The range comes from the training data alone
+     (`models/dqn_router_v5_range.json`, `EC499tests/make_training_range.py`).
+   - Development check (seeds 3001-3005, five fabrics, never test data; `EC499tests/dev_load_support_check.py`,
+     `logs/v4_dev/load_support_check.json`): gain over Greedy of the unguarded / guarded model when the core starts
+     at 0 %: standard -6.0 / +1.7 %, heavy -3.9 / -1.0 % (interval includes zero); at 90 %: identical (+1.7 %, +2.3 %).
+     A simpler rule on the network peak alone gave the same result within the intervals; the stricter one was chosen.
+     The validation score is unchanged. Because every queue-model test starts at 90 %, where the guard changed no
+     decision on development and validation data, the queue-model test results are kept and not rerun.
+   - Packet trials: the matrix of amendment 5 (2 topologies x TCP/UDP x 10 replicates, random order, same rates and
+     durations) with three policies: Greedy, the final D3QN with the guard, and the final D3QN without it. 120 trials,
+     new seed 2081, output `logs/mininet_guard/`.
+   - Expectations written now: (G1) with the guard the Tree loss disappears: for TCP and UDP the paired throughput
+     difference to Greedy is not significantly below zero; (G2) without the guard the loss repeats; (G3) on the
+     Fat-Tree the guarded model is not significantly worse than Greedy. No gain over Greedy is expected, because the
+     guard mostly follows it on a lightly loaded network. Run once and reported whatever it shows.
+   Outcome (2026-12-14): the run was stopped at the author's request after 12 of 120 trials (`logs/mininet_trials/mininet_20261214T033404Z_seed2081`), before any
+   result was looked at. The partial run is not analysed or reported. The load guard is therefore tested only on
+   development and validation data in the queue model, not with packets.
+8. (2026-12-14.) Controller and dashboard changes for live mode, after all reported packet trials. No model changed.
+   - The controller now reacts to a switch port going down: it removes the link from the topology and re-routes the
+     running flows that used it (`SDN_HANDLE_LINK_DOWN`, default on). The results of amendment 6 describe the
+     controller without this handler; its runner switches the handler off so that the experiment can be repeated. The
+     new handler was only checked by hand on the live Tree, not measured in trials.
+   - Telemetry fault fixed: when a switch held two rules for one flow (the active one and an older or backup rule of
+     lower priority), their counters were mixed and the measured rate could freeze at an old value. Only the
+     higher-priority rule is read now. Earlier packet trials ran with the old behaviour; whether it changed any
+     re-routing decision in them was not checked.
+   - A flow's path is now decided only at the sender's switch. Before, a switch in the middle of the path whose rule had
+     not arrived yet made its own decision for the same flow and re-routed it separately later. The earlier packet
+     trials ran with the old behaviour; its effect on them was not measured.
+   - Dashboard buttons act on Mininet through `topology/mininet_control.py` (localhost only, fixed operations).
+   - Correction to amendment 7 (2026-12-14): the idle start is the most likely explanation of the Mininet Tree loss, not a
+     proven one. In `logs/v4_dev/load_support_check.json` the unguarded model started on an idle Tree is still 4.7 %
+     cheaper than Greedy on standard traffic in the queue model. The sentence there about the "good path" at 90 % core
+     load described one decision and is not evidence for the cause.

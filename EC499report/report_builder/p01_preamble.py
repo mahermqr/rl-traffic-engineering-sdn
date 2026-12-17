@@ -428,56 +428,36 @@ def _abstract_caveat():
 
 
 def _short_abstract():
-    """One-paragraph abstract (department template: one paragraph, at most 500 words). Numbers come from the saved results."""
+    """One-paragraph abstract (department template: one paragraph, at most 500 words).
+
+    Kept to a few headline numbers; all of them come from the saved results."""
     P = '\\%'
     base = _K['best_baseline'].split(' (')[0]
-    vg = _K['vs_greedy_pct']
-    fr = _rd.fresh_test()
-    fg = fr['workloads']['standard']['fabric']['vs_greedy_pct'] if fr else None
-
-    def dear(x):
-        return f"{abs(x):.1f}{P} {'dearer' if x > 0 else 'cheaper'}"
     txt = ("Uneven traffic loads congest some network links while other routes stay idle. This project builds a "
            "software-defined networking (SDN) prototype in which a reinforcement-learning agent chooses the route of "
-           "every new flow. A Ryu OpenFlow~1.3 controller, a network-state manager, a web dashboard, an active/standby "
-           "controller pool and an automated test suite were implemented in Python and tested in a closed-loop network "
-           "model and in Mininet with Open vSwitch. The agent, a dueling double deep Q-network (D3QN), picks one of up "
-           "to four candidate paths from a 22-feature state that includes the load and routing cost each path would have "
-           "with the flow placed; a single reward combines utilisation, delay, jitter, loss and hop count. "
-           f"A first version, D3QN (base), has a mean routing cost of {_K['dqn_cost']:.2f} on five reference topologies "
-           f"versus {_K['base_cost']:.2f} for the best of five classical methods ({base}) and beats all five on "
-           f"{_K['unseen_classical_wins']} of {_K['unseen_count']} unseen random topologies, but it does not reliably beat "
-           f"a greedy rule that takes the path with the lowest cost after placement ({dear(vg)} on the original test set"
-           + (f", {dear(fg)} on a fresh one" if fg is not None else '') + "). ")
-    fs = _rd.foresight()
-    if fs:
-        txt += ("A rollout analysis shows that knowing the future flows would beat that rule by "
-                f"{fs['summary']['standard']['rollout_gain_over_greedy_pct']['mean']:.1f}--"
-                f"{fs['summary']['heavy']['rollout_gain_over_greedy_pct']['mean']:.1f}{P}. ")
+           "every new flow, and tests whether learning does better than simple routing rules. A Ryu OpenFlow~1.3 "
+           "controller, a network-state manager, a web dashboard and automated tests were implemented in Python and "
+           "evaluated in a closed-loop network model and in Mininet with Open vSwitch. The agent, a dueling double deep "
+           "Q-network (D3QN), picks one of up to four candidate paths using 22 features that include the cost each path "
+           "would have once the flow is placed. "
+           f"The first version, D3QN (base), has a lower mean routing cost than five classical methods "
+           f"({_K['dqn_cost']:.2f} against {_K['base_cost']:.2f} for the best, {base}), but it is only level with a greedy "
+           "rule that takes the path with the lowest cost after placement. An analysis with perfect knowledge of future "
+           "flows shows that the greedy rule can be beaten, but only by planning ahead. The final D3QN therefore learns "
+           "from a slow look-ahead planner when to override the greedy rule. ")
     t3, r3 = _rd.final_untouched()
     if r3:
-        vd = r3['verdict']
         h, st = r3['gain']['heavy/fabric'], r3['gain']['standard/fabric']
-        word = {'beats Greedy': 'beats', 'tie with Greedy': 'ties with', 'worse than Greedy': 'is worse than'}
-        txt += ("The final D3QN therefore learns from a slower look-ahead planner when to override the greedy rule. On a "
-                f"test set fixed before it was trained and evaluated once, it {word[vd['heavy']]} that rule on heavy traffic "
-                f"({h['mean']:.1f}{P} cheaper, 95{P} interval {h['ci95'][0]:.1f} to {h['ci95'][1]:.1f}) and "
-                f"{word[vd['standard']]} it on standard traffic ({st['mean']:.1f}{P}, interval {st['ci95'][0]:.1f} to "
-                f"{st['ci95'][1]:.1f}); it is never significantly worse on two further test sets. ")
-        rows = _rd.final_model_table_rows()
-        if rows:
-            r0 = rows[0]
-            txt += (f"On the original test set it costs {r0[1]:.2f}, against {r0[3]:.2f} for the greedy rule and "
-                    f"{r0[5]:.2f} for {r0[4]}. ")
-    m = _rd.mininet_phrases()
-    c = m.get('counts', {})
-    if m['n'] and 'SPF' in c:
-        n = sum(c['SPF'].values())
-        txt += (f"In {m['n']} packet-level Mininet trials the base agent is better than shortest-path routing in "
-                f"{c['SPF']['d3qn']} of {n} paired comparisons, but not better than least-loaded or greedy routing. ")
-    return txt + ("The main limitations are model-based evaluation, a small candidate-path set and the absence of "
-                  "hardware tests.")
-
+        txt += (f"On a test set fixed before it was trained, it is {h['mean']:.1f}{P} cheaper than the greedy rule under "
+                f"heavy traffic (95{P} interval {h['ci95'][0]:.1f} to {h['ci95'][1]:.1f}) and level with it under standard "
+                "traffic. ")
+    m = _rd.mininet_final()
+    if m:
+        txt += ("In packet-level Mininet trials it matches the greedy rule on a Fat-Tree but is clearly worse on a Tree; "
+                "the trials start from an idle network, whereas the model was trained only on congested ones. ")
+    return txt + ("The gain from learning is therefore small and shown only for congested networks. The main "
+                  "contributions are a working, reproducible platform and an evaluation that compares a learned router "
+                  "with the greedy rule that optimises its own objective, on test data fixed in advance.")
 
 for _tok, _val in {
     '@@SHORT_ABSTRACT@@': _short_abstract(),
