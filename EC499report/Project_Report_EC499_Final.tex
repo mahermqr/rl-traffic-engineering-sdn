@@ -1959,12 +1959,13 @@ Switches & Links & Hosts & Start-up (s) & Switches found & Links found & Pings r
 62 & 117 & 40 & 164 & 62/62 & 117/117 & 182/182 & 370 \\
 118 & 225 & 80 & 318 & 118/118 & 225/225 & 182/182 & 371 \\
 230 & 441 & 160 & 893 & 230/230 & 441/441 & 156/156 & 375 \\
+342 & 657 & 240 & 1585 & 342/342 & 657/657 & 132/132 & 381 \\
 454 & 873 & 320 & 2689 & 454/454 & 423/873 & 0/156 & 1550 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Up to 230 switches and 441 links every switch and link was discovered and every sampled ping was answered; the controller used at most 7\% of one core and about 375~MB. Start-up time grows faster than the network (about 2.4~s per switch at 34 switches and 3.9~s at 230), mostly for creating the shaped links. At 454 switches the run failed twice: all switches connected, but at most 423 of 873 links were discovered and no host could reach another (start-up alone took 2689~s). The second attempt left the dashboard API alone during discovery, so the dashboard was not the cause. Open vSwitch disconnected the switches repeatedly because the controller did not answer its 5-second inactivity probe. With the probe raised to 60~s the reconnection storm stopped, but the link count stayed the same and all switches again timed out together about two minutes later, while the controller used only about a fifth of one core. The single-threaded Ryu event loop therefore stops serving the switches at this size; the cause inside the controller was not isolated. The prototype's practical limit on this machine lies between 230 and 454 switches.
+Up to 342 switches and 657 links every switch and link was discovered and every sampled ping was answered; the controller used at most 7\% of one core and about 381~MB. Start-up time grows faster than the network (about 2.4~s per switch at 34 switches and 4.6~s at 342), mostly for creating the shaped links. At 454 switches the run failed twice: all switches connected, but at most 423 of 873 links were discovered and no host could reach another (start-up alone took 2689~s). The second attempt left the dashboard API alone during discovery, so the dashboard was not the cause. Open vSwitch disconnected the switches repeatedly because the controller did not answer its 5-second inactivity probe. With the probe raised to 60~s the reconnection storm stopped, but the link count stayed the same and all switches again timed out together about two minutes later, while the controller used only about a fifth of one core. The single-threaded Ryu event loop therefore stops serving the switches at this size; the cause inside the controller was not isolated. The prototype's practical limit on this machine lies between 342 and 454 switches.
 
 
 \subsection{Peak Utilisation Compared with a MILP Optimum}

@@ -48,7 +48,7 @@ python3.10 -m venv .venv-controller && .venv-controller/bin/python -m pip instal
 
 ```bash
 ./run_live.sh            # or: ./run_live.sh fattree | abilene | nsfnet | spineleaf | business | random
-                         # business size: SDN_BUSINESS_SCALE=s gives 6 + 14s switches (live tested up to 230)
+                         # business size: SDN_BUSINESS_SCALE=s gives 6 + 14s switches (live tested up to 342)
 ```
 
 In live mode the dashboard's buttons act on Mininet: Apply flow starts an iperf flow, Cut Link takes the link down, Heavy

@@ -333,9 +333,10 @@ larger ones the plain Greedy rule is better.
 | 62 | 117 | 164 s | 117/117 | 182/182 |
 | 118 | 225 | 318 s | 225/225 | 182/182 |
 | 230 | 441 | 893 s | 441/441 | 156/156 |
+| 342 | 657 | 1585 s | 657/657 | 132/132 |
 | 454 | 873 | 2689 s | 423/873 | 0/156 |
 
-Works up to 230 switches. At 454 the Ryu event loop stops answering the switches (Open vSwitch inactivity-probe disconnects), link discovery stalls and no host can reach another; `logs/business_live_scale.json` has the details.
+Works up to 342 switches. At 454 the Ryu event loop stops answering the switches (Open vSwitch inactivity-probe disconnects), link discovery stalls and no host can reach another, in two attempts; `logs/business_live_scale.json` has the details.
 
 ---
 

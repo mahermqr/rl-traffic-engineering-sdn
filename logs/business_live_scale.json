@@ -9,7 +9,7 @@
   "ryu": "4.34",
   "python_controller": "3.11"
  },
- "largest_working_switches": 230,
+ "largest_working_switches": 342,
  "first_failing_switches": 454,
  "runs": [
   {
@@ -66,6 +66,21 @@
    "ping_received": 156,
    "controller_cpu_pct": 3.1,
    "controller_rss_mb": 375,
+   "outcome": "ok"
+  },
+  {
+   "scale": 24,
+   "switches": 342,
+   "links": 657,
+   "hosts": 240,
+   "startup_s": 1585,
+   "discovered_switches": 342,
+   "discovered_links": 657,
+   "ping_sent": 132,
+   "ping_received": 132,
+   "controller_cpu_pct": 4.6,
+   "controller_rss_mb": 381,
+   "switch_connect_events": 342,
    "outcome": "ok"
   },
   {
