@@ -118,9 +118,9 @@ def cost_slide(F, logos, T, label):
         cells.append(cell)
     vs_ospf = [100 * (allpol(p, k)[OS] - allpol(p, k)[FIN]) / allpol(p, k)[OS] for p in ('standard', 'heavy') for k in keys]
     ex = {p: [100 * (allpol(p, k)[FIN] - allpol(p, k)[GR]) / allpol(p, k)[GR] for k in keys] for p in ('standard', 'heavy')}
-    s = Slide(F, logos, 'Backup · Enterprise network', 'Backup · enterprise network, 20–454 switches',
+    s = Slide(F, logos, 'Backup · Enterprise network', f"Backup · enterprise network, {R['standard'][keys[0]]['switches']}–{R['standard'][keys[-1]]['switches']} switches",
               f"On a company network D3QN costs {min(vs_ospf):.0f}–{max(vs_ospf):.0f} % less than OSPF,\n"
-              "but Greedy pulls ahead as the network grows",
+              "but Greedy is cheaper at every size",
               'logs/all_topologies_tournament.json · EC499tests/evaluate_all_topologies.py', label)
     s.text(71, 222, 'HQ campus · data centre · WAN edge · branches with a small private line and a large internet VPN · '
                     'never used in training', 13, GREY, va='center')
@@ -133,8 +133,8 @@ def cost_slide(F, logos, T, label):
            13, GREY, 'mono', va='center')
     s.box(71, yend + 50, 1297, 50, fc=NOTE_BG, ec=NOTE_EDGE)
     s.text(91, yend + 75,
-           f"Gap to Greedy grows with size: standard {ex['standard'][0]:+.1f} % → {ex['standard'][-1]:+.1f} %, heavy "
-           f"{ex['heavy'][0]:+.1f} % → {ex['heavy'][-1]:+.1f} %. Trained on networks of at most 20 nodes; on much larger "
+           f"Gap to Greedy: standard {ex['standard'][0]:+.1f} % at 20 switches, up to {max(ex['standard']):+.1f} %; heavy "
+           f"{ex['heavy'][0]:+.1f} %, up to {max(ex['heavy']):+.1f} %. Trained on networks of at most 20 nodes; on larger "
            "ones plain Greedy is the better choice.", 13, INK, va='center')
     return s
 

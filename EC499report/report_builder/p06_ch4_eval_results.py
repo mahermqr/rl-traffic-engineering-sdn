@@ -1216,9 +1216,11 @@ Topology & Switches & D3QN & Greedy & OSPF & D3QN & Greedy & OSPF \\
             + f"Over the {n} topology--workload pairs the final D3QN is cheaper than OSPF in {beat_ospf}, costs no more than Greedy in "
               f"{le_greedy} and is the cheapest of all eight policies in {lowest}. On the business network it costs "
               f"{min(vs_ospf):.0f}--{max(vs_ospf):.0f}\\% less than OSPF, because it uses both branch uplinks and the redundant campus links. "
-              f"Against Greedy, however, its excess grows with the size of the network: from {ex['standard'][0][1]:.1f}\\% at "
-              f"{ex['standard'][0][0]} switches to {ex['standard'][-1][1]:.1f}\\% at {ex['standard'][-1][0]} under the standard workload, "
-              f"and from {ex['heavy'][0][1]:.1f}\\% to {ex['heavy'][-1][1]:.1f}\\% under the heavy workload. "
+              + (lambda xs, xh: f"Against Greedy, however, it costs more at every size: {xs[0][1]:.1f}\\% more at {xs[0][0]} switches and up to "
+                 f"{max(xs, key=lambda e: e[1])[1]:.1f}\\% ({max(xs, key=lambda e: e[1])[0]} switches) under the standard workload, "
+                 f"{xh[0][1]:.1f}\\% and up to {max(xh, key=lambda e: e[1])[1]:.1f}\\% ({max(xh, key=lambda e: e[1])[0]} switches) under the heavy workload. ")(
+                  ex['standard'], ex['heavy'])
+              + 
               "The final model was trained on networks of at most 20 nodes, and its overrides of the Greedy choice transfer less well "
               "to networks many times larger; on such networks the plain Greedy rule is the better choice.\n\n"
             + r"""\paragraph{Live scaling in Mininet.} The business network was then run live (Ryu controller with the final D3QN, Open vSwitch and Mininet; \code{./run_live.sh business} with \code{SDN_BUSINESS_SCALE}) at growing size on one machine with """

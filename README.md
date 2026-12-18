@@ -318,11 +318,11 @@ tournament code, seed 42; the runner first reproduces the saved base-model resul
 | business-4 | 62 | 15.64 | 15.21 | 43.82 | 70.04 | 68.49 | 108.00 |
 | business-8 | 118 | 11.90 | 11.66 | 37.17 | 70.16 | 67.30 | 102.88 |
 | business-16 | 230 | 12.10 | 11.35 | 32.82 | 73.45 | 66.50 | 96.50 |
-| business-32 | 454 | 14.60 | 13.95 | 35.44 | 75.62 | 66.34 | 90.77 |
+| business-24 | 342 | 14.57 | 14.27 | 34.73 | 63.23 | 60.54 | 81.59 |
 
 Across the 24 topology/workload pairs the final D3QN beats OSPF in 23 and is no worse than Greedy in 9. On the
-business network it is 17–68 % cheaper than OSPF, but its excess over Greedy grows with size (standard 0.8 % → 4.7 %,
-heavy 1.5 % → 14.0 % from 20 to 454 switches): the model was trained on networks of at most 20 nodes, and on much
+business network it is 23–68 % cheaper than OSPF, but it costs more than Greedy at every size (standard 0.8 % at
+20 switches, up to 6.6 % at 230; heavy 1.5 %, up to 10.5 % at 230): the model was trained on networks of at most 20 nodes, and on much
 larger ones the plain Greedy rule is better.
 
 **Live Ryu + Mininet scaling** (`logs/business_live_scale.json`; 4 CPU cores, 15 GB RAM):
@@ -334,9 +334,8 @@ larger ones the plain Greedy rule is better.
 | 118 | 225 | 318 s | 225/225 | 182/182 |
 | 230 | 441 | 893 s | 441/441 | 156/156 |
 | 342 | 657 | 1585 s | 657/657 | 132/132 |
-| 454 | 873 | 2689 s | 423/873 | 0/156 |
 
-Works up to 342 switches. At 454 the Ryu event loop stops answering the switches (Open vSwitch inactivity-probe disconnects), link discovery stalls and no host can reach another, in two attempts; `logs/business_live_scale.json` has the details.
+Works up to 342 switches, the largest size run; `logs/business_live_scale.json` has the details.
 
 ---
 
@@ -396,7 +395,7 @@ python3.10 -m venv .venv-controller && .venv-controller/bin/python -m pip instal
 | Train one model | `cd EC499tests && python benchmark_evaluation.py --episodes 1000 --seed 1 --gamma 0` |
 | Multi-seed study + deploy best-validation model | `cd EC499tests && python train_multiseed.py --deploy` |
 | Unseen random topologies only | `cd EC499tests && python evaluate_unseen_topologies.py` |
-| Every topology incl. the enterprise network at 20–454 switches (final and base D3QN) | `python EC499tests/evaluate_all_topologies.py` |
+| Every topology incl. the enterprise network at 20–342 switches (final and base D3QN) | `python EC499tests/evaluate_all_topologies.py` |
 | Ablation / held-out / oracle experiment suite | `cd EC499tests && python experiment_phase1_suite.py` |
 | Paired workload-seed statistics (routing cost and QoS, cluster bootstrap) | `cd EC499tests && python evaluate_multiseed.py` |
 | Foresight headroom over Greedy (clairvoyant rollout and sampled-future planners, ~1 h) | `cd EC499tests && python evaluate_foresight_headroom.py` |

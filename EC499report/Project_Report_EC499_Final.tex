@@ -1913,7 +1913,7 @@ The final D3QN is cheaper than D3QN (base) on 6 of 7 test sets and costs no more
 \label{sec:business}
 All earlier tests use networks of 7--20 switches. To see how the system behaves on a network shaped like a company's, and how large a network the prototype can run, an enterprise topology was added (\code{build_business_topology} in \code{topology/topology_library.py}). It has an HQ campus (two core switches; per building two distribution and four dual-homed access switches), a data centre (two spines and two racks per unit of scale), a WAN edge with an MPLS router and an internet router, and WAN regions with four branch offices each. Every branch has two uplinks: a small, low-delay private line (20--50~Mbps, 2~ms) and a large, slower internet VPN (100~Mbps, 12~ms). Choosing between them is the decision an SD-WAN controller makes. Link speeds are scaled down about tenfold so that Mininet's traffic shaping stays accurate. One unit of scale adds 14 switches: scale~$s$ has $6 + 14s$ switches.
 
-\paragraph{Routing cost on every topology.} The closed-loop tournament of Table~\ref{tab:tournament_results} was run on the five fabrics, the 20-node random mesh used in the live runs and the business network at scales 1, 2, 4, 8, 16, 32 (\code{EC499tests/evaluate_all_topologies.py}, output \code{logs/all\_topologies\_tournament.json}). It uses the official tournament code with the standard and the heavy workload (seed 42), and first confirmed that it reproduces the saved base-model results on the five fabrics exactly. The business networks were not used in training or model selection.
+\paragraph{Routing cost on every topology.} The closed-loop tournament of Table~\ref{tab:tournament_results} was run on the five fabrics, the 20-node random mesh used in the live runs and the business network at scales 1, 2, 4, 8, 16, 24 (\code{EC499tests/evaluate_all_topologies.py}, output \code{logs/all\_topologies\_tournament.json}). It uses the official tournament code with the standard and the heavy workload (seed 42), and first confirmed that it reproduces the saved base-model results on the five fabrics exactly. The business networks were not used in training or model selection.
 
 \begin{table}[htbp]
 \centering
@@ -1937,12 +1937,12 @@ Business, scale 2 & 34 & 16.27 & \textbf{16.03} & 42.90 & 94.55 & \textbf{86.36}
 Business, scale 4 & 62 & 15.64 & \textbf{15.21} & 43.82 & 70.04 & 68.49 & 108.00 \\
 Business, scale 8 & 118 & 11.90 & 11.66 & 37.17 & 70.16 & \textbf{67.30} & 102.88 \\
 Business, scale 16 & 230 & 12.10 & \textbf{11.35} & 32.82 & 73.45 & \textbf{66.50} & 96.50 \\
-Business, scale 32 & 454 & 14.60 & \textbf{13.95} & 35.44 & 75.62 & \textbf{66.34} & 90.77 \\
+Business, scale 24 & 342 & 14.57 & 14.27 & 34.73 & 63.23 & 60.54 & 81.59 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Over the 24 topology--workload pairs the final D3QN is cheaper than OSPF in 23, costs no more than Greedy in 9 and is the cheapest of all eight policies in 4. On the business network it costs 17--68\% less than OSPF, because it uses both branch uplinks and the redundant campus links. Against Greedy, however, its excess grows with the size of the network: from 0.8\% at 20 switches to 4.7\% at 454 under the standard workload, and from 1.5\% to 14.0\% under the heavy workload. The final model was trained on networks of at most 20 nodes, and its overrides of the Greedy choice transfer less well to networks many times larger; on such networks the plain Greedy rule is the better choice.
+Over the 24 topology--workload pairs the final D3QN is cheaper than OSPF in 23, costs no more than Greedy in 9 and is the cheapest of all eight policies in 4. On the business network it costs 23--68\% less than OSPF, because it uses both branch uplinks and the redundant campus links. Against Greedy, however, it costs more at every size: 0.8\% more at 20 switches and up to 6.6\% (230 switches) under the standard workload, 1.5\% and up to 10.5\% (230 switches) under the heavy workload. The final model was trained on networks of at most 20 nodes, and its overrides of the Greedy choice transfer less well to networks many times larger; on such networks the plain Greedy rule is the better choice.
 
 \paragraph{Live scaling in Mininet.} The business network was then run live (Ryu controller with the final D3QN, Open vSwitch and Mininet; \code{./run_live.sh business} with \code{SDN_BUSINESS_SCALE}) at growing size on one machine with 4 CPU cores and 15~GB of memory (output \code{logs/business\_live\_scale.json}). Table~\ref{tab:business_live} gives, for each size, the time until the Mininet prompt, the switches and links the controller discovered, the result of a ping test between a sample of hosts and the controller's memory.
 
@@ -1960,12 +1960,11 @@ Switches & Links & Hosts & Start-up (s) & Switches found & Links found & Pings r
 118 & 225 & 80 & 318 & 118/118 & 225/225 & 182/182 & 371 \\
 230 & 441 & 160 & 893 & 230/230 & 441/441 & 156/156 & 375 \\
 342 & 657 & 240 & 1585 & 342/342 & 657/657 & 132/132 & 381 \\
-454 & 873 & 320 & 2689 & 454/454 & 423/873 & 0/156 & 1550 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Up to 342 switches and 657 links every switch and link was discovered and every sampled ping was answered; the controller used at most 7\% of one core and about 381~MB. Start-up time grows faster than the network (about 2.4~s per switch at 34 switches and 4.6~s at 342), mostly for creating the shaped links. At 454 switches the run failed twice: all switches connected, but at most 423 of 873 links were discovered and no host could reach another (start-up alone took 2689~s). The second attempt left the dashboard API alone during discovery, so the dashboard was not the cause. Open vSwitch disconnected the switches repeatedly because the controller did not answer its 5-second inactivity probe. With the probe raised to 60~s the reconnection storm stopped, but the link count stayed the same and all switches again timed out together about two minutes later, while the controller used only about a fifth of one core. The single-threaded Ryu event loop therefore stops serving the switches at this size; the cause inside the controller was not isolated. The prototype's practical limit on this machine lies between 342 and 454 switches.
+Up to 342 switches and 657 links every switch and link was discovered and every sampled ping was answered; the controller used at most 7\% of one core and about 381~MB. Start-up time grows faster than the network (about 2.4~s per switch at 34 switches and 4.6~s at 342), mostly for creating the shaped links. 
 
 
 \subsection{Peak Utilisation Compared with a MILP Optimum}

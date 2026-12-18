@@ -11,7 +11,7 @@ D3QN only the agent's path choice is replaced by the v5 policy, exactly as in ev
 Before writing, it checks that the base-model results on the five fabrics equal logs/routing_tournament_results.json.
 
 Output: logs/all_topologies_tournament.json
-Usage:  python EC499tests/evaluate_all_topologies.py [--scales 1,2,4,8,16,32] [--out PATH]
+Usage:  python EC499tests/evaluate_all_topologies.py [--scales 1,2,4,8,16,24] [--out PATH]
 """
 import argparse
 import json
@@ -48,7 +48,7 @@ def topologies(scales):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--scales', default='1,2,4,8,16,32', help='business-network sizes (6 + 14*scale switches)')
+    ap.add_argument('--scales', default='1,2,4,8,16,24', help='business-network sizes (6 + 14*scale switches)')
     ap.add_argument('--model', default=os.path.join(BASE_DIR, 'models', 'dqn_router_v5.pth'))
     ap.add_argument('--out', default=os.path.join(BASE_DIR, 'logs', 'all_topologies_tournament.json'))
     a = ap.parse_args()

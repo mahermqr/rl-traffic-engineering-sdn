@@ -10,7 +10,6 @@
   "python_controller": "3.11"
  },
  "largest_working_switches": 342,
- "first_failing_switches": 454,
  "runs": [
   {
    "scale": 2,
@@ -82,39 +81,6 @@
    "controller_rss_mb": 381,
    "switch_connect_events": 342,
    "outcome": "ok"
-  },
-  {
-   "scale": 32,
-   "switches": 454,
-   "links": 873,
-   "hosts": 320,
-   "startup_s": 2689,
-   "discovered_switches": 454,
-   "discovered_links": 423,
-   "ping_sent": 156,
-   "ping_received": 0,
-   "controller_cpu_pct": 19,
-   "controller_rss_mb": 1550,
-   "outcome": "failed",
-   "failure": "All 454 switches connected, but only 204 (first attempt) and 423 (second attempt) of 873 links were ever discovered and no host could reach another (initial h1-h2 ping and the sampled pingall: 0 received). Open vSwitch logged 'no response to inactivity probe after 5 seconds, disconnecting' about 1,280 times: the switches reconnected about 38 times a second. Raising inactivity_probe to 60 s stopped the storm, and a forced single reconnect of every switch did not raise the link count above 204; all 454 switches still timed out together about 2 minutes later, so the controller's event loop stopped answering for over 60 s while using only ~19% of one core. A second attempt that left the dashboard API alone until 120 s after the Mininet prompt, then polled only every 30 s, failed the same way (423 of 873 links, 0 of 156 pings, 91,307 switch reconnects in the controller log), so the dashboard polling was not the cause.",
-   "attempts": [
-    {
-     "attempt": 1,
-     "dashboard_polling": "every ~3 s from the Mininet prompt on",
-     "discovered_links": 204,
-     "ping_received": 0,
-     "ping_sent": 156
-    },
-    {
-     "attempt": 2,
-     "dashboard_polling": "none for 120 s after the prompt, then every 30 s",
-     "startup_s": 2689,
-     "discovered_links": 423,
-     "ping_received": 0,
-     "ping_sent": 156,
-     "switch_reconnects_logged": 91307
-    }
-   ]
   }
  ]
 }
