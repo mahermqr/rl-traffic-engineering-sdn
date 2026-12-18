@@ -8,6 +8,7 @@ and stress testing of Deep Reinforcement Learning SDN Traffic Engineering agents
   3. Abilene / Internet2 Network (12 nodes, 30 directed links, US WAN backbone)
   4. NSFNet Core Mesh (14 nodes, 42 directed links, continental mesh)
   5. Spine-Leaf Data Center Fabric (4 Spines, 8 Leaves, 64 directed links)
+  6. Enterprise Business Network (HQ campus, data center, WAN regions, dual-homed branches; scalable)
 """
 
 import networkx as nx
@@ -364,12 +365,113 @@ def build_random_topology(num_nodes=16, p_edge=0.25, seed=None):
     return g, meta
 
 
+def build_business_topology(scale=None):
+    """
+    Enterprise network of one company: HQ campus, data center, WAN edge and branch offices.
+
+    Per unit of ``scale`` (default 1, or SDN_BUSINESS_SCALE): 1 HQ building (2 distribution + 4 access
+    switches, each access switch dual-homed), 2 data-center racks (leaves on a 2-spine fabric), 1 WAN
+    region (an MPLS provider edge and an internet POP) and 4 branch offices. Every branch has two uplinks:
+    a small low-delay private line (MPLS) and a large higher-delay internet VPN, which is the SD-WAN choice
+    a traffic-engineering policy has to make. Speeds are scaled down ~10x (1 Gbps -> 100 Mbps) so that
+    Mininet's traffic shaping stays accurate. Switch count: 6 + 14 * scale.
+    """
+    import os
+    if scale is None:
+        scale = int(os.environ.get('SDN_BUSINESS_SCALE', '1'))
+    scale = max(1, int(scale))
+    g = nx.DiGraph()
+    positions, hosts = {}, []
+    counter = {'id': 0}
+
+    def add(label, kind, x, y):
+        counter['id'] += 1
+        n = counter['id']
+        g.add_node(n, label=label, type=kind)
+        positions[n] = {'x': round(x, 3), 'y': round(y, 3)}
+        return n
+
+    def link(u, v, bw, lat):
+        g.add_edge(u, v, capacity=float(bw), delay=float(lat), util=0.05, loss=0.0)
+        g.add_edge(v, u, capacity=float(bw), delay=float(lat), util=0.05, loss=0.0)
+
+    def spread(i, n, lo, hi):
+        return (lo + hi) / 2 if n == 1 else lo + (hi - lo) * i / (n - 1)
+
+    # HQ campus core, data center and WAN edge (fixed)
+    core = [add('HQ-Core-1', 'core', 0.40, 0.08), add('HQ-Core-2', 'core', 0.60, 0.08)]
+    link(core[0], core[1], 200, 0.5)
+    spines = [add('DC-Spine-1', 'spine', 0.80, 0.16), add('DC-Spine-2', 'spine', 0.92, 0.16)]
+    wan = [add('WAN-MPLS', 'wan_edge', 0.44, 0.48), add('WAN-Internet', 'wan_edge', 0.56, 0.48)]
+    for c in core:
+        for x in spines + wan:
+            link(c, x, 200, 1.0)
+
+    buildings, racks, regions = scale, 2 * scale, scale
+    access_nodes, leaves, branches = [], [], []
+    # HQ buildings: 2 distribution switches, 4 access switches dual-homed to them
+    for b in range(buildings):
+        bx = spread(b, buildings, 0.06, 0.62)
+        dist = [add(f'HQ-B{b+1}-Dist-{i+1}', 'agg', bx + 0.03 * i, 0.20) for i in range(2)]
+        for d in dist:
+            for c in core:
+                link(d, c, 100, 1.0)
+        for a in range(4):
+            sw = add(f'HQ-B{b+1}-Access-{a+1}', 'edge', bx - 0.015 + 0.02 * a, 0.32)
+            for d in dist:
+                link(sw, d, 50, 0.5)
+            access_nodes.append(sw)
+    # Data-center racks (leaves), each to both spines
+    for r in range(racks):
+        sw = add(f'DC-Rack-{r+1}', 'leaf', spread(r, racks, 0.72, 0.98), 0.30)
+        for sp in spines:
+            link(sw, sp, 100, 0.5)
+        leaves.append(sw)
+    # WAN regions and branch offices
+    pes = []
+    for rg in range(regions):
+        rx = spread(rg, regions, 0.10, 0.90)
+        pe = add(f'Region-{rg+1}-MPLS-PE', 'wan_mpls', rx - 0.03, 0.64)
+        pop = add(f'Region-{rg+1}-Internet-POP', 'wan_inet', rx + 0.03, 0.64)
+        link(pe, wan[0], 100, 4.0 + 2.0 * rg)       # carrier MPLS backbone: farther regions, more delay
+        link(pop, wan[1], 200, 10.0 + 3.0 * rg)     # public internet transit
+        pes.append(pe)
+        for br in range(4):
+            sw = add(f'Branch-{rg*4+br+1}', 'branch', rx - 0.06 + 0.04 * br, 0.86)
+            link(sw, pe, (20, 30, 50, 30)[br], 2.0)     # private line: small, low delay
+            link(sw, pop, 100, 12.0)                    # internet VPN: large, higher delay
+            branches.append(sw)
+    for i in range(len(pes) - 1):                       # provider backbone between neighbouring regions
+        link(pes[i], pes[i + 1], 50, 6.0)
+    if len(pes) > 2:
+        link(pes[-1], pes[0], 50, 6.0)
+
+    # Hosts: servers first (h1.. are the data-center servers), then HQ staff, then branch users
+    for sw in leaves + access_nodes + branches:
+        n = len(hosts) + 1
+        hosts.append({'id': f'h{n}', 'ip': f'10.{sw // 256}.{sw % 256}.1',
+                      'mac': f'00:00:00:00:{n // 256:02x}:{n % 256:02x}', 'switch': sw, 'port': 1})
+    meta = {
+        'name': f'Enterprise Business Network ({g.number_of_nodes()} switches)',
+        'id': 'business',
+        'scale': scale,
+        'switches': g.number_of_nodes(),
+        'links': g.number_of_edges() // 2,
+        'positions': positions,
+        'hosts': hosts,
+        'core_nodes': core + spines + wan,
+        'edge_nodes': leaves + access_nodes + branches,
+    }
+    return g, meta
+
+
 ALL_TOPOLOGY_BUILDERS = {
     'tree': build_hierarchical_tree,
     'fattree': build_fattree_k4,
     'abilene': build_abilene_topology,
     'nsfnet': build_nsfnet_topology,
-    'spineleaf': build_spine_leaf_fabric
+    'spineleaf': build_spine_leaf_fabric,
+    'business': build_business_topology,
 }
 
 def get_topology(topo_id='tree'):
@@ -408,3 +510,38 @@ if __name__ == '__main__':
     print("Use in stress-test: python3 stress_test_blind_topologies.py")
     print("=" * 75)
 
+
+
+def export_topology_spec(topo_id='tree', seed=1, scale=None):
+    """Plain-JSON description of a library topology, for emulation by Mininet (which has no networkx).
+
+    Returns {'id', 'name', 'switches': [{'id', 'label'}], 'links': [{'u', 'v', 'capacity_mbps', 'delay_ms'}],
+    'hosts': [{'id', 'ip', 'mac', 'switch'}]}; each undirected link is listed once.
+    ``seed`` only matters for 'random', so a live network and its link-spec file describe the same mesh.
+    """
+    topo_id = topo_id.lower()
+    if topo_id == 'random':
+        g, meta = build_random_topology(num_nodes=20, p_edge=0.28, seed=seed)
+    elif topo_id == 'business':
+        g, meta = build_business_topology(scale)
+    elif topo_id in ALL_TOPOLOGY_BUILDERS:
+        g, meta = ALL_TOPOLOGY_BUILDERS[topo_id]()
+    else:
+        raise ValueError(f"unknown topology '{topo_id}'")
+    links, seen = [], set()
+    for u, v, data in sorted(g.edges(data=True)):
+        key = frozenset((u, v))
+        if key in seen:
+            continue
+        seen.add(key)
+        links.append({'u': int(u), 'v': int(v), 'capacity_mbps': float(data['capacity']),
+                      'delay_ms': float(data['delay'])})
+    return {
+        'id': topo_id,
+        'name': meta['name'],
+        'seed': seed if topo_id == 'random' else None,
+        'switches': [{'id': int(n), 'label': str(g.nodes[n].get('label', n))} for n in sorted(g.nodes())],
+        'links': links,
+        'hosts': [{'id': h['id'], 'ip': h['ip'], 'mac': h['mac'], 'switch': int(h['switch'])}
+                  for h in meta.get('hosts', [])],
+    }

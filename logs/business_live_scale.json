@@ -1,0 +1,105 @@
+{
+ "note": "Live Ryu + Mininet runs of the enterprise business network (topology_library.build_business_topology) at increasing size, 2026-12-18.",
+ "method": "./run_live.sh business --no-traffic --backup-ports with SDN_BUSINESS_SCALE=<scale>; final D3QN policy (d3qn_final). startup_s: from launch until the Mininet prompt. The controller topology was read from /api/topology; ping: Mininet net.ping over every k-th host (about 12-20 hosts). Controller CPU/RSS from ps after discovery.",
+ "machine": {
+  "cpus": 4,
+  "ram_gb": 15.1,
+  "kernel": "7.0.0-48-generic",
+  "ovs": "3.7.1",
+  "ryu": "4.34",
+  "python_controller": "3.11"
+ },
+ "largest_working_switches": 230,
+ "first_failing_switches": 454,
+ "runs": [
+  {
+   "scale": 2,
+   "switches": 34,
+   "links": 62,
+   "hosts": 20,
+   "startup_s": 83,
+   "discovered_switches": 34,
+   "discovered_links": 62,
+   "ping_sent": 380,
+   "ping_received": 380,
+   "controller_cpu_pct": 7.2,
+   "controller_rss_mb": 369,
+   "outcome": "ok"
+  },
+  {
+   "scale": 4,
+   "switches": 62,
+   "links": 117,
+   "hosts": 40,
+   "startup_s": 164,
+   "discovered_switches": 62,
+   "discovered_links": 117,
+   "ping_sent": 182,
+   "ping_received": 182,
+   "controller_cpu_pct": 4.4,
+   "controller_rss_mb": 370,
+   "outcome": "ok"
+  },
+  {
+   "scale": 8,
+   "switches": 118,
+   "links": 225,
+   "hosts": 80,
+   "startup_s": 318,
+   "discovered_switches": 118,
+   "discovered_links": 225,
+   "ping_sent": 182,
+   "ping_received": 182,
+   "controller_cpu_pct": 2.9,
+   "controller_rss_mb": 371,
+   "outcome": "ok"
+  },
+  {
+   "scale": 16,
+   "switches": 230,
+   "links": 441,
+   "hosts": 160,
+   "startup_s": 893,
+   "discovered_switches": 230,
+   "discovered_links": 441,
+   "ping_sent": 156,
+   "ping_received": 156,
+   "controller_cpu_pct": 3.1,
+   "controller_rss_mb": 375,
+   "outcome": "ok"
+  },
+  {
+   "scale": 32,
+   "switches": 454,
+   "links": 873,
+   "hosts": 320,
+   "startup_s": 2689,
+   "discovered_switches": 454,
+   "discovered_links": 423,
+   "ping_sent": 156,
+   "ping_received": 0,
+   "controller_cpu_pct": 19,
+   "controller_rss_mb": 1550,
+   "outcome": "failed",
+   "failure": "All 454 switches connected, but only 204 (first attempt) and 423 (second attempt) of 873 links were ever discovered and no host could reach another (initial h1-h2 ping and the sampled pingall: 0 received). Open vSwitch logged 'no response to inactivity probe after 5 seconds, disconnecting' about 1,280 times: the switches reconnected about 38 times a second. Raising inactivity_probe to 60 s stopped the storm, and a forced single reconnect of every switch did not raise the link count above 204; all 454 switches still timed out together about 2 minutes later, so the controller's event loop stopped answering for over 60 s while using only ~19% of one core. A second attempt that left the dashboard API alone until 120 s after the Mininet prompt, then polled only every 30 s, failed the same way (423 of 873 links, 0 of 156 pings, 91,307 switch reconnects in the controller log), so the dashboard polling was not the cause.",
+   "attempts": [
+    {
+     "attempt": 1,
+     "dashboard_polling": "every ~3 s from the Mininet prompt on",
+     "discovered_links": 204,
+     "ping_received": 0,
+     "ping_sent": 156
+    },
+    {
+     "attempt": 2,
+     "dashboard_polling": "none for 120 s after the prompt, then every 30 s",
+     "startup_s": 2689,
+     "discovered_links": 423,
+     "ping_received": 0,
+     "ping_sent": 156,
+     "switch_reconnects_logged": 91307
+    }
+   ]
+  }
+ ]
+}

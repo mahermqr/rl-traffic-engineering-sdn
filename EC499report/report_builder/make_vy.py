@@ -297,7 +297,7 @@ rep('in the forward direction, and the controller has no handler for removed lin
 rep('The controller-endpoint test covers HTTP retry between processes on one host only.','The controller-endpoint test covers HTTP retry between REST servers on one host only, not Ryu controllers.')
 rep('One decision takes 0.216--0.279~ms on the test CPU, but link loads are polled every 1--3~s, so the state can be up to one polling interval old.','One decision of the base model takes 0.41--0.52~ms in the benchmark and about 1~ms in the controller, but link loads are polled every 3~s, so the state can be up to one polling interval old.')
 rep('The model was trained offline for 40{,}000 decisions (294~s)','The base model was trained offline for 40{,}000 decisions (294~s)')
-rep('Five model fabrics, 10 unseen random meshes per test set and two Mininet topologies (D3QN (base) in the first run).','Five model fabrics, 10 unseen random meshes per test set and two Mininet topologies, with 7 to 20 switches.')
+rep('Five model fabrics, 10 unseen random meshes per test set and two Mininet topologies (D3QN (base) in the first run).','Five model fabrics, 10 unseen random meshes per test set and two Mininet topologies, with 7 to 20 switches. The enterprise network of Section~\\ref{sec:business} was run in the software model with up to 454 switches and live with up to 230.')
 rep('in Mininet it is close to Greedy on the Fat-Tree and clearly worse on the Tree (Section~\\ref{sec:mininet_final}).','in Mininet it is clearly worse than Greedy on the Tree, while the Fat-Tree trials do not separate the policies (Section~\\ref{sec:mininet_final}).')
 # ---------------------------------------------------------------- ch 5, 6
 rep('automated tests and a list of standby controller endpoints.','automated tests and a client-side list of controller endpoints.')
@@ -371,9 +371,9 @@ rep('Mininet Version 2.3.0+ and Open vSwitch (OVS) 2.13+.','Mininet 2.3.0 and Op
 rep('PyTorch 2.0+ (CPU or CUDA).','PyTorch 2.x (the CPU version is sufficient).'); rep('Ryu SDN Framework 4.34+.','Ryu 4.34.')
 rep('Google Chrome, Chromium, Firefox, or Safari with HTML5 Canvas support.','any current browser.')
 rep('# From the extracted delivery bundle\ncd 03_Source\n','# From the project folder (the one that contains run_live.sh)\n')
-for k,n in enumerate(['Execute Unit \\& Integration Tests (76 Tests)','Execute the Head-to-Head Tournament Benchmark','Execute Multi-Topology Stress Testing','Evaluate Generalisation to Unseen Random Graphs','Launch the Prototype (Controller + Web Dashboard)','Standalone Web Dashboard Launcher'],1):
+for k,n in enumerate(['Execute Unit \\& Integration Tests (78 Tests)','Execute the Head-to-Head Tournament Benchmark','Execute Multi-Topology Stress Testing','Evaluate Generalisation to Unseen Random Graphs','Launch the Prototype (Controller + Web Dashboard)','Standalone Web Dashboard Launcher'],1):
     rep('\\subsection{%d. %s}'%(k,n),'\\subsection{%s}'%['Unit and Integration Tests','Tournament Benchmark','Stress Scenarios','Unseen Random Graphs','Starting the Live System','Dashboard Without Mininet'][k-1])
-rep('To assert software integrity across all 76 automated unit and integration tests:','To run the 76 unit and integration tests:')
+rep('To assert software integrity across all 78 automated unit and integration tests:','To run the 78 unit and integration tests:')
 rep('To run the automated routing tournament across all 5 topologies:','To run the routing tournament on all five fabrics, the heavy workload, the unseen meshes and the stress scenarios (seed 42):')
 rep('Benchmark results are written to \\texttt{logs/routing\\_tournament\\_results.json}.','Results are written to \\code{logs/} and replace the saved files there.')
 rep('To evaluate severe core link saturation, flow avalanches, and link failures:','To run only the static stress scenarios:')

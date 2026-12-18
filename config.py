@@ -228,7 +228,7 @@ CONTROL_CHANNEL_MODE = str(get_config_val("control_channel_mode", "SDN_CONTROL_C
 
 # Default topology
 DEFAULT_TOPOLOGY_ID = str(get_config_val("default_topology", "SDN_DEFAULT_TOPOLOGY", "tree"))
-AVAILABLE_TOPOLOGIES = ["tree", "fattree", "abilene", "nsfnet", "spineleaf"]
+AVAILABLE_TOPOLOGIES = ["tree", "fattree", "abilene", "nsfnet", "spineleaf", "business"]
 
 def to_dict() -> Dict[str, Any]:
     """Returns all active configuration parameters as a dictionary."""

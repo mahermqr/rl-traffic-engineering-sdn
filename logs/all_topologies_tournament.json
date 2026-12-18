@@ -1,0 +1,1645 @@
+{
+ "note": "Closed-loop routing tournament on every topology of the project (added 2026-12-18).",
+ "model": "models/dqn_router_v5.pth",
+ "protocols": {
+  "standard": {
+   "seed": 42,
+   "flows": 150,
+   "demand_mbps": [
+    3.0,
+    7.0
+   ]
+  },
+  "heavy": {
+   "seed": 42,
+   "flows": 40,
+   "demand_mbps": [
+    15.0,
+    60.0
+   ]
+  }
+ },
+ "business_scales": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32
+ ],
+ "harness_check_base_model_reproduces_saved": true,
+ "results": {
+  "standard": {
+   "tree": {
+    "name": "Hierarchical Tree (Baseline)",
+    "switches": 7,
+    "links": 8,
+    "hosts": 8,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 86.8154,
+     "Dijkstra SPF": 107.7845,
+     "ECMP": 103.3473,
+     "WSP (Widest Path)": 125.8286,
+     "LLR (Least Loaded)": 145.7961,
+     "Greedy (Min Cost)": 89.618,
+     "D3QN base": 93.8371,
+     "D3QN final (v5)": 85.9934
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 1038.14,
+     "Dijkstra SPF": 1162.44,
+     "ECMP": 1136.61,
+     "WSP (Widest Path)": 1540.4,
+     "LLR (Least Loaded)": 1794.69,
+     "Greedy (Min Cost)": 1083.46,
+     "D3QN base": 1114.92,
+     "D3QN final (v5)": 1047.22
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 13.463,
+     "Dijkstra SPF": 13.825,
+     "ECMP": 13.605,
+     "WSP (Widest Path)": 14.52,
+     "LLR (Least Loaded)": 14.641,
+     "Greedy (Min Cost)": 14.037,
+     "D3QN base": 13.831,
+     "D3QN final (v5)": 13.927
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 29.079,
+     "Dijkstra SPF": 34.645,
+     "ECMP": 34.17,
+     "WSP (Widest Path)": 40.51,
+     "LLR (Least Loaded)": 46.984,
+     "Greedy (Min Cost)": 26.731,
+     "D3QN base": 28.792,
+     "D3QN final (v5)": 25.346
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 113.14,
+     "Dijkstra SPF": 147.39,
+     "ECMP": 142.29,
+     "WSP (Widest Path)": 132.75,
+     "LLR (Least Loaded)": 138.1,
+     "Greedy (Min Cost)": 121.67,
+     "D3QN base": 125.76,
+     "D3QN final (v5)": 118.22
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.8739,
+     "Dijkstra SPF": 0.7941,
+     "ECMP": 0.8194,
+     "WSP (Widest Path)": 0.9145,
+     "LLR (Least Loaded)": 0.9089,
+     "Greedy (Min Cost)": 0.8902,
+     "D3QN base": 0.8669,
+     "D3QN final (v5)": 0.894
+    },
+    "seconds": 4.2
+   },
+   "fattree": {
+    "name": "Fat-Tree Data Center Fabric (k=4)",
+    "switches": 20,
+    "links": 32,
+    "hosts": 16,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 59.403,
+     "Dijkstra SPF": 59.403,
+     "ECMP": 18.7212,
+     "WSP (Widest Path)": 2.6868,
+     "LLR (Least Loaded)": 2.6873,
+     "Greedy (Min Cost)": 2.6962,
+     "D3QN base": 2.6893,
+     "D3QN final (v5)": 2.6962
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 418.44,
+     "Dijkstra SPF": 418.44,
+     "ECMP": 178.31,
+     "WSP (Widest Path)": 8.65,
+     "LLR (Least Loaded)": 8.65,
+     "Greedy (Min Cost)": 8.64,
+     "D3QN base": 8.69,
+     "D3QN final (v5)": 8.64
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 13.986,
+     "Dijkstra SPF": 13.986,
+     "ECMP": 7.579,
+     "WSP (Widest Path)": 2.466,
+     "LLR (Least Loaded)": 2.468,
+     "Greedy (Min Cost)": 2.517,
+     "D3QN base": 2.482,
+     "D3QN final (v5)": 2.517
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 40.476,
+     "Dijkstra SPF": 40.476,
+     "ECMP": 6.521,
+     "WSP (Widest Path)": 0.0,
+     "LLR (Least Loaded)": 0.0,
+     "Greedy (Min Cost)": 0.0,
+     "D3QN base": 0.0,
+     "D3QN final (v5)": 0.0
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 136.44,
+     "Dijkstra SPF": 136.44,
+     "ECMP": 69.94,
+     "WSP (Widest Path)": 46.76,
+     "LLR (Least Loaded)": 46.75,
+     "Greedy (Min Cost)": 46.88,
+     "D3QN base": 46.35,
+     "D3QN final (v5)": 46.88
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.9175,
+     "Dijkstra SPF": 0.9175,
+     "ECMP": 0.7754,
+     "WSP (Widest Path)": 0.9123,
+     "LLR (Least Loaded)": 0.9125,
+     "Greedy (Min Cost)": 0.9108,
+     "D3QN base": 0.9122,
+     "D3QN final (v5)": 0.9108
+    },
+    "seconds": 1.4
+   },
+   "abilene": {
+    "name": "Abilene Internet2 US Backbone",
+    "switches": 12,
+    "links": 15,
+    "hosts": 12,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 24.7978,
+     "Dijkstra SPF": 27.9757,
+     "ECMP": 25.4497,
+     "WSP (Widest Path)": 22.4734,
+     "LLR (Least Loaded)": 24.6942,
+     "Greedy (Min Cost)": 17.0734,
+     "D3QN base": 18.3639,
+     "D3QN final (v5)": 17.7093
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 320.51,
+     "Dijkstra SPF": 359.66,
+     "ECMP": 325.07,
+     "WSP (Widest Path)": 285.85,
+     "LLR (Least Loaded)": 316.63,
+     "Greedy (Min Cost)": 201.54,
+     "D3QN base": 221.87,
+     "D3QN final (v5)": 211.87
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 10.651,
+     "Dijkstra SPF": 10.681,
+     "ECMP": 10.679,
+     "WSP (Widest Path)": 11.122,
+     "LLR (Least Loaded)": 11.291,
+     "Greedy (Min Cost)": 10.938,
+     "D3QN base": 10.99,
+     "D3QN final (v5)": 10.847
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 1.786,
+     "Dijkstra SPF": 3.031,
+     "ECMP": 2.301,
+     "WSP (Widest Path)": 0.858,
+     "LLR (Least Loaded)": 1.208,
+     "Greedy (Min Cost)": 0.519,
+     "D3QN base": 0.575,
+     "D3QN final (v5)": 0.643
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 73.81,
+     "Dijkstra SPF": 76.06,
+     "ECMP": 75.32,
+     "WSP (Widest Path)": 75.3,
+     "LLR (Least Loaded)": 75.5,
+     "Greedy (Min Cost)": 74.23,
+     "D3QN base": 74.33,
+     "D3QN final (v5)": 73.94
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.8871,
+     "Dijkstra SPF": 0.8798,
+     "ECMP": 0.8836,
+     "WSP (Widest Path)": 0.8981,
+     "LLR (Least Loaded)": 0.9007,
+     "Greedy (Min Cost)": 0.9066,
+     "D3QN base": 0.9039,
+     "D3QN final (v5)": 0.9033
+    },
+    "seconds": 0.9
+   },
+   "nsfnet": {
+    "name": "NSFNet 14-Node Continental Mesh",
+    "switches": 14,
+    "links": 21,
+    "hosts": 14,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 50.3284,
+     "Dijkstra SPF": 47.209,
+     "ECMP": 36.6772,
+     "WSP (Widest Path)": 9.8722,
+     "LLR (Least Loaded)": 10.5772,
+     "Greedy (Min Cost)": 10.1244,
+     "D3QN base": 10.151,
+     "D3QN final (v5)": 10.1244
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 699.01,
+     "Dijkstra SPF": 654.82,
+     "ECMP": 494.13,
+     "WSP (Widest Path)": 95.29,
+     "LLR (Least Loaded)": 101.52,
+     "Greedy (Min Cost)": 98.72,
+     "D3QN base": 98.76,
+     "D3QN final (v5)": 98.72
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 7.349,
+     "Dijkstra SPF": 7.388,
+     "ECMP": 7.348,
+     "WSP (Widest Path)": 8.649,
+     "LLR (Least Loaded)": 9.165,
+     "Greedy (Min Cost)": 8.746,
+     "D3QN base": 8.966,
+     "D3QN final (v5)": 8.746
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 7.932,
+     "Dijkstra SPF": 7.216,
+     "ECMP": 5.943,
+     "WSP (Widest Path)": 0.107,
+     "LLR (Least Loaded)": 0.151,
+     "Greedy (Min Cost)": 0.28,
+     "D3QN base": 0.167,
+     "D3QN final (v5)": 0.28
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 69.05,
+     "Dijkstra SPF": 68.35,
+     "ECMP": 66.57,
+     "WSP (Widest Path)": 64.32,
+     "LLR (Least Loaded)": 65.92,
+     "Greedy (Min Cost)": 65.72,
+     "D3QN base": 66.57,
+     "D3QN final (v5)": 65.72
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.7528,
+     "Dijkstra SPF": 0.7609,
+     "ECMP": 0.7886,
+     "WSP (Widest Path)": 0.8457,
+     "LLR (Least Loaded)": 0.8632,
+     "Greedy (Min Cost)": 0.8526,
+     "D3QN base": 0.8655,
+     "D3QN final (v5)": 0.8526
+    },
+    "seconds": 1.0
+   },
+   "spineleaf": {
+    "name": "Spine-Leaf Data Center Clos Fabric",
+    "switches": 12,
+    "links": 32,
+    "hosts": 8,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 54.7346,
+     "Dijkstra SPF": 54.7346,
+     "ECMP": 14.3001,
+     "WSP (Widest Path)": 1.1692,
+     "LLR (Least Loaded)": 1.1675,
+     "Greedy (Min Cost)": 1.1678,
+     "D3QN base": 1.2153,
+     "D3QN final (v5)": 1.1678
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 462.65,
+     "Dijkstra SPF": 462.65,
+     "ECMP": 146.22,
+     "WSP (Widest Path)": 3.02,
+     "LLR (Least Loaded)": 3.02,
+     "Greedy (Min Cost)": 3.02,
+     "D3QN base": 3.13,
+     "D3QN final (v5)": 3.02
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 15.5,
+     "Dijkstra SPF": 15.5,
+     "ECMP": 8.118,
+     "WSP (Widest Path)": 0.6,
+     "LLR (Least Loaded)": 0.599,
+     "Greedy (Min Cost)": 0.6,
+     "D3QN base": 0.681,
+     "D3QN final (v5)": 0.6
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 31.986,
+     "Dijkstra SPF": 31.986,
+     "ECMP": 2.899,
+     "WSP (Widest Path)": 0.0,
+     "LLR (Least Loaded)": 0.0,
+     "Greedy (Min Cost)": 0.0,
+     "D3QN base": 0.0,
+     "D3QN final (v5)": 0.0
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 130.54,
+     "Dijkstra SPF": 130.54,
+     "ECMP": 67.74,
+     "WSP (Widest Path)": 36.32,
+     "LLR (Least Loaded)": 36.16,
+     "Greedy (Min Cost)": 36.13,
+     "D3QN base": 38.18,
+     "D3QN final (v5)": 36.13
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.9864,
+     "Dijkstra SPF": 0.9864,
+     "ECMP": 0.7626,
+     "WSP (Widest Path)": 0.9571,
+     "LLR (Least Loaded)": 0.9555,
+     "Greedy (Min Cost)": 0.9549,
+     "D3QN base": 0.9263,
+     "D3QN final (v5)": 0.9549
+    },
+    "seconds": 1.0
+   },
+   "random": {
+    "name": "Random Dynamic Mesh (N=20)",
+    "switches": 20,
+    "links": 40,
+    "hosts": 16,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 9.0353,
+     "Dijkstra SPF": 6.7528,
+     "ECMP": 7.0604,
+     "WSP (Widest Path)": 2.9082,
+     "LLR (Least Loaded)": 3.0732,
+     "Greedy (Min Cost)": 2.5126,
+     "D3QN base": 2.6384,
+     "D3QN final (v5)": 2.5126
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 114.91,
+     "Dijkstra SPF": 75.9,
+     "ECMP": 79.87,
+     "WSP (Widest Path)": 24.25,
+     "LLR (Least Loaded)": 25.73,
+     "Greedy (Min Cost)": 20.4,
+     "D3QN base": 21.16,
+     "D3QN final (v5)": 20.4
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 3.429,
+     "Dijkstra SPF": 3.936,
+     "ECMP": 4.063,
+     "WSP (Widest Path)": 1.464,
+     "LLR (Least Loaded)": 1.594,
+     "Greedy (Min Cost)": 1.397,
+     "D3QN base": 1.652,
+     "D3QN final (v5)": 1.397
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 0.226,
+     "Dijkstra SPF": 0.197,
+     "ECMP": 0.235,
+     "WSP (Widest Path)": 0.0,
+     "LLR (Least Loaded)": 0.0,
+     "Greedy (Min Cost)": 0.0,
+     "D3QN base": 0.0,
+     "D3QN final (v5)": 0.0
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 43.48,
+     "Dijkstra SPF": 44.37,
+     "ECMP": 44.67,
+     "WSP (Widest Path)": 34.36,
+     "LLR (Least Loaded)": 35.2,
+     "Greedy (Min Cost)": 34.83,
+     "D3QN base": 36.56,
+     "D3QN final (v5)": 34.83
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.7499,
+     "Dijkstra SPF": 0.7775,
+     "ECMP": 0.7694,
+     "WSP (Widest Path)": 0.9378,
+     "LLR (Least Loaded)": 0.9362,
+     "Greedy (Min Cost)": 0.9194,
+     "D3QN base": 0.9134,
+     "D3QN final (v5)": 0.9194
+    },
+    "seconds": 1.5
+   },
+   "business-1": {
+    "name": "Enterprise Business Network (20 switches)",
+    "switches": 20,
+    "links": 35,
+    "hosts": 10,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 57.0464,
+     "Dijkstra SPF": 93.0521,
+     "ECMP": 28.6277,
+     "WSP (Widest Path)": 25.1958,
+     "LLR (Least Loaded)": 25.4319,
+     "Greedy (Min Cost)": 24.267,
+     "D3QN base": 24.8597,
+     "D3QN final (v5)": 24.4613
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 437.66,
+     "Dijkstra SPF": 917.85,
+     "ECMP": 287.94,
+     "WSP (Widest Path)": 258.97,
+     "LLR (Least Loaded)": 258.76,
+     "Greedy (Min Cost)": 243.48,
+     "D3QN base": 250.16,
+     "D3QN final (v5)": 244.7
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 14.013,
+     "Dijkstra SPF": 14.787,
+     "ECMP": 13.466,
+     "WSP (Widest Path)": 12.889,
+     "LLR (Least Loaded)": 12.931,
+     "Greedy (Min Cost)": 13.065,
+     "D3QN base": 13.371,
+     "D3QN final (v5)": 12.796
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 34.225,
+     "Dijkstra SPF": 43.229,
+     "ECMP": 7.95,
+     "WSP (Widest Path)": 5.423,
+     "LLR (Least Loaded)": 5.941,
+     "Greedy (Min Cost)": 5.362,
+     "D3QN base": 5.473,
+     "D3QN final (v5)": 5.737
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 129.96,
+     "Dijkstra SPF": 144.36,
+     "ECMP": 96.44,
+     "WSP (Widest Path)": 90.92,
+     "LLR (Least Loaded)": 91.53,
+     "Greedy (Min Cost)": 92.07,
+     "D3QN base": 93.37,
+     "D3QN final (v5)": 91.34
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.8855,
+     "Dijkstra SPF": 0.9137,
+     "ECMP": 0.9245,
+     "WSP (Widest Path)": 0.9087,
+     "LLR (Least Loaded)": 0.9134,
+     "Greedy (Min Cost)": 0.9191,
+     "D3QN base": 0.9299,
+     "D3QN final (v5)": 0.908
+    },
+    "seconds": 1.5
+   },
+   "business-2": {
+    "name": "Enterprise Business Network (34 switches)",
+    "switches": 34,
+    "links": 62,
+    "hosts": 20,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 42.9044,
+     "Dijkstra SPF": 46.5107,
+     "ECMP": 21.5236,
+     "WSP (Widest Path)": 16.1694,
+     "LLR (Least Loaded)": 16.1501,
+     "Greedy (Min Cost)": 16.0327,
+     "D3QN base": 16.0657,
+     "D3QN final (v5)": 16.2723
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 380.81,
+     "Dijkstra SPF": 421.41,
+     "ECMP": 217.63,
+     "WSP (Widest Path)": 157.05,
+     "LLR (Least Loaded)": 156.8,
+     "Greedy (Min Cost)": 153.22,
+     "D3QN base": 152.07,
+     "D3QN final (v5)": 156.76
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 12.88,
+     "Dijkstra SPF": 14.143,
+     "ECMP": 12.86,
+     "WSP (Widest Path)": 11.699,
+     "LLR (Least Loaded)": 11.674,
+     "Greedy (Min Cost)": 11.999,
+     "D3QN base": 12.379,
+     "D3QN final (v5)": 11.981
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 22.068,
+     "Dijkstra SPF": 23.275,
+     "ECMP": 3.854,
+     "WSP (Widest Path)": 1.541,
+     "LLR (Least Loaded)": 1.589,
+     "Greedy (Min Cost)": 1.581,
+     "D3QN base": 1.57,
+     "D3QN final (v5)": 1.713
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 106.59,
+     "Dijkstra SPF": 113.91,
+     "ECMP": 89.58,
+     "WSP (Widest Path)": 81.5,
+     "LLR (Least Loaded)": 81.43,
+     "Greedy (Min Cost)": 83.77,
+     "D3QN base": 84.97,
+     "D3QN final (v5)": 83.79
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.889,
+     "Dijkstra SPF": 0.9393,
+     "ECMP": 0.9213,
+     "WSP (Widest Path)": 0.8824,
+     "LLR (Least Loaded)": 0.8808,
+     "Greedy (Min Cost)": 0.9064,
+     "D3QN base": 0.9158,
+     "D3QN final (v5)": 0.904
+    },
+    "seconds": 2.2
+   },
+   "business-4": {
+    "name": "Enterprise Business Network (62 switches)",
+    "switches": 62,
+    "links": 117,
+    "hosts": 40,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 43.8161,
+     "Dijkstra SPF": 45.1353,
+     "ECMP": 19.6666,
+     "WSP (Widest Path)": 15.8304,
+     "LLR (Least Loaded)": 16.5751,
+     "Greedy (Min Cost)": 15.2085,
+     "D3QN base": 15.639,
+     "D3QN final (v5)": 15.644
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 405.83,
+     "Dijkstra SPF": 417.93,
+     "ECMP": 192.31,
+     "WSP (Widest Path)": 148.59,
+     "LLR (Least Loaded)": 159.48,
+     "Greedy (Min Cost)": 139.1,
+     "D3QN base": 145.37,
+     "D3QN final (v5)": 145.53
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 13.808,
+     "Dijkstra SPF": 14.477,
+     "ECMP": 13.585,
+     "WSP (Widest Path)": 13.014,
+     "LLR (Least Loaded)": 12.996,
+     "Greedy (Min Cost)": 13.071,
+     "D3QN base": 13.045,
+     "D3QN final (v5)": 13.02
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 20.908,
+     "Dijkstra SPF": 21.526,
+     "ECMP": 2.741,
+     "WSP (Widest Path)": 0.877,
+     "LLR (Least Loaded)": 1.106,
+     "Greedy (Min Cost)": 0.86,
+     "D3QN base": 0.913,
+     "D3QN final (v5)": 1.044
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 106.85,
+     "Dijkstra SPF": 111.23,
+     "ECMP": 90.6,
+     "WSP (Widest Path)": 84.43,
+     "LLR (Least Loaded)": 84.55,
+     "Greedy (Min Cost)": 85.98,
+     "D3QN base": 85.78,
+     "D3QN final (v5)": 85.6
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.9051,
+     "Dijkstra SPF": 0.9408,
+     "ECMP": 0.9327,
+     "WSP (Widest Path)": 0.8985,
+     "LLR (Least Loaded)": 0.8971,
+     "Greedy (Min Cost)": 0.9167,
+     "D3QN base": 0.914,
+     "D3QN final (v5)": 0.9091
+    },
+    "seconds": 3.0
+   },
+   "business-8": {
+    "name": "Enterprise Business Network (118 switches)",
+    "switches": 118,
+    "links": 225,
+    "hosts": 80,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 37.173,
+     "Dijkstra SPF": 36.2439,
+     "ECMP": 15.8593,
+     "WSP (Widest Path)": 11.9314,
+     "LLR (Least Loaded)": 13.5666,
+     "Greedy (Min Cost)": 11.6577,
+     "D3QN base": 11.6296,
+     "D3QN final (v5)": 11.8975
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 367.34,
+     "Dijkstra SPF": 349.17,
+     "ECMP": 145.04,
+     "WSP (Widest Path)": 92.32,
+     "LLR (Least Loaded)": 115.35,
+     "Greedy (Min Cost)": 87.14,
+     "D3QN base": 87.28,
+     "D3QN final (v5)": 92.35
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 13.473,
+     "Dijkstra SPF": 13.998,
+     "ECMP": 13.289,
+     "WSP (Widest Path)": 13.013,
+     "LLR (Least Loaded)": 13.036,
+     "Greedy (Min Cost)": 13.223,
+     "D3QN base": 13.134,
+     "D3QN final (v5)": 12.989
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 14.269,
+     "Dijkstra SPF": 14.269,
+     "ECMP": 1.285,
+     "WSP (Widest Path)": 0.143,
+     "LLR (Least Loaded)": 0.496,
+     "Greedy (Min Cost)": 0.127,
+     "D3QN base": 0.151,
+     "D3QN final (v5)": 0.222
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 98.64,
+     "Dijkstra SPF": 102.63,
+     "ECMP": 87.28,
+     "WSP (Widest Path)": 82.72,
+     "LLR (Least Loaded)": 83.37,
+     "Greedy (Min Cost)": 84.89,
+     "D3QN base": 84.6,
+     "D3QN final (v5)": 83.59
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.889,
+     "Dijkstra SPF": 0.9322,
+     "ECMP": 0.9187,
+     "WSP (Widest Path)": 0.8966,
+     "LLR (Least Loaded)": 0.896,
+     "Greedy (Min Cost)": 0.9212,
+     "D3QN base": 0.9189,
+     "D3QN final (v5)": 0.905
+    },
+    "seconds": 4.0
+   },
+   "business-16": {
+    "name": "Enterprise Business Network (230 switches)",
+    "switches": 230,
+    "links": 441,
+    "hosts": 160,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 32.8177,
+     "Dijkstra SPF": 31.7149,
+     "ECMP": 14.541,
+     "WSP (Widest Path)": 11.687,
+     "LLR (Least Loaded)": 13.2363,
+     "Greedy (Min Cost)": 11.3507,
+     "D3QN base": 11.5394,
+     "D3QN final (v5)": 12.1003
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 323.01,
+     "Dijkstra SPF": 301.88,
+     "ECMP": 129.2,
+     "WSP (Widest Path)": 87.77,
+     "LLR (Least Loaded)": 109.47,
+     "Greedy (Min Cost)": 80.37,
+     "D3QN base": 83.19,
+     "D3QN final (v5)": 95.57
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 13.494,
+     "Dijkstra SPF": 14.009,
+     "ECMP": 13.294,
+     "WSP (Widest Path)": 13.158,
+     "LLR (Least Loaded)": 13.257,
+     "Greedy (Min Cost)": 13.445,
+     "D3QN base": 13.523,
+     "D3QN final (v5)": 13.094
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 11.16,
+     "Dijkstra SPF": 11.161,
+     "ECMP": 0.701,
+     "WSP (Widest Path)": 0.094,
+     "LLR (Least Loaded)": 0.374,
+     "Greedy (Min Cost)": 0.097,
+     "D3QN base": 0.105,
+     "D3QN final (v5)": 0.165
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 96.73,
+     "Dijkstra SPF": 100.72,
+     "ECMP": 85.09,
+     "WSP (Widest Path)": 82.47,
+     "LLR (Least Loaded)": 83.43,
+     "Greedy (Min Cost)": 85.01,
+     "D3QN base": 85.49,
+     "D3QN final (v5)": 83.12
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.8828,
+     "Dijkstra SPF": 0.928,
+     "ECMP": 0.9055,
+     "WSP (Widest Path)": 0.8939,
+     "LLR (Least Loaded)": 0.9011,
+     "Greedy (Min Cost)": 0.9255,
+     "D3QN base": 0.9278,
+     "D3QN final (v5)": 0.8997
+    },
+    "seconds": 5.8
+   },
+   "business-32": {
+    "name": "Enterprise Business Network (454 switches)",
+    "switches": 454,
+    "links": 873,
+    "hosts": 320,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 35.4446,
+     "Dijkstra SPF": 33.8876,
+     "ECMP": 17.3689,
+     "WSP (Widest Path)": 14.3944,
+     "LLR (Least Loaded)": 15.2327,
+     "Greedy (Min Cost)": 13.949,
+     "D3QN base": 14.1311,
+     "D3QN final (v5)": 14.6025
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 341.17,
+     "Dijkstra SPF": 314.59,
+     "ECMP": 165.23,
+     "WSP (Widest Path)": 120.53,
+     "LLR (Least Loaded)": 130.9,
+     "Greedy (Min Cost)": 113.76,
+     "D3QN base": 115.96,
+     "D3QN final (v5)": 126.53
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 14.382,
+     "Dijkstra SPF": 14.479,
+     "ECMP": 14.217,
+     "WSP (Widest Path)": 14.401,
+     "LLR (Least Loaded)": 14.469,
+     "Greedy (Min Cost)": 14.404,
+     "D3QN base": 14.416,
+     "D3QN final (v5)": 14.238
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 12.609,
+     "Dijkstra SPF": 12.628,
+     "ECMP": 1.137,
+     "WSP (Widest Path)": 0.222,
+     "LLR (Least Loaded)": 0.45,
+     "Greedy (Min Cost)": 0.222,
+     "D3QN base": 0.254,
+     "D3QN final (v5)": 0.409
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 103.6,
+     "Dijkstra SPF": 105.45,
+     "ECMP": 89.59,
+     "WSP (Widest Path)": 88.45,
+     "LLR (Least Loaded)": 88.79,
+     "Greedy (Min Cost)": 88.96,
+     "D3QN base": 89.11,
+     "D3QN final (v5)": 88.68
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.9075,
+     "Dijkstra SPF": 0.9317,
+     "ECMP": 0.9298,
+     "WSP (Widest Path)": 0.9357,
+     "LLR (Least Loaded)": 0.9354,
+     "Greedy (Min Cost)": 0.9437,
+     "D3QN base": 0.9436,
+     "D3QN final (v5)": 0.9365
+    },
+    "seconds": 9.9
+   }
+  },
+  "heavy": {
+   "tree": {
+    "name": "Hierarchical Tree (Baseline)",
+    "switches": 7,
+    "links": 8,
+    "hosts": 8,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 269.1001,
+     "Dijkstra SPF": 424.8478,
+     "ECMP": 464.5895,
+     "WSP (Widest Path)": 358.1278,
+     "LLR (Least Loaded)": 432.3501,
+     "Greedy (Min Cost)": 276.9385,
+     "D3QN base": 286.8467,
+     "D3QN final (v5)": 281.1747
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 1562.11,
+     "Dijkstra SPF": 1559.18,
+     "ECMP": 1586.46,
+     "WSP (Widest Path)": 1850.76,
+     "LLR (Least Loaded)": 2290.69,
+     "Greedy (Min Cost)": 1601.26,
+     "D3QN base": 1562.29,
+     "D3QN final (v5)": 1523.82
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 15.569,
+     "Dijkstra SPF": 15.494,
+     "ECMP": 15.494,
+     "WSP (Widest Path)": 15.662,
+     "LLR (Least Loaded)": 15.831,
+     "Greedy (Min Cost)": 15.581,
+     "D3QN base": 15.556,
+     "D3QN final (v5)": 15.544
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 71.735,
+     "Dijkstra SPF": 75.598,
+     "ECMP": 75.599,
+     "WSP (Widest Path)": 80.119,
+     "LLR (Least Loaded)": 84.838,
+     "Greedy (Min Cost)": 73.036,
+     "D3QN base": 73.578,
+     "D3QN final (v5)": 72.656
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 339.8,
+     "Dijkstra SPF": 440.8,
+     "ECMP": 452.04,
+     "WSP (Widest Path)": 408.12,
+     "LLR (Least Loaded)": 447.7,
+     "Greedy (Min Cost)": 342.46,
+     "D3QN base": 356.99,
+     "D3QN final (v5)": 348.46
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.8069,
+     "Dijkstra SPF": 0.7074,
+     "ECMP": 0.669,
+     "WSP (Widest Path)": 0.8175,
+     "LLR (Least Loaded)": 0.8227,
+     "Greedy (Min Cost)": 0.797,
+     "D3QN base": 0.8052,
+     "D3QN final (v5)": 0.7836
+    },
+    "seconds": 0.2
+   },
+   "fattree": {
+    "name": "Fat-Tree Data Center Fabric (k=4)",
+    "switches": 20,
+    "links": 32,
+    "hosts": 16,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 201.9608,
+     "Dijkstra SPF": 201.9608,
+     "ECMP": 81.3405,
+     "WSP (Widest Path)": 89.084,
+     "LLR (Least Loaded)": 86.6053,
+     "Greedy (Min Cost)": 69.6485,
+     "D3QN base": 70.4555,
+     "D3QN final (v5)": 65.4143
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 974.72,
+     "Dijkstra SPF": 974.72,
+     "ECMP": 622.69,
+     "WSP (Widest Path)": 865.41,
+     "LLR (Least Loaded)": 826.82,
+     "Greedy (Min Cost)": 625.97,
+     "D3QN base": 629.66,
+     "D3QN final (v5)": 553.6
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 15.95,
+     "Dijkstra SPF": 15.95,
+     "ECMP": 13.816,
+     "WSP (Widest Path)": 14.582,
+     "LLR (Least Loaded)": 14.582,
+     "Greedy (Min Cost)": 14.42,
+     "D3QN base": 14.42,
+     "D3QN final (v5)": 14.142
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 81.817,
+     "Dijkstra SPF": 81.817,
+     "ECMP": 44.799,
+     "WSP (Widest Path)": 46.059,
+     "LLR (Least Loaded)": 45.176,
+     "Greedy (Min Cost)": 37.2,
+     "D3QN base": 37.997,
+     "D3QN final (v5)": 36.165
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 310.01,
+     "Dijkstra SPF": 310.01,
+     "ECMP": 152.13,
+     "WSP (Widest Path)": 129.25,
+     "LLR (Least Loaded)": 129.72,
+     "Greedy (Min Cost)": 127.93,
+     "D3QN base": 128.27,
+     "D3QN final (v5)": 130.19
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.8709,
+     "Dijkstra SPF": 0.8709,
+     "ECMP": 0.8221,
+     "WSP (Widest Path)": 0.8771,
+     "LLR (Least Loaded)": 0.8709,
+     "Greedy (Min Cost)": 0.8804,
+     "D3QN base": 0.8762,
+     "D3QN final (v5)": 0.8687
+    },
+    "seconds": 0.5
+   },
+   "abilene": {
+    "name": "Abilene Internet2 US Backbone",
+    "switches": 12,
+    "links": 15,
+    "hosts": 12,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 167.1816,
+     "Dijkstra SPF": 171.5718,
+     "ECMP": 171.5479,
+     "WSP (Widest Path)": 201.8496,
+     "LLR (Least Loaded)": 221.3942,
+     "Greedy (Min Cost)": 148.1761,
+     "D3QN base": 150.9273,
+     "D3QN final (v5)": 150.2591
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 1644.72,
+     "Dijkstra SPF": 1638.7,
+     "ECMP": 1656.8,
+     "WSP (Widest Path)": 2508.89,
+     "LLR (Least Loaded)": 2769.84,
+     "Greedy (Min Cost)": 1660.26,
+     "D3QN base": 1693.69,
+     "D3QN final (v5)": 1665.51
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 15.427,
+     "Dijkstra SPF": 15.427,
+     "ECMP": 15.427,
+     "WSP (Widest Path)": 15.752,
+     "LLR (Least Loaded)": 15.859,
+     "Greedy (Min Cost)": 15.515,
+     "D3QN base": 15.534,
+     "D3QN final (v5)": 15.515
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 51.547,
+     "Dijkstra SPF": 53.368,
+     "ECMP": 51.804,
+     "WSP (Widest Path)": 50.785,
+     "LLR (Least Loaded)": 53.667,
+     "Greedy (Min Cost)": 44.116,
+     "D3QN base": 44.517,
+     "D3QN final (v5)": 45.083
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 205.57,
+     "Dijkstra SPF": 213.12,
+     "ECMP": 211.28,
+     "WSP (Widest Path)": 170.22,
+     "LLR (Least Loaded)": 176.43,
+     "Greedy (Min Cost)": 171.46,
+     "D3QN base": 172.81,
+     "D3QN final (v5)": 175.41
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.8246,
+     "Dijkstra SPF": 0.8232,
+     "ECMP": 0.8163,
+     "WSP (Widest Path)": 0.869,
+     "LLR (Least Loaded)": 0.8673,
+     "Greedy (Min Cost)": 0.8584,
+     "D3QN base": 0.8577,
+     "D3QN final (v5)": 0.8607
+    },
+    "seconds": 0.3
+   },
+   "nsfnet": {
+    "name": "NSFNet 14-Node Continental Mesh",
+    "switches": 14,
+    "links": 21,
+    "hosts": 14,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 109.9564,
+     "Dijkstra SPF": 110.9529,
+     "ECMP": 106.2333,
+     "WSP (Widest Path)": 140.465,
+     "LLR (Least Loaded)": 157.0796,
+     "Greedy (Min Cost)": 110.3113,
+     "D3QN base": 109.0589,
+     "D3QN final (v5)": 100.5309
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 1287.6,
+     "Dijkstra SPF": 1297.79,
+     "ECMP": 1200.66,
+     "WSP (Widest Path)": 1771.78,
+     "LLR (Least Loaded)": 2009.96,
+     "Greedy (Min Cost)": 1349.22,
+     "D3QN base": 1268.79,
+     "D3QN final (v5)": 1166.74
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 11.929,
+     "Dijkstra SPF": 11.954,
+     "ECMP": 12.319,
+     "WSP (Widest Path)": 14.471,
+     "LLR (Least Loaded)": 14.509,
+     "Greedy (Min Cost)": 13.313,
+     "D3QN base": 13.295,
+     "D3QN final (v5)": 13.208
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 34.235,
+     "Dijkstra SPF": 34.392,
+     "ECMP": 35.004,
+     "WSP (Widest Path)": 37.805,
+     "LLR (Least Loaded)": 41.552,
+     "Greedy (Min Cost)": 31.629,
+     "D3QN base": 32.882,
+     "D3QN final (v5)": 31.129
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 131.06,
+     "Dijkstra SPF": 133.08,
+     "ECMP": 135.25,
+     "WSP (Widest Path)": 134.35,
+     "LLR (Least Loaded)": 136.33,
+     "Greedy (Min Cost)": 126.91,
+     "D3QN base": 134.4,
+     "D3QN final (v5)": 130.7
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.7961,
+     "Dijkstra SPF": 0.8037,
+     "ECMP": 0.7997,
+     "WSP (Widest Path)": 0.864,
+     "LLR (Least Loaded)": 0.8667,
+     "Greedy (Min Cost)": 0.8459,
+     "D3QN base": 0.81,
+     "D3QN final (v5)": 0.8249
+    },
+    "seconds": 0.4
+   },
+   "spineleaf": {
+    "name": "Spine-Leaf Data Center Clos Fabric",
+    "switches": 12,
+    "links": 32,
+    "hosts": 8,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 139.2075,
+     "Dijkstra SPF": 139.2075,
+     "ECMP": 46.0736,
+     "WSP (Widest Path)": 33.0617,
+     "LLR (Least Loaded)": 33.9071,
+     "Greedy (Min Cost)": 31.66,
+     "D3QN base": 29.4655,
+     "D3QN final (v5)": 30.5891
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 508.72,
+     "Dijkstra SPF": 508.72,
+     "ECMP": 307.2,
+     "WSP (Widest Path)": 265.97,
+     "LLR (Least Loaded)": 277.53,
+     "Greedy (Min Cost)": 234.71,
+     "D3QN base": 201.09,
+     "D3QN final (v5)": 231.47
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 15.5,
+     "Dijkstra SPF": 15.5,
+     "ECMP": 12.843,
+     "WSP (Widest Path)": 13.077,
+     "LLR (Least Loaded)": 13.077,
+     "Greedy (Min Cost)": 13.052,
+     "D3QN base": 12.341,
+     "D3QN final (v5)": 12.766
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 73.726,
+     "Dijkstra SPF": 73.726,
+     "ECMP": 29.986,
+     "WSP (Widest Path)": 17.992,
+     "LLR (Least Loaded)": 18.493,
+     "Greedy (Min Cost)": 18.289,
+     "D3QN base": 17.371,
+     "D3QN final (v5)": 17.136
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 271.47,
+     "Dijkstra SPF": 271.47,
+     "ECMP": 128.3,
+     "WSP (Widest Path)": 105.82,
+     "LLR (Least Loaded)": 105.6,
+     "Greedy (Min Cost)": 108.3,
+     "D3QN base": 108.18,
+     "D3QN final (v5)": 105.83
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.8956,
+     "Dijkstra SPF": 0.8956,
+     "ECMP": 0.8748,
+     "WSP (Widest Path)": 0.9061,
+     "LLR (Least Loaded)": 0.91,
+     "Greedy (Min Cost)": 0.9049,
+     "D3QN base": 0.8772,
+     "D3QN final (v5)": 0.8974
+    },
+    "seconds": 0.4
+   },
+   "random": {
+    "name": "Random Dynamic Mesh (N=20)",
+    "switches": 20,
+    "links": 40,
+    "hosts": 16,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 81.0483,
+     "Dijkstra SPF": 86.1491,
+     "ECMP": 85.9323,
+     "WSP (Widest Path)": 82.2462,
+     "LLR (Least Loaded)": 86.8201,
+     "Greedy (Min Cost)": 64.3579,
+     "D3QN base": 63.6026,
+     "D3QN final (v5)": 64.2886
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 921.83,
+     "Dijkstra SPF": 970.64,
+     "ECMP": 946.69,
+     "WSP (Widest Path)": 1038.73,
+     "LLR (Least Loaded)": 1092.88,
+     "Greedy (Min Cost)": 761.96,
+     "D3QN base": 742.19,
+     "D3QN final (v5)": 778.09
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 12.399,
+     "Dijkstra SPF": 12.402,
+     "ECMP": 12.402,
+     "WSP (Widest Path)": 13.054,
+     "LLR (Least Loaded)": 13.345,
+     "Greedy (Min Cost)": 12.909,
+     "D3QN base": 13.237,
+     "D3QN final (v5)": 12.89
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 23.803,
+     "Dijkstra SPF": 24.24,
+     "ECMP": 24.8,
+     "WSP (Widest Path)": 19.209,
+     "LLR (Least Loaded)": 21.078,
+     "Greedy (Min Cost)": 16.434,
+     "D3QN base": 16.746,
+     "D3QN final (v5)": 15.915
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 121.08,
+     "Dijkstra SPF": 125.97,
+     "ECMP": 127.01,
+     "WSP (Widest Path)": 110.61,
+     "LLR (Least Loaded)": 113.66,
+     "Greedy (Min Cost)": 111.07,
+     "D3QN base": 110.71,
+     "D3QN final (v5)": 107.75
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.7736,
+     "Dijkstra SPF": 0.7522,
+     "ECMP": 0.7348,
+     "WSP (Widest Path)": 0.8431,
+     "LLR (Least Loaded)": 0.8569,
+     "Greedy (Min Cost)": 0.8332,
+     "D3QN base": 0.8229,
+     "D3QN final (v5)": 0.8412
+    },
+    "seconds": 0.5
+   },
+   "business-1": {
+    "name": "Enterprise Business Network (20 switches)",
+    "switches": 20,
+    "links": 35,
+    "hosts": 10,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 232.6857,
+     "Dijkstra SPF": 354.6972,
+     "ECMP": 151.3332,
+     "WSP (Widest Path)": 133.6234,
+     "LLR (Least Loaded)": 132.4748,
+     "Greedy (Min Cost)": 123.4038,
+     "D3QN base": 125.0146,
+     "D3QN final (v5)": 125.2991
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 1379.73,
+     "Dijkstra SPF": 1427.36,
+     "ECMP": 1105.92,
+     "WSP (Widest Path)": 1232.42,
+     "LLR (Least Loaded)": 1214.76,
+     "Greedy (Min Cost)": 1149.55,
+     "D3QN base": 1125.76,
+     "D3QN final (v5)": 1129.99
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 15.843,
+     "Dijkstra SPF": 16.056,
+     "ECMP": 15.697,
+     "WSP (Widest Path)": 16.046,
+     "LLR (Least Loaded)": 16.04,
+     "Greedy (Min Cost)": 15.953,
+     "D3QN base": 15.946,
+     "D3QN final (v5)": 15.953
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 74.577,
+     "Dijkstra SPF": 82.013,
+     "ECMP": 61.738,
+     "WSP (Widest Path)": 55.76,
+     "LLR (Least Loaded)": 55.564,
+     "Greedy (Min Cost)": 52.837,
+     "D3QN base": 54.003,
+     "D3QN final (v5)": 55.111
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 287.59,
+     "Dijkstra SPF": 404.65,
+     "ECMP": 216.75,
+     "WSP (Widest Path)": 180.32,
+     "LLR (Least Loaded)": 179.53,
+     "Greedy (Min Cost)": 170.97,
+     "D3QN base": 175.73,
+     "D3QN final (v5)": 177.03
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.7186,
+     "Dijkstra SPF": 0.7478,
+     "ECMP": 0.7703,
+     "WSP (Widest Path)": 0.8365,
+     "LLR (Least Loaded)": 0.8311,
+     "Greedy (Min Cost)": 0.8384,
+     "D3QN base": 0.8262,
+     "D3QN final (v5)": 0.8439
+    },
+    "seconds": 0.6
+   },
+   "business-2": {
+    "name": "Enterprise Business Network (34 switches)",
+    "switches": 34,
+    "links": 62,
+    "hosts": 20,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 144.4823,
+     "Dijkstra SPF": 258.798,
+     "ECMP": 186.0962,
+     "WSP (Widest Path)": 99.6062,
+     "LLR (Least Loaded)": 98.6942,
+     "Greedy (Min Cost)": 86.3574,
+     "D3QN base": 86.836,
+     "D3QN final (v5)": 94.5523
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 1243.42,
+     "Dijkstra SPF": 1303.47,
+     "ECMP": 1011.7,
+     "WSP (Widest Path)": 1035.87,
+     "LLR (Least Loaded)": 1004.35,
+     "Greedy (Min Cost)": 841.55,
+     "D3QN base": 836.45,
+     "D3QN final (v5)": 823.58
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 15.773,
+     "Dijkstra SPF": 16.031,
+     "ECMP": 16.031,
+     "WSP (Widest Path)": 16.196,
+     "LLR (Least Loaded)": 16.07,
+     "Greedy (Min Cost)": 15.562,
+     "D3QN base": 15.556,
+     "D3QN final (v5)": 15.19
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 66.603,
+     "Dijkstra SPF": 80.869,
+     "ECMP": 61.378,
+     "WSP (Widest Path)": 43.042,
+     "LLR (Least Loaded)": 43.094,
+     "Greedy (Min Cost)": 39.875,
+     "D3QN base": 41.477,
+     "D3QN final (v5)": 44.328
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 201.59,
+     "Dijkstra SPF": 319.78,
+     "ECMP": 259.25,
+     "WSP (Widest Path)": 139.82,
+     "LLR (Least Loaded)": 142.06,
+     "Greedy (Min Cost)": 139.38,
+     "D3QN base": 139.91,
+     "D3QN final (v5)": 153.56
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.8935,
+     "Dijkstra SPF": 0.7282,
+     "ECMP": 0.6884,
+     "WSP (Widest Path)": 0.9155,
+     "LLR (Least Loaded)": 0.9004,
+     "Greedy (Min Cost)": 0.8993,
+     "D3QN base": 0.9034,
+     "D3QN final (v5)": 0.8148
+    },
+    "seconds": 0.7
+   },
+   "business-4": {
+    "name": "Enterprise Business Network (62 switches)",
+    "switches": 62,
+    "links": 117,
+    "hosts": 40,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 108.0038,
+     "Dijkstra SPF": 140.2895,
+     "ECMP": 95.0459,
+     "WSP (Widest Path)": 85.3789,
+     "LLR (Least Loaded)": 89.1876,
+     "Greedy (Min Cost)": 68.4851,
+     "D3QN base": 64.7215,
+     "D3QN final (v5)": 70.0403
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 778.28,
+     "Dijkstra SPF": 1042.72,
+     "ECMP": 833.67,
+     "WSP (Widest Path)": 835.19,
+     "LLR (Least Loaded)": 904.63,
+     "Greedy (Min Cost)": 620.92,
+     "D3QN base": 585.78,
+     "D3QN final (v5)": 616.77
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 15.593,
+     "Dijkstra SPF": 16.006,
+     "ECMP": 16.006,
+     "WSP (Widest Path)": 15.446,
+     "LLR (Least Loaded)": 15.116,
+     "Greedy (Min Cost)": 14.888,
+     "D3QN base": 14.876,
+     "D3QN final (v5)": 14.666
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 58.283,
+     "Dijkstra SPF": 70.341,
+     "ECMP": 49.57,
+     "WSP (Widest Path)": 41.709,
+     "LLR (Least Loaded)": 41.413,
+     "Greedy (Min Cost)": 35.503,
+     "D3QN base": 34.439,
+     "D3QN final (v5)": 35.739
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 184.41,
+     "Dijkstra SPF": 213.83,
+     "ECMP": 158.99,
+     "WSP (Widest Path)": 135.8,
+     "LLR (Least Loaded)": 133.63,
+     "Greedy (Min Cost)": 126.76,
+     "D3QN base": 124.02,
+     "D3QN final (v5)": 129.4
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.851,
+     "Dijkstra SPF": 0.8847,
+     "ECMP": 0.9215,
+     "WSP (Widest Path)": 0.9263,
+     "LLR (Least Loaded)": 0.914,
+     "Greedy (Min Cost)": 0.8792,
+     "D3QN base": 0.9009,
+     "D3QN final (v5)": 0.8375
+    },
+    "seconds": 0.8
+   },
+   "business-8": {
+    "name": "Enterprise Business Network (118 switches)",
+    "switches": 118,
+    "links": 225,
+    "hosts": 80,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 102.8824,
+     "Dijkstra SPF": 144.952,
+     "ECMP": 100.59,
+     "WSP (Widest Path)": 93.783,
+     "LLR (Least Loaded)": 92.6316,
+     "Greedy (Min Cost)": 67.3,
+     "D3QN base": 67.4661,
+     "D3QN final (v5)": 70.157
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 675.75,
+     "Dijkstra SPF": 1042.6,
+     "ECMP": 880.2,
+     "WSP (Widest Path)": 848.98,
+     "LLR (Least Loaded)": 834.85,
+     "Greedy (Min Cost)": 593.29,
+     "D3QN base": 592.39,
+     "D3QN final (v5)": 593.85
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 15.865,
+     "Dijkstra SPF": 16.081,
+     "ECMP": 16.081,
+     "WSP (Widest Path)": 16.001,
+     "LLR (Least Loaded)": 15.829,
+     "Greedy (Min Cost)": 15.903,
+     "D3QN base": 15.897,
+     "D3QN final (v5)": 15.865
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 59.992,
+     "Dijkstra SPF": 73.823,
+     "ECMP": 53.993,
+     "WSP (Widest Path)": 47.808,
+     "LLR (Least Loaded)": 48.197,
+     "Greedy (Min Cost)": 37.464,
+     "D3QN base": 37.483,
+     "D3QN final (v5)": 39.271
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 187.01,
+     "Dijkstra SPF": 222.93,
+     "ECMP": 160.66,
+     "WSP (Widest Path)": 149.65,
+     "LLR (Least Loaded)": 148.39,
+     "Greedy (Min Cost)": 129.97,
+     "D3QN base": 129.73,
+     "D3QN final (v5)": 134.84
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.8674,
+     "Dijkstra SPF": 0.9033,
+     "ECMP": 0.9229,
+     "WSP (Widest Path)": 0.8966,
+     "LLR (Least Loaded)": 0.8997,
+     "Greedy (Min Cost)": 0.9386,
+     "D3QN base": 0.9279,
+     "D3QN final (v5)": 0.9022
+    },
+    "seconds": 1.2
+   },
+   "business-16": {
+    "name": "Enterprise Business Network (230 switches)",
+    "switches": 230,
+    "links": 441,
+    "hosts": 160,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 96.4958,
+     "Dijkstra SPF": 138.4287,
+     "ECMP": 81.6125,
+     "WSP (Widest Path)": 84.9138,
+     "LLR (Least Loaded)": 92.4657,
+     "Greedy (Min Cost)": 66.5,
+     "D3QN base": 68.0316,
+     "D3QN final (v5)": 73.4522
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 660.4,
+     "Dijkstra SPF": 983.01,
+     "ECMP": 703.98,
+     "WSP (Widest Path)": 775.65,
+     "LLR (Least Loaded)": 857.09,
+     "Greedy (Min Cost)": 587.24,
+     "D3QN base": 603.4,
+     "D3QN final (v5)": 633.85
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 15.25,
+     "Dijkstra SPF": 16.125,
+     "ECMP": 15.601,
+     "WSP (Widest Path)": 16.269,
+     "LLR (Least Loaded)": 15.942,
+     "Greedy (Min Cost)": 15.878,
+     "D3QN base": 15.86,
+     "D3QN final (v5)": 15.543
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 52.447,
+     "Dijkstra SPF": 62.867,
+     "ECMP": 43.875,
+     "WSP (Widest Path)": 42.039,
+     "LLR (Least Loaded)": 44.703,
+     "Greedy (Min Cost)": 35.388,
+     "D3QN base": 35.922,
+     "D3QN final (v5)": 39.208
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 176.02,
+     "Dijkstra SPF": 212.52,
+     "ECMP": 145.91,
+     "WSP (Widest Path)": 142.86,
+     "LLR (Least Loaded)": 147.45,
+     "Greedy (Min Cost)": 128.14,
+     "D3QN base": 129.3,
+     "D3QN final (v5)": 134.97
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.8211,
+     "Dijkstra SPF": 0.8128,
+     "ECMP": 0.9028,
+     "WSP (Widest Path)": 0.8953,
+     "LLR (Least Loaded)": 0.8873,
+     "Greedy (Min Cost)": 0.9022,
+     "D3QN base": 0.8988,
+     "D3QN final (v5)": 0.8697
+    },
+    "seconds": 1.8
+   },
+   "business-32": {
+    "name": "Enterprise Business Network (454 switches)",
+    "switches": 454,
+    "links": 873,
+    "hosts": 320,
+    "routing_cost": {
+     "OSPF (RFC 2328)": 90.7655,
+     "Dijkstra SPF": 120.9453,
+     "ECMP": 87.4896,
+     "WSP (Widest Path)": 103.6109,
+     "LLR (Least Loaded)": 98.468,
+     "Greedy (Min Cost)": 66.3434,
+     "D3QN base": 68.8114,
+     "D3QN final (v5)": 75.6191
+    },
+    "latency_ms": {
+     "OSPF (RFC 2328)": 617.44,
+     "Dijkstra SPF": 952.25,
+     "ECMP": 790.86,
+     "WSP (Widest Path)": 1049.86,
+     "LLR (Least Loaded)": 986.95,
+     "Greedy (Min Cost)": 606.65,
+     "D3QN base": 637.11,
+     "D3QN final (v5)": 665.33
+    },
+    "jitter_ms": {
+     "OSPF (RFC 2328)": 15.492,
+     "Dijkstra SPF": 16.137,
+     "ECMP": 16.137,
+     "WSP (Widest Path)": 16.369,
+     "LLR (Least Loaded)": 16.281,
+     "Greedy (Min Cost)": 15.851,
+     "D3QN base": 15.857,
+     "D3QN final (v5)": 15.492
+    },
+    "packet_loss_pct": {
+     "OSPF (RFC 2328)": 51.487,
+     "Dijkstra SPF": 61.585,
+     "ECMP": 44.356,
+     "WSP (Widest Path)": 44.106,
+     "LLR (Least Loaded)": 43.243,
+     "Greedy (Min Cost)": 34.47,
+     "D3QN base": 35.661,
+     "D3QN final (v5)": 39.122
+    },
+    "bottleneck_util": {
+     "OSPF (RFC 2328)": 172.57,
+     "Dijkstra SPF": 192.93,
+     "ECMP": 149.19,
+     "WSP (Widest Path)": 146.44,
+     "LLR (Least Loaded)": 143.52,
+     "Greedy (Min Cost)": 127.07,
+     "D3QN base": 127.55,
+     "D3QN final (v5)": 137.25
+    },
+    "jains_fairness": {
+     "OSPF (RFC 2328)": 0.8472,
+     "Dijkstra SPF": 0.8973,
+     "ECMP": 0.921,
+     "WSP (Widest Path)": 0.8912,
+     "LLR (Least Loaded)": 0.8927,
+     "Greedy (Min Cost)": 0.9288,
+     "D3QN base": 0.9311,
+     "D3QN final (v5)": 0.877
+    },
+    "seconds": 2.7
+   }
+  }
+ }
+}

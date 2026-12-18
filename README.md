@@ -295,6 +295,48 @@ EC499tests/failover_group_experiment.py --controller-command .venv-controller/bi
   just-routed flow follow its existing path. The controller was next changed after all reported trials (load guard,
   link-down handler, two fixes; `EC499tests/V4_PROTOCOL.md`, amendments 7 and 8).
 
+### 6. Enterprise network and scale (added after the study)
+
+`business` (`build_business_topology`) is a company network: an HQ campus with dual-homed access switches, a data
+centre (2 spines, racks), a WAN edge, and WAN regions whose branch offices each have a small low-delay private line
+and a large slower internet VPN. `SDN_BUSINESS_SCALE=s` gives 6 + 14s switches. It was never used in training or
+model selection.
+
+**Routing cost** (`EC499tests/evaluate_all_topologies.py` → `logs/all_topologies_tournament.json`; official
+tournament code, seed 42; the runner first reproduces the saved base-model results exactly):
+
+| Topology | Switches | D3QN std | Greedy std | OSPF std | D3QN heavy | Greedy heavy | OSPF heavy |
+|---|---|---|---|---|---|---|---|
+| tree | 7 | 85.99 | 89.62 | 86.82 | 281.17 | 276.94 | 269.10 |
+| fattree | 20 | 2.696 | 2.696 | 59.40 | 65.41 | 69.65 | 201.96 |
+| abilene | 12 | 17.71 | 17.07 | 24.80 | 150.26 | 148.18 | 167.18 |
+| nsfnet | 14 | 10.12 | 10.12 | 50.33 | 100.53 | 110.31 | 109.96 |
+| spineleaf | 12 | 1.168 | 1.168 | 54.73 | 30.59 | 31.66 | 139.21 |
+| random | 20 | 2.513 | 2.513 | 9.035 | 64.29 | 64.36 | 81.05 |
+| business-1 | 20 | 24.46 | 24.27 | 57.05 | 125.30 | 123.40 | 232.69 |
+| business-2 | 34 | 16.27 | 16.03 | 42.90 | 94.55 | 86.36 | 144.48 |
+| business-4 | 62 | 15.64 | 15.21 | 43.82 | 70.04 | 68.49 | 108.00 |
+| business-8 | 118 | 11.90 | 11.66 | 37.17 | 70.16 | 67.30 | 102.88 |
+| business-16 | 230 | 12.10 | 11.35 | 32.82 | 73.45 | 66.50 | 96.50 |
+| business-32 | 454 | 14.60 | 13.95 | 35.44 | 75.62 | 66.34 | 90.77 |
+
+Across the 24 topology/workload pairs the final D3QN beats OSPF in 23 and is no worse than Greedy in 9. On the
+business network it is 17–68 % cheaper than OSPF, but its excess over Greedy grows with size (standard 0.8 % → 4.7 %,
+heavy 1.5 % → 14.0 % from 20 to 454 switches): the model was trained on networks of at most 20 nodes, and on much
+larger ones the plain Greedy rule is better.
+
+**Live Ryu + Mininet scaling** (`logs/business_live_scale.json`; 4 CPU cores, 15 GB RAM):
+
+| Switches | Links | Start-up | Links found | Pings received |
+|---|---|---|---|---|
+| 34 | 62 | 83 s | 62/62 | 380/380 |
+| 62 | 117 | 164 s | 117/117 | 182/182 |
+| 118 | 225 | 318 s | 225/225 | 182/182 |
+| 230 | 441 | 893 s | 441/441 | 156/156 |
+| 454 | 873 | 2689 s | 423/873 | 0/156 |
+
+Works up to 230 switches. At 454 the Ryu event loop stops answering the switches (Open vSwitch inactivity-probe disconnects), link discovery stalls and no host can reach another; `logs/business_live_scale.json` has the details.
+
 ---
 
 ## Project structure
@@ -313,7 +355,7 @@ EC499tests/failover_group_experiment.py --controller-command .venv-controller/bi
 │   ├── ha_controller_pool.py    Controller endpoint list with client HTTP retry
 │   ├── web_dashboard.py         REST API + dashboard server
 │   └── static/index.html        Dashboard UI
-├── topology/                    Reference fabrics, random meshes, Mininet topologies, traffic generator
+├── topology/                    Reference fabrics, random meshes, enterprise network, Mininet topologies, traffic generator
 ├── models/dqn_router.pth        Deployed checkpoint
 ├── logs/                        Benchmark JSON, training runs, figures (logs/plots/)
 ├── EC499tests/                  Trainer, benchmarks, experiment suites, test suites
@@ -324,7 +366,7 @@ EC499tests/failover_group_experiment.py --controller-command .venv-controller/bi
 │                                feature) and earlier Mininet analyses, kept for the disclosures in the report
 ├── EC499poster/                 A1 poster (PDF)
 ├── .venv/, .venv-controller/    Python environments (main/Mininet runner and Ryu controller)
-├── EC499slides/                 Defense slides (PDF)
+├── EC499slides/                 Defense slides (PDF; backup slides 1–2 from make_backup_slides.py)
 ├── scripts/                     Helper scripts (interpreter discovery, retraining, README tables)
 ├── config.py                    Central configuration (env vars / config.json / defaults)
 └── run_*.sh, reproduce_all.sh   Launchers
@@ -353,6 +395,7 @@ python3.10 -m venv .venv-controller && .venv-controller/bin/python -m pip instal
 | Train one model | `cd EC499tests && python benchmark_evaluation.py --episodes 1000 --seed 1 --gamma 0` |
 | Multi-seed study + deploy best-validation model | `cd EC499tests && python train_multiseed.py --deploy` |
 | Unseen random topologies only | `cd EC499tests && python evaluate_unseen_topologies.py` |
+| Every topology incl. the enterprise network at 20–454 switches (final and base D3QN) | `python EC499tests/evaluate_all_topologies.py` |
 | Ablation / held-out / oracle experiment suite | `cd EC499tests && python experiment_phase1_suite.py` |
 | Paired workload-seed statistics (routing cost and QoS, cluster bootstrap) | `cd EC499tests && python evaluate_multiseed.py` |
 | Foresight headroom over Greedy (clairvoyant rollout and sampled-future planners, ~1 h) | `cd EC499tests && python evaluate_foresight_headroom.py` |
@@ -362,7 +405,7 @@ python3.10 -m venv .venv-controller && .venv-controller/bin/python -m pip instal
 | Final D3QN on the earlier test sets (once; refuses to rerun) | `cd EC499tests && python evaluate_improved_existing_tests.py --model ../models/dqn_router_v5.pth --out ../logs/final_v5_existing_tests.json` |
 | Confirmation / retrained-model tests (once each; amendment 3) | `cd EC499tests && python evaluate_confirmation_test.py` (see `run_followup_studies.sh`) |
 | Dashboard only (simulation mode) | `python controller/web_dashboard.py --port 8080` → http://localhost:8080 |
-| Live system: Ryu + Mininet + dashboard | `./run_live.sh tree` (needs `.venv-controller` with Python 3.10) |
+| Live system: Ryu + Mininet + dashboard | `./run_live.sh <topology>`, topology one of `tree`, `fattree`, `abilene`, `nsfnet`, `spineleaf`, `business`, `random` (`SDN_BUSINESS_SCALE`, default 1; `SDN_TOPO_SEED`, default 1). Uses `.venv-controller` (Python 3.10), else `.venv`; needs the `openvswitch-switch` service running |
 | Rebuild the final thesis (needs tectonic) | `python EC499report/report_builder/make_vy.py && cd EC499report && tectonic vy.tex` |
 | Rebuild the earlier thesis version | `python EC499report/report_builder/build_report.py` |
 | Retrain every model and regenerate every simulation result (hours) | `scripts/retrain_all.sh [JOBS]` |

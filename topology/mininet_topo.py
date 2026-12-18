@@ -5,6 +5,8 @@ Features:
   - Multi-Topology Support:
       1. Hierarchical Tree Topology (7 switches, 8 hosts, redundant mesh links)
       2. Fat-Tree Topology (k=4: 4 Core, 8 Aggregation, 8 Edge switches, 16 hosts)
+      3. Abilene, NSFNET, Spine-Leaf and a seeded random mesh, emulated from topology_library.py
+         (same links, capacities and delays as the simulator; see SpecTopology)
   - Adaptive background unicast traffic generator (iperf mice flows)
   - Bursty elephant flows to stress-test core link utilization and adaptive rerouting
   - Fully configurable controller IP, ports, bandwidths, delays, and traffic rates
@@ -15,6 +17,7 @@ import os
 import time
 import threading
 import argparse
+import json
 
 # Dynamic import of central config
 _PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -148,6 +151,65 @@ class FatTreeTopology(Topo):
                     self.addLink(a_sw, core_switches[core_idx], bw=core_bw, delay=core_delay)
 
 
+LIBRARY_TOPOLOGIES = ('abilene', 'nsfnet', 'spineleaf', 'business', 'random')
+TOPOLOGY_CHOICES = ('tree', 'fattree') + LIBRARY_TOPOLOGIES
+
+
+class SpecTopology(Topo):
+    """
+    Any topology_library.py topology, from its JSON spec (topology_library.export_topology_spec).
+    Switch s<N> gets DPID N, so the controller's discovered graph uses the simulator's node ids.
+    All hosts share one /8 L2 domain (the library gives them 10.0.<switch>.1 addresses).
+    """
+    def build(self, spec=None, host_delay='1ms'):
+        switches = {}
+        for sw in spec['switches']:
+            switches[sw['id']] = self.addSwitch(f"s{sw['id']}", dpid=f"{sw['id']:016x}")
+        # Host links first, so each host sits on port 1 of its switch as in the library metadata.
+        host_bw = max([l['capacity_mbps'] for l in spec['links']] or [100.0])
+        for h in spec['hosts']:
+            host = self.addHost(h['id'], ip=f"{h['ip']}/8", mac=h['mac'])
+            self.addLink(host, switches[h['switch']], bw=host_bw, delay=host_delay)
+        for l in spec['links']:
+            self.addLink(switches[l['u']], switches[l['v']], bw=l['capacity_mbps'], delay=f"{l['delay_ms']}ms")
+
+
+def load_topology_spec(topo_choice, spec_file=None, seed=1):
+    """JSON spec of a library topology: read from spec_file, else built here (needs networkx)."""
+    if spec_file:
+        with open(spec_file, encoding='utf-8') as handle:
+            spec = json.load(handle)
+        if spec.get('id') != topo_choice:
+            raise ValueError(f"{spec_file} describes '{spec.get('id')}', not '{topo_choice}'")
+        return spec
+    try:
+        try:
+            from topology_library import export_topology_spec
+        except ImportError:
+            from topology.topology_library import export_topology_spec
+    except ImportError as exc:
+        raise SystemExit(f"'{topo_choice}' needs networkx here, or a spec file from "
+                         f"topology_library.export_topology_spec (--topo-spec): {exc}")
+    return export_topology_spec(topo_choice, seed=seed)
+
+
+def make_topology(topo_choice='tree', core_bw=DEFAULT_CORE_BW, core_delay=DEFAULT_CORE_DELAY,
+                  spec_file=None, seed=1):
+    """Mininet Topo for any id in TOPOLOGY_CHOICES (core_bw/core_delay apply to tree and fattree only)."""
+    if topo_choice == 'fattree':
+        info("*** Selected Topology: FatTree (k=4: 20 switches, 16 hosts)\n")
+        return FatTreeTopology(k=4, core_bw=int(core_bw), core_delay=core_delay)
+    if topo_choice == 'tree':
+        info("*** Selected Topology: Hierarchical Tree (7 switches, 8 hosts, redundant mesh)\n")
+        return TreeTopology(core_bw=int(core_bw), core_delay=core_delay)
+    if topo_choice in LIBRARY_TOPOLOGIES:
+        spec = load_topology_spec(topo_choice, spec_file, seed)
+        info(f"*** Selected Topology: {spec['name']} ({len(spec['switches'])} switches, "
+             f"{len(spec['links'])} links, {len(spec['hosts'])} hosts)\n")
+        return SpecTopology(spec=spec)
+    raise ValueError(f"unknown topology '{topo_choice}'; choose from {', '.join(TOPOLOGY_CHOICES)}")
+
+
 def start_unicast_traffic(net, mice_rate_1="15M", mice_rate_2="10M", mice_duration=45):
     """Generates continuous background unicast mice flows (HTTP/RPC traffic)."""
     info("\n[Traffic] Starting Background Mice Flows (Web/RPC lightweight streams)...\n")
@@ -187,15 +249,9 @@ def start_elephant_flows(net, rate="45M", duration=35, src_host='h4', dst_host='
 
 def run_network(topo_choice='tree', controller_ip=DEFAULT_CTRL_IP, controller_port=DEFAULT_CTRL_PORT,
                 backup_controllers=None, core_bw=DEFAULT_CORE_BW, core_delay=DEFAULT_CORE_DELAY,
-                elephant_rate="45M", auto_traffic=True):
+                elephant_rate="45M", auto_traffic=True, spec_file=None, seed=1):
     setLogLevel('info')
-
-    if topo_choice == 'fattree':
-        info("*** Selected Topology: FatTree (k=4: 20 switches, 16 hosts)\n")
-        topo = FatTreeTopology(k=4, core_bw=int(core_bw), core_delay=core_delay)
-    else:
-        info("*** Selected Topology: Hierarchical Tree (7 switches, 8 hosts, redundant mesh)\n")
-        topo = TreeTopology(core_bw=int(core_bw), core_delay=core_delay)
+    topo = make_topology(topo_choice, core_bw, core_delay, spec_file=spec_file, seed=seed)
 
     info(f"*** Initializing Mininet Network with Primary Controller on {controller_ip}:{controller_port}\n")
     controllers = [RemoteController('c0', ip=controller_ip, port=int(controller_port))]
@@ -259,8 +315,12 @@ def run_network(topo_choice='tree', controller_ip=DEFAULT_CTRL_IP, controller_po
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Adaptive SDN Traffic Engineering Mininet Runner (EC499)")
-    parser.add_argument('--topo', choices=['tree', 'fattree'], default='tree',
-                        help='Topology selection (tree or fattree)')
+    parser.add_argument('--topo', choices=TOPOLOGY_CHOICES, default='tree',
+                        help='Topology selection: ' + ', '.join(TOPOLOGY_CHOICES))
+    parser.add_argument('--topo-spec', default=None,
+                        help='JSON spec of a library topology (topology_library.export_topology_spec); '
+                             'needed for abilene/nsfnet/spineleaf/random when networkx is not installed')
+    parser.add_argument('--seed', type=int, default=1, help="Seed of the 'random' mesh (default: 1)")
     parser.add_argument('--controller-ip', default=DEFAULT_CTRL_IP,
                         help=f'OpenFlow controller IP address (default: {DEFAULT_CTRL_IP})')
     parser.add_argument('--controller-port', type=int, default=DEFAULT_CTRL_PORT,
@@ -287,5 +347,7 @@ if __name__ == '__main__':
         core_bw=args.core_bw,
         core_delay=args.core_delay,
         elephant_rate=args.elephant_rate,
-        auto_traffic=not args.no_traffic
+        auto_traffic=not args.no_traffic,
+        spec_file=args.topo_spec,
+        seed=args.seed
     )

@@ -36,7 +36,7 @@ The project has three automated test suites, @@N_ALLT@@ tests in total:
     \item \code{EC499tests/test_e2e_opaque_box.py}: @@N_E2E@@ end-to-end tests that drive the dashboard server through HTTP only, including malformed requests, endpoint failover and checks that the delivered files exist.
     \item \code{EC499tests/test_challenger2_api_ha.py}: @@N_API@@ tests of the REST API and the endpoint-pool state.
 \end{itemize}
-All three suites pass; one test of the first suite checks the Mininet link specifications and is skipped in a Python environment without Mininet. In this report ``the @@NTESTS@@ tests'' always means the first suite. The tests check functions, not routing quality, which is measured separately below.
+All three suites pass; two tests of the first suite build Mininet topologies and are skipped in a Python environment without Mininet. In this report ``the @@NTESTS@@ tests'' always means the first suite. The tests check functions, not routing quality, which is measured separately below.
 
 \subsection{Checks Against the Project Objectives}
 Table~\ref{tab:claim_evidence} links the implemented functions to the checks and results used to assess them.
@@ -59,7 +59,7 @@ Untouched Test Data & Fresh test set fixed before training & \code{EC499tests/ev
 $O(\log N)$ Replay Scaling & Complete Binary SumTree Data Structure & \code{agent/prioritized_replay.py} & \code{test_sumtree_arithmetic}: PASS \\
 Endpoint switch-over & Local change of the active endpoint & \code{controller/ha_controller_pool.py} & Measured local bookkeeping: \textbf{@@HA_PROMO@@ ms} \\
 Client HTTP Recovery & Client retry on the standby endpoint & \code{controller/ha_controller_pool.py} & Measured HTTP recovery: \textbf{@@HA_RECOVERY@@ ms} \\
-Automated Verification & Unit, integration, end-to-end and API tests & \code{EC499tests/} & @@NTESTS@@ + @@N_E2E@@ + @@N_API@@ = @@N_ALLT@@ tests pass (one Mininet-only test is skipped where Mininet is not installed) \\
+Automated Verification & Unit, integration, end-to-end and API tests & \code{EC499tests/} & @@NTESTS@@ + @@N_E2E@@ + @@N_API@@ = @@N_ALLT@@ tests pass (two Mininet-only tests are skipped where Mininet is not installed) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -159,6 +159,8 @@ D3QN is cheaper than every classical method on @@UNSEEN_CLS_WINS@@ of the @@UNSE
 @@V4_SECTION@@
 
 @@FINAL_EXISTING_SECTION@@
+
+@@BUSINESS_SECTION@@
 
 \subsection{Peak Utilisation Compared with a MILP Optimum}
 \label{sec:milp}
@@ -1138,6 +1140,121 @@ Test set & D3QN & D3QN (base) & Greedy & Best classical \\
               "gains where the planner's corrections apply.\n")
 
 
+def _business_section():
+    """Enterprise network: tournament on every topology and live Mininet scaling (logs written 2026-12-18)."""
+    import json as _json
+    import os
+    tpath = os.path.join(_rd.LOGS, 'all_topologies_tournament.json')
+    spath = os.path.join(_rd.LOGS, 'business_live_scale.json')
+    if not (os.path.exists(tpath) and os.path.exists(spath)):
+        return ''
+    T, L = _json.load(open(tpath)), _json.load(open(spath))
+    R = T['results']
+    FIN, BAS, GR, OS = 'D3QN final (v5)', 'D3QN base', 'Greedy (Min Cost)', 'OSPF (RFC 2328)'
+    names = {'tree': 'Tree', 'fattree': 'Fat-Tree', 'abilene': 'Abilene', 'nsfnet': 'NSFNET', 'spineleaf': 'Spine-Leaf',
+             'random': 'Random mesh (seed 1)'}
+    keys = list(R['standard'])
+
+    def lab(k):
+        return names.get(k, 'Business, scale ' + k.split('-')[1] if k.startswith('business') else k)
+
+    def cell(c, alg):
+        v = c[alg]
+        txt = f"{v:.2f}" if v >= 10 else f"{v:.3f}"
+        return r'\textbf{' + txt + '}' if v <= min(c.values()) + 1e-9 else txt
+    rows = []
+    for k in keys:
+        cs, ch = R['standard'][k]['routing_cost'], R['heavy'][k]['routing_cost']
+        rows.append(f"{lab(k)} & {R['standard'][k]['switches']} & " + ' & '.join(cell(cs, a) for a in (FIN, GR, OS))
+                    + ' & ' + ' & '.join(cell(ch, a) for a in (FIN, GR, OS)) + r' \\')
+    allc = [(p, k, R[p][k]['routing_cost']) for p in ('standard', 'heavy') for k in keys]
+    n = len(allc)
+    beat_ospf = sum(c[FIN] < c[OS] for _, _, c in allc)
+    le_greedy = sum(c[FIN] <= c[GR] + 1e-9 for _, _, c in allc)
+    lowest = sum(c[FIN] <= min(c.values()) + 1e-9 for _, _, c in allc)
+    bus = [k for k in keys if k.startswith('business')]
+    ex = {p: [(R[p][k]['switches'], 100 * (R[p][k]['routing_cost'][FIN] - R[p][k]['routing_cost'][GR]) / R[p][k]['routing_cost'][GR]) for k in bus]
+          for p in ('standard', 'heavy')}
+    vs_ospf = [100 * (R[p][k]['routing_cost'][OS] - R[p][k]['routing_cost'][FIN]) / R[p][k]['routing_cost'][OS]
+               for p in ('standard', 'heavy') for k in bus]
+    runs = L['runs']
+    lrows = []
+    for r in runs:
+        ok = r['outcome'] == 'ok'
+        lrows.append(f"{r['switches']} & {r['links']} & {r['hosts']} & " + (f"{r['startup_s']}" if r['startup_s'] else '--')
+                     + f" & {r['discovered_switches']}/{r['switches']} & {r['discovered_links']}/{r['links']} & "
+                     + (f"{r['ping_received']}/{r['ping_sent']}" if r['ping_sent'] else '0 received')
+                     + f" & {r['controller_rss_mb']} \\\\")
+    good = [r for r in runs if r['outcome'] == 'ok']
+    bad = [r for r in runs if r['outcome'] != 'ok']
+    m = L['machine']
+    return (r"""\subsection{Enterprise Network and Scale}
+\label{sec:business}
+All earlier tests use networks of 7--20 switches. To see how the system behaves on a network shaped like a company's, and how large a network the prototype can run, an enterprise topology was added (\code{build_business_topology} in \code{topology/topology_library.py}). It has an HQ campus (two core switches; per building two distribution and four dual-homed access switches), a data centre (two spines and two racks per unit of scale), a WAN edge with an MPLS router and an internet router, and WAN regions with four branch offices each. Every branch has two uplinks: a small, low-delay private line (20--50~Mbps, 2~ms) and a large, slower internet VPN (100~Mbps, 12~ms). Choosing between them is the decision an SD-WAN controller makes. Link speeds are scaled down about tenfold so that Mininet's traffic shaping stays accurate. One unit of scale adds 14 switches: scale~$s$ has $6 + 14s$ switches.
+
+\paragraph{Routing cost on every topology.} The closed-loop tournament of Table~\ref{tab:tournament_results} was run on the five fabrics, the 20-node random mesh used in the live runs and the business network at scales """
+            + ', '.join(str(s) for s in T['business_scales'])
+            + r""" (\code{EC499tests/evaluate_all_topologies.py}, output \code{logs/all\_topologies\_tournament.json}). It uses the official tournament code with the standard and the heavy workload (seed 42), and first confirmed that it reproduces the saved base-model results on the five fabrics exactly. The business networks were not used in training or model selection.
+
+\begin{table}[htbp]
+\centering
+\caption{Routing cost on every topology, standard and heavy workload (lower is better). D3QN is the final model. Bold marks the lowest cost of all eight policies (six baselines and both D3QN models); where no value is bold, WSP, LLR or D3QN (base) was lowest.}
+\label{tab:business_cost}
+\small
+\begin{tabular}{lrcccccc}
+\toprule
+ & & \multicolumn{3}{c}{Standard} & \multicolumn{3}{c}{Heavy} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Topology & Switches & D3QN & Greedy & OSPF & D3QN & Greedy & OSPF \\
+\midrule
+""" + '\n'.join(rows) + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+
+"""
+            + f"Over the {n} topology--workload pairs the final D3QN is cheaper than OSPF in {beat_ospf}, costs no more than Greedy in "
+              f"{le_greedy} and is the cheapest of all eight policies in {lowest}. On the business network it costs "
+              f"{min(vs_ospf):.0f}--{max(vs_ospf):.0f}\\% less than OSPF, because it uses both branch uplinks and the redundant campus links. "
+              f"Against Greedy, however, its excess grows with the size of the network: from {ex['standard'][0][1]:.1f}\\% at "
+              f"{ex['standard'][0][0]} switches to {ex['standard'][-1][1]:.1f}\\% at {ex['standard'][-1][0]} under the standard workload, "
+              f"and from {ex['heavy'][0][1]:.1f}\\% to {ex['heavy'][-1][1]:.1f}\\% under the heavy workload. "
+              "The final model was trained on networks of at most 20 nodes, and its overrides of the Greedy choice transfer less well "
+              "to networks many times larger; on such networks the plain Greedy rule is the better choice.\n\n"
+            + r"""\paragraph{Live scaling in Mininet.} The business network was then run live (Ryu controller with the final D3QN, Open vSwitch and Mininet; \code{./run_live.sh business} with \code{SDN_BUSINESS_SCALE}) at growing size on one machine with """
+            + f"{m['cpus']} CPU cores and {m['ram_gb']:.0f}~GB of memory"
+            + r""" (output \code{logs/business\_live\_scale.json}). Table~\ref{tab:business_live} gives, for each size, the time until the Mininet prompt, the switches and links the controller discovered, the result of a ping test between a sample of hosts and the controller's memory.
+
+\begin{table}[htbp]
+\centering
+\caption{Live Ryu and Mininet runs of the business network at growing size (-- : not recorded).}
+\label{tab:business_live}
+\small
+\begin{tabular}{rrrrcccr}
+\toprule
+Switches & Links & Hosts & Start-up (s) & Switches found & Links found & Pings received & Memory (MB) \\
+\midrule
+""" + '\n'.join(lrows) + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+
+"""
+            + f"Up to {good[-1]['switches']} switches and {good[-1]['links']} links every switch and link was discovered and every sampled ping "
+              f"was answered; the controller used at most {max(r['controller_cpu_pct'] for r in good):.0f}\\% of one core and about "
+              f"{max(r['controller_rss_mb'] for r in good)}~MB. Start-up time grows faster than the network (about "
+              f"{good[0]['startup_s'] / good[0]['switches']:.1f}~s per switch at {good[0]['switches']} switches and "
+              f"{good[-1]['startup_s'] / good[-1]['switches']:.1f}~s at {good[-1]['switches']}), mostly for creating the shaped links. "
+            + (f"At {bad[0]['switches']} switches the run failed twice: all switches connected, but at most {bad[0]['discovered_links']} of "
+               f"{bad[0]['links']} links were discovered and no host could reach another (start-up alone took {bad[0]['startup_s']}~s). "
+               "The second attempt left the dashboard API alone during discovery, so the dashboard was not the cause. Open vSwitch disconnected the switches "
+               "repeatedly because the controller did not answer its 5-second inactivity probe. With the probe raised to 60~s the "
+               "reconnection storm stopped, but the link count stayed the same and all switches again timed out together about two "
+               "minutes later, while the controller used only about a fifth of one core. The single-threaded Ryu event loop therefore stops "
+               "serving the switches at this size; the cause inside the controller was not isolated. The prototype's practical limit "
+               f"on this machine lies between {good[-1]['switches']} and {bad[0]['switches']} switches.\n"
+               if bad else '\n'))
+
 def _mininet_final_section():
     m = _rd.mininet_final()
     if not m:
@@ -1400,6 +1517,7 @@ _TOKENS = {
     '@@FORESIGHT_SECTION@@': _foresight_section(),
     '@@V4_SECTION@@': _v4_section(),
     '@@FINAL_EXISTING_SECTION@@': _final_existing_section(),
+    '@@BUSINESS_SECTION@@': _business_section(),
     '@@MININET_VERSION@@': _rd.mininet_phrases()['version'],
     '@@MININET_SUMMARY@@': _rd.mininet_phrases()['summary'].replace('%', '\\%') + ('' if _rd.mininet_phrases()['current'] else ' They should be repeated with the current checkpoint before packet-level claims are made for it.'),
     '@@MININET_RUN@@': str((_rd.mininet() or {}).get('analysis', {}).get('source_run_id', 'not available')),

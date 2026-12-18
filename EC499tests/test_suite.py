@@ -698,6 +698,40 @@ class TestLiveLinkSpecs(unittest.TestCase):
         self.assertEqual(specs[(2, 4)], (50.0, 3.0))
         self.assertEqual(specs[(4, 6)], (30.0, 8.0))
 
+    def test_library_topology_specs_cover_every_live_topology(self):
+        """Every library topology exports a plain-JSON spec Mininet can emulate (links listed once, hosts placed)."""
+        import json
+        from topology.topology_library import export_topology_spec, build_random_topology, ALL_TOPOLOGY_BUILDERS
+        for topo_id in ['abilene', 'nsfnet', 'spineleaf', 'business', 'random']:
+            g, meta = (build_random_topology(num_nodes=20, p_edge=0.28, seed=1) if topo_id == 'random'
+                       else ALL_TOPOLOGY_BUILDERS[topo_id]())
+            spec = json.loads(json.dumps(export_topology_spec(topo_id, seed=1)))
+            self.assertEqual(spec['id'], topo_id)
+            self.assertEqual({s['id'] for s in spec['switches']}, set(g.nodes()))
+            self.assertEqual(2 * len(spec['links']), g.number_of_edges())
+            for l in spec['links']:
+                self.assertEqual(l['capacity_mbps'], g[l['u']][l['v']]['capacity'])
+                self.assertEqual(l['delay_ms'], g[l['u']][l['v']]['delay'])
+            self.assertEqual(len(spec['hosts']), len(meta['hosts']))
+        self.assertEqual(export_topology_spec('random', seed=3), export_topology_spec('random', seed=3))
+
+    def test_mininet_library_topologies_match_spec(self):
+        try:
+            sys.path.insert(0, os.path.join(BASE_DIR, 'topology'))
+            from mininet_topo import make_topology
+        except ImportError:
+            self.skipTest('Mininet is not installed')
+        from controller.link_specs import mininet_link_specs
+        from topology.topology_library import export_topology_spec
+        for topo_id in ['abilene', 'nsfnet', 'spineleaf', 'business']:
+            spec = export_topology_spec(topo_id)
+            topo = make_topology(topo_id)
+            got = {frozenset((e['src'], e['dst'])): (e['capacity_mbps'], e['delay_ms'])
+                   for e in mininet_link_specs(topo)}
+            want = {frozenset((l['u'], l['v'])): (l['capacity_mbps'], l['delay_ms']) for l in spec['links']}
+            self.assertEqual(got, want)
+            self.assertEqual(len(topo.hosts()), len(spec['hosts']))
+
 
 class TestSwitchTimedRates(unittest.TestCase):
     """Rates use the switch-reported interval, so controller queuing cannot distort them."""

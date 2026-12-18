@@ -47,7 +47,8 @@ python3.10 -m venv .venv-controller && .venv-controller/bin/python -m pip instal
 **Live mode with Mininet** (Ryu, software switches and real traffic; asks for your password):
 
 ```bash
-./run_live.sh            # or: ./run_live.sh fattree
+./run_live.sh            # or: ./run_live.sh fattree | abilene | nsfnet | spineleaf | business | random
+                         # business size: SDN_BUSINESS_SCALE=s gives 6 + 14s switches (live tested up to 230)
 ```
 
 In live mode the dashboard's buttons act on Mininet: Apply flow starts an iperf flow, Cut Link takes the link down, Heavy
@@ -61,7 +62,7 @@ environment has a Python version Ryu supports. Without passwordless `sudo` it st
 | `SDN_REST_PORT` | `8080` | dashboard and REST API port |
 | `SDN_REST_HOST` | `127.0.0.1` | address the dashboard binds to |
 | `SDN_CONTROLLER_PORT` | `6633` | OpenFlow listening port |
-| `SDN_DEFAULT_TOPOLOGY` | `tree` | first topology (`tree`, `fattree`, `abilene`, `nsfnet`, `spineleaf`) |
+| `SDN_DEFAULT_TOPOLOGY` | `tree` | first topology (`tree`, `fattree`, `abilene`, `nsfnet`, `spineleaf`, `business`, `random`) |
 | `SDN_V4_MODEL_PATH` | `models/dqn_router_v5.pth` | final D3QN model used by the dashboard and the `d3qn_final` policy |
 | `SDN_ROUTING_POLICY` | `d3qn` (`d3qn_final` in `run_live.sh`) | controller policy: `d3qn` (base), `d3qn_final`, `greedy`, `llr`, `spf` |
 

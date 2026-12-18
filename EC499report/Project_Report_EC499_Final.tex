@@ -1344,13 +1344,13 @@ For each Mininet condition, the runner starts a fresh controller and network, la
 The final packet run is identified as \code{mininet_20261127T065351Z_seed2031}. Its trial manifest, environment record, and raw outputs are retained with the delivery. Analysis files contain the condition summaries and confidence intervals used in the result tables. Appendix~\ref{app:manual} gives the commands for repeating the tests.
 
 \subsection{Automated Test Suites}
-The project has three automated test suites, 146 tests in total:
+The project has three automated test suites, 148 tests in total:
 \begin{itemize}
-    \item \code{EC499tests/test_suite.py}: 76 unit and integration tests, run by \code{run_tests.sh} and before every rebuild by \code{reproduce_all.sh}. They cover the network and its target update, the dueling aggregation, the SumTree arithmetic, the endpoint pool, the REST API, link-failure handling in the software model, and the training formulation (terminal transitions, masking of non-existent next-state actions, the projected-utilisation feature, and seeded random-number use). Appendix~\ref{app:test_suite} lists them.
+    \item \code{EC499tests/test_suite.py}: 78 unit and integration tests, run by \code{run_tests.sh} and before every rebuild by \code{reproduce_all.sh}. They cover the network and its target update, the dueling aggregation, the SumTree arithmetic, the endpoint pool, the REST API, link-failure handling in the software model, and the training formulation (terminal transitions, masking of non-existent next-state actions, the projected-utilisation feature, and seeded random-number use). Appendix~\ref{app:test_suite} lists them.
     \item \code{EC499tests/test_e2e_opaque_box.py}: 54 end-to-end tests that drive the dashboard server through HTTP only, including malformed requests, endpoint failover and checks that the delivered files exist.
     \item \code{EC499tests/test_challenger2_api_ha.py}: 16 tests of the REST API and the endpoint-pool state.
 \end{itemize}
-All three suites pass; one test of the first suite checks the Mininet link specifications and is skipped in a Python environment without Mininet. In this report ``the 76 tests'' always means the first suite. The tests check functions, not routing quality, which is measured separately below.
+All three suites pass; two tests of the first suite build Mininet topologies and are skipped in a Python environment without Mininet. In this report ``the 78 tests'' always means the first suite. The tests check functions, not routing quality, which is measured separately below.
 
 \subsection{Checks Against the Project Objectives}
 Table~\ref{tab:claim_evidence} links the implemented functions to the checks and results used to assess them.
@@ -1373,7 +1373,7 @@ Untouched Test Data & Fresh test set fixed before training & \code{EC499tests/ev
 $O(\log N)$ Replay Scaling & Complete Binary SumTree Data Structure & \code{agent/prioritized_replay.py} & \code{test_sumtree_arithmetic}: PASS \\
 Endpoint switch-over & Local change of the active endpoint & \code{controller/ha_controller_pool.py} & Measured local bookkeeping: \textbf{0.15 ms} \\
 Client HTTP Recovery & Client retry on the standby endpoint & \code{controller/ha_controller_pool.py} & Measured HTTP recovery: \textbf{22.19 ms} \\
-Automated Verification & Unit, integration, end-to-end and API tests & \code{EC499tests/} & 76 + 54 + 16 = 146 tests pass (one Mininet-only test is skipped where Mininet is not installed) \\
+Automated Verification & Unit, integration, end-to-end and API tests & \code{EC499tests/} & 78 + 54 + 16 = 148 tests pass (two Mininet-only tests are skipped where Mininet is not installed) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1909,6 +1909,64 @@ Heavy, 10 meshes (fresh, seed 2031) & \textbf{36.86} & 36.80 & 36.91 & 48.22 (WS
 The final D3QN is cheaper than D3QN (base) on 6 of 7 test sets and costs no more than Greedy on 5 of 7; its largest excess over Greedy is 0.02\% (standard, 10 unseen meshes). On the original standard test it costs 23.54, against 25.25 for the base model, 24.14 for Greedy and 32.41 for WSP. On the fabric sets it is cheaper than Greedy on 4 of 4 (by 1.4--10.1\%); on the mesh sets its cost is within 0.14\% of Greedy's. It keeps Greedy's choice unless the learned advantage is large, so its costs follow Greedy's closely, with gains where the planner's corrections apply.
 
 
+\subsection{Enterprise Network and Scale}
+\label{sec:business}
+All earlier tests use networks of 7--20 switches. To see how the system behaves on a network shaped like a company's, and how large a network the prototype can run, an enterprise topology was added (\code{build_business_topology} in \code{topology/topology_library.py}). It has an HQ campus (two core switches; per building two distribution and four dual-homed access switches), a data centre (two spines and two racks per unit of scale), a WAN edge with an MPLS router and an internet router, and WAN regions with four branch offices each. Every branch has two uplinks: a small, low-delay private line (20--50~Mbps, 2~ms) and a large, slower internet VPN (100~Mbps, 12~ms). Choosing between them is the decision an SD-WAN controller makes. Link speeds are scaled down about tenfold so that Mininet's traffic shaping stays accurate. One unit of scale adds 14 switches: scale~$s$ has $6 + 14s$ switches.
+
+\paragraph{Routing cost on every topology.} The closed-loop tournament of Table~\ref{tab:tournament_results} was run on the five fabrics, the 20-node random mesh used in the live runs and the business network at scales 1, 2, 4, 8, 16, 32 (\code{EC499tests/evaluate_all_topologies.py}, output \code{logs/all\_topologies\_tournament.json}). It uses the official tournament code with the standard and the heavy workload (seed 42), and first confirmed that it reproduces the saved base-model results on the five fabrics exactly. The business networks were not used in training or model selection.
+
+\begin{table}[htbp]
+\centering
+\caption{Routing cost on every topology, standard and heavy workload (lower is better). D3QN is the final model. Bold marks the lowest cost of all eight policies (six baselines and both D3QN models); where no value is bold, WSP, LLR or D3QN (base) was lowest.}
+\label{tab:business_cost}
+\small
+\begin{tabular}{lrcccccc}
+\toprule
+ & & \multicolumn{3}{c}{Standard} & \multicolumn{3}{c}{Heavy} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Topology & Switches & D3QN & Greedy & OSPF & D3QN & Greedy & OSPF \\
+\midrule
+Tree & 7 & \textbf{85.99} & 89.62 & 86.82 & 281.17 & 276.94 & \textbf{269.10} \\
+Fat-Tree & 20 & 2.696 & 2.696 & 59.40 & \textbf{65.41} & 69.65 & 201.96 \\
+Abilene & 12 & 17.71 & \textbf{17.07} & 24.80 & 150.26 & \textbf{148.18} & 167.18 \\
+NSFNET & 14 & 10.12 & 10.12 & 50.33 & \textbf{100.53} & 110.31 & 109.96 \\
+Spine-Leaf & 12 & 1.168 & 1.168 & 54.73 & 30.59 & 31.66 & 139.21 \\
+Random mesh (seed 1) & 20 & \textbf{2.513} & \textbf{2.513} & 9.035 & 64.29 & 64.36 & 81.05 \\
+Business, scale 1 & 20 & 24.46 & \textbf{24.27} & 57.05 & 125.30 & \textbf{123.40} & 232.69 \\
+Business, scale 2 & 34 & 16.27 & \textbf{16.03} & 42.90 & 94.55 & \textbf{86.36} & 144.48 \\
+Business, scale 4 & 62 & 15.64 & \textbf{15.21} & 43.82 & 70.04 & 68.49 & 108.00 \\
+Business, scale 8 & 118 & 11.90 & 11.66 & 37.17 & 70.16 & \textbf{67.30} & 102.88 \\
+Business, scale 16 & 230 & 12.10 & \textbf{11.35} & 32.82 & 73.45 & \textbf{66.50} & 96.50 \\
+Business, scale 32 & 454 & 14.60 & \textbf{13.95} & 35.44 & 75.62 & \textbf{66.34} & 90.77 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Over the 24 topology--workload pairs the final D3QN is cheaper than OSPF in 23, costs no more than Greedy in 9 and is the cheapest of all eight policies in 4. On the business network it costs 17--68\% less than OSPF, because it uses both branch uplinks and the redundant campus links. Against Greedy, however, its excess grows with the size of the network: from 0.8\% at 20 switches to 4.7\% at 454 under the standard workload, and from 1.5\% to 14.0\% under the heavy workload. The final model was trained on networks of at most 20 nodes, and its overrides of the Greedy choice transfer less well to networks many times larger; on such networks the plain Greedy rule is the better choice.
+
+\paragraph{Live scaling in Mininet.} The business network was then run live (Ryu controller with the final D3QN, Open vSwitch and Mininet; \code{./run_live.sh business} with \code{SDN_BUSINESS_SCALE}) at growing size on one machine with 4 CPU cores and 15~GB of memory (output \code{logs/business\_live\_scale.json}). Table~\ref{tab:business_live} gives, for each size, the time until the Mininet prompt, the switches and links the controller discovered, the result of a ping test between a sample of hosts and the controller's memory.
+
+\begin{table}[htbp]
+\centering
+\caption{Live Ryu and Mininet runs of the business network at growing size (-- : not recorded).}
+\label{tab:business_live}
+\small
+\begin{tabular}{rrrrcccr}
+\toprule
+Switches & Links & Hosts & Start-up (s) & Switches found & Links found & Pings received & Memory (MB) \\
+\midrule
+34 & 62 & 20 & 83 & 34/34 & 62/62 & 380/380 & 369 \\
+62 & 117 & 40 & 164 & 62/62 & 117/117 & 182/182 & 370 \\
+118 & 225 & 80 & 318 & 118/118 & 225/225 & 182/182 & 371 \\
+230 & 441 & 160 & 893 & 230/230 & 441/441 & 156/156 & 375 \\
+454 & 873 & 320 & 2689 & 454/454 & 423/873 & 0/156 & 1550 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Up to 230 switches and 441 links every switch and link was discovered and every sampled ping was answered; the controller used at most 7\% of one core and about 375~MB. Start-up time grows faster than the network (about 2.4~s per switch at 34 switches and 3.9~s at 230), mostly for creating the shaped links. At 454 switches the run failed twice: all switches connected, but at most 423 of 873 links were discovered and no host could reach another (start-up alone took 2689~s). The second attempt left the dashboard API alone during discovery, so the dashboard was not the cause. Open vSwitch disconnected the switches repeatedly because the controller did not answer its 5-second inactivity probe. With the probe raised to 60~s the reconnection storm stopped, but the link count stayed the same and all switches again timed out together about two minutes later, while the controller used only about a fifth of one core. The single-threaded Ryu event loop therefore stops serving the switches at this size; the cause inside the controller was not isolated. The prototype's practical limit on this machine lies between 230 and 454 switches.
+
+
 \subsection{Peak Utilisation Compared with a MILP Optimum}
 \label{sec:milp}
 This comparison answers a narrower question than the rest of the chapter: how close does each policy come to the lowest possible \emph{peak} link utilisation? For 20 flows placed at once on each fabric, the unsplittable multi-commodity flow problem over the same candidate paths was solved exactly as a mixed-integer linear program with HiGHS (\code{scipy.optimize.milp}, \code{experiment_phase1_suite.py}):
@@ -1975,7 +2033,7 @@ The endpoint list of Section~\ref{sec:ha_design} was tested by stopping the acti
 \label{chap:conclusion}
 
 \section{Work Completed}
-The project built a software-defined traffic-engineering prototype that combines network-state monitoring, candidate-path generation, a trained routing agent and OpenFlow rule installation, together with routing baselines, a web dashboard, automated tests and a list of standby controller endpoints. Routing is trained as a sequence of decisions over a stream of flow arrivals, with one cost definition shared by training, the controller, the benchmarks and the dashboard, and models are chosen on a validation set kept apart from the test sets. The 76 unit and integration tests (one Mininet-only test is skipped without Mininet), 54 end-to-end tests and 16 API tests pass, and the packet-level experiments completed 160 trials with D3QN (base), 200 trials with the final model and 90 trials of the fast-failover groups, which protect the first link of a flow but not its return path or any other link (Section~\ref{sec:failover_test}).
+The project built a software-defined traffic-engineering prototype that combines network-state monitoring, candidate-path generation, a trained routing agent and OpenFlow rule installation, together with routing baselines, a web dashboard, automated tests and a list of standby controller endpoints. Routing is trained as a sequence of decisions over a stream of flow arrivals, with one cost definition shared by training, the controller, the benchmarks and the dashboard, and models are chosen on a validation set kept apart from the test sets. The 78 unit and integration tests (two Mininet-only tests are skipped without Mininet), 54 end-to-end tests and 16 API tests pass, and the packet-level experiments completed 160 trials with D3QN (base), 200 trials with the final model and 90 trials of the fast-failover groups, which protect the first link of a flow but not its return path or any other link (Section~\ref{sec:failover_test}).
 
 \section{Main Results and Usefulness}
 In the closed-loop software model, D3QN (base) has a lower mean routing cost than each of the five classical methods on the reference fabrics (25.25 against 32.41 for WSP, the strongest) and is cheaper than all of them on 9 of 10 unseen random meshes. This is an advantage on average: on 4 of 5 fabrics the classical method that suits that fabric best is cheaper (Section~\ref{sec:results}), and over 25 paired seed--fabric cases the advantage is reliable against OSPF, Dijkstra SPF, ECMP and LLR but not against WSP and Greedy.
@@ -2230,7 +2288,7 @@ The controller exposes the following operational HTTP REST API endpoints:
 
 \chapter{Automated Test Suite Verification Listing}
 \label{app:test_suite}
-The delivery test suite contains the following 76 unit and integration checks (generated from \code{EC499tests/test_suite.py}). Execution time is environment-dependent; a passing run validates only the behaviours covered by these tests:
+The delivery test suite contains the following 78 unit and integration checks (generated from \code{EC499tests/test_suite.py}). Execution time is environment-dependent; a passing run validates only the behaviours covered by these tests:
 \begin{enumerate}
   \item \code{test_dqn_router_lifecycle}
   \item \code{test_dueling_architecture}
@@ -2274,6 +2332,8 @@ The delivery test suite contains the following 76 unit and integration checks (g
   \item \code{test_delay_parsing}
   \item \code{test_spec_file_round_trip_is_bidirectional}
   \item \code{test_mininet_tree_specs_match_topology}
+  \item \code{test_library_topology_specs_cover_every_live_topology}
+  \item \code{test_mininet_library_topologies_match_spec}
   \item \code{test_flow_rate_ignores_controller_reply_delay}
   \item \code{test_first_sample_of_reinstalled_rule_is_not_a_rate}
   \item \code{test_reinstalled_rule_keeps_last_good_rate}
@@ -2398,8 +2458,8 @@ python3.10 -m venv .venv-controller
 
 \section{Running the Tests and Experiments}
 
-\subsection{1. Execute Unit \& Integration Tests (76 Tests)}
-To assert software integrity across all 76 automated unit and integration tests:
+\subsection{1. Execute Unit \& Integration Tests (78 Tests)}
+To assert software integrity across all 78 automated unit and integration tests:
 \begin{lstlisting}[language=bash]
 ./EC499tests/run_tests.sh
 \end{lstlisting}
